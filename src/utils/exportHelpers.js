@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import { formatCurrency, formatDate, formatLongDate, compareDatesAsc } from './formatters';
+import { formatCurrency, formatDate, formatLongDate, compareDatesAsc, getTodayDateString } from './formatters';
 import { toast } from 'react-hot-toast';
 import Chart from 'chart.js/auto';
 
@@ -198,7 +198,7 @@ export function exportToExcel(data, fileName = 'reporte_contable') {
   
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', `${fileName}_${new Date().toISOString().slice(0, 10)}.csv`);
+  link.setAttribute('download', `${fileName}_${getTodayDateString()}.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -297,7 +297,7 @@ export function exportOfferingsToExcel({
   const safeSheetName = (monthName || 'Ofrendas').slice(0, 30);
   XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
 
-  const cleanFileName = `${fileName.replace(/[^a-zA-Z0-9_-]/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const cleanFileName = `${fileName.replace(/[^a-zA-Z0-9_-]/g, '_')}_${getTodayDateString()}.xlsx`;
   XLSX.writeFile(wb, cleanFileName);
   toast.success('📊 ¡Archivo Excel generado con éxito!');
 }
@@ -745,7 +745,7 @@ export function exportTithesToExcel({
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Diezmos');
-  const cleanFileName = `${fileName.replace(/[^a-zA-Z0-9_-]/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const cleanFileName = `${fileName.replace(/[^a-zA-Z0-9_-]/g, '_')}_${getTodayDateString()}.xlsx`;
   XLSX.writeFile(wb, cleanFileName);
   toast.success('📊 ¡Archivo Excel generado con éxito!');
 }
@@ -1975,7 +1975,7 @@ export function downloadChartImage(chartRef, fileName = 'grafico_financiero') {
     }
 
     const link = document.createElement('a');
-    link.download = `${fileName}_${new Date().toISOString().slice(0, 10)}.png`;
+    link.download = `${fileName}_${getTodayDateString()}.png`;
     link.href = base64Image;
     document.body.appendChild(link);
     link.click();

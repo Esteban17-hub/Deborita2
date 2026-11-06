@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Wallet, TrendingUp, TrendingDown, HandHeart, PlusCircle, ArrowRightLeft, Users } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { formatCurrency, deduceDayOfWeek } from '../utils/formatters';
+import { formatCurrency, deduceDayOfWeek, getTodayDateString, getCurrentMonthString } from '../utils/formatters';
 import MoneyInput from './MoneyInput';
 import { UNIFIED_BLUE_THEME } from './CommitteesView';
 
@@ -19,13 +19,13 @@ export default function DashboardView({
   const [isMovementModalOpen, setIsMovementModalOpen] = useState(false);
   const [movementType, setMovementType] = useState('INGRESO');
   const [movementAmount, setMovementAmount] = useState('');
-  const [movementDate, setMovementDate] = useState(new Date().toISOString().slice(0, 10));
+  const [movementDate, setMovementDate] = useState(() => getTodayDateString());
   const [movementDescription, setMovementDescription] = useState('');
   const [movementCommitteeId, setMovementCommitteeId] = useState('');
 
   const [isOfferingModalOpen, setIsOfferingModalOpen] = useState(false);
-  const [offeringDate, setOfferingDate] = useState(new Date().toISOString().slice(0, 10));
-  const [offeringDay, setOfferingDay] = useState(deduceDayOfWeek(new Date().toISOString().slice(0, 10)));
+  const [offeringDate, setOfferingDate] = useState(() => getTodayDateString());
+  const [offeringDay, setOfferingDay] = useState(() => deduceDayOfWeek(getTodayDateString()));
   const [offeringAmount, setOfferingAmount] = useState('');
   const [offeringCommitteeId, setOfferingCommitteeId] = useState('');
 
@@ -45,6 +45,7 @@ export default function DashboardView({
     setIsMovementModalOpen(false);
     setMovementAmount('');
     setMovementDescription('');
+    setMovementDate(getTodayDateString());
     toast.success("Movimiento registrado con éxito.");
   };
 
@@ -62,9 +63,12 @@ export default function DashboardView({
     });
     setIsOfferingModalOpen(false);
     setOfferingAmount('');
+    const today = getTodayDateString();
+    setOfferingDate(today);
+    setOfferingDay(deduceDayOfWeek(today));
     toast.success("Ofrenda registrada con éxito.");
   };
-  const currentMonthYear = new Date().toISOString().slice(0, 7); // YYYY-MM
+  const currentMonthYear = getCurrentMonthString(); // YYYY-MM
 
   // Saldo total consolidado
   const totalBalance = committees.reduce((acc, c) => acc + (c.balance || 0), 0);
@@ -129,6 +133,7 @@ export default function DashboardView({
             <button
               onClick={() => {
                 if (committees.length === 1) setMovementCommitteeId(committees[0].id);
+                setMovementDate(getTodayDateString());
                 setIsMovementModalOpen(true);
               }}
               className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-sm shadow-lg shadow-black/10 active:scale-95 transition-all"
@@ -138,6 +143,9 @@ export default function DashboardView({
             </button>
             <button
               onClick={() => {
+                const today = getTodayDateString();
+                setOfferingDate(today);
+                setOfferingDay(deduceDayOfWeek(today));
                 if (allCommittees.length === 1) setOfferingCommitteeId(allCommittees[0].id);
                 setIsOfferingModalOpen(true);
               }}

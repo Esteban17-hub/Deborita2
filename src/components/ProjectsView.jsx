@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Target, PlusCircle, HeartHandshake, CheckCircle2, TrendingUp, Pencil, Trash2, Search, Calendar, Filter, X } from 'lucide-react';
-import { formatCurrency, formatDate } from '../utils/formatters';
+import { formatCurrency, formatDate, getTodayDateString } from '../utils/formatters';
 import MoneyInput from './MoneyInput';
 
 // Paleta de temas de color por proyecto
@@ -118,7 +118,7 @@ export default function ProjectsView({
   // Form Proyecto
   const [projectName, setProjectName] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
-  const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate] = useState(() => getTodayDateString());
   const [hasEndDate, setHasEndDate] = useState(false);
   const [endDate, setEndDate] = useState('');
   const [financialGoal, setFinancialGoal] = useState(10000000);
@@ -126,7 +126,7 @@ export default function ProjectsView({
   // Form Voto
   const [memberName, setMemberName] = useState('');
   const [voteAmount, setVoteAmount] = useState(0);
-  const [voteDate, setVoteDate] = useState(new Date().toISOString().slice(0, 10));
+  const [voteDate, setVoteDate] = useState(() => getTodayDateString());
   const [voteNotes, setVoteNotes] = useState('');
 
   // Filtros en la tabla de votos
@@ -180,7 +180,7 @@ export default function ProjectsView({
     setEditingProjectId(null);
     setProjectName('');
     setProjectDescription('');
-    setStartDate(new Date().toISOString().slice(0, 10));
+    setStartDate(getTodayDateString());
     setHasEndDate(false);
     setEndDate('');
     setFinancialGoal(10000000);
@@ -191,7 +191,7 @@ export default function ProjectsView({
     setEditingProjectId(proj.id);
     setProjectName(proj.name || '');
     setProjectDescription(proj.description || '');
-    setStartDate(proj.startDate || new Date().toISOString().slice(0, 10));
+    setStartDate(proj.startDate || getTodayDateString());
     setHasEndDate(!!proj.endDate);
     setEndDate(proj.endDate || '');
     setFinancialGoal(proj.financialGoal ?? proj.targetAmount ?? 0);
@@ -235,7 +235,7 @@ export default function ProjectsView({
     setEditingVoteId(null);
     setMemberName('');
     setVoteAmount(0);
-    setVoteDate(new Date().toISOString().slice(0, 10));
+    setVoteDate(getTodayDateString());
     setVoteNotes('');
     setIsVoteModalOpen(true);
   };
@@ -244,7 +244,7 @@ export default function ProjectsView({
     setEditingVoteId(v.id);
     setMemberName(v.memberName || v.voterName || '');
     setVoteAmount(v.amount || 0);
-    setVoteDate(v.date || new Date().toISOString().slice(0, 10));
+    setVoteDate(v.date || getTodayDateString());
     setVoteNotes(v.notes || '');
     setIsVoteModalOpen(true);
   };

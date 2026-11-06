@@ -2,7 +2,7 @@
 import * as XLSX from 'xlsx';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { formatCurrency } from './formatters';
+import { formatCurrency, getTodayDateString } from './formatters';
 
 export function exportToExcel(reportTitle, columns, data, totals, congregationName = 'Deborita Gestión Local') {
   // 1. Preparar las filas estructuradas para la hoja de Excel
@@ -65,7 +65,7 @@ export function exportToExcel(reportTitle, columns, data, totals, congregationNa
   XLSX.utils.book_append_sheet(wb, ws, safeSheetName);
 
   // 5. Descargar archivo .xlsx nativo
-  const fileName = `${reportTitle.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const fileName = `${reportTitle.replace(/[^a-zA-Z0-9]/g, '_')}_${getTodayDateString()}.xlsx`;
   XLSX.writeFile(wb, fileName);
 }
 
@@ -144,6 +144,6 @@ export function exportToPDF(reportTitle, congregationName, columns, data, totals
     }
   });
 
-  const fileName = `${reportTitle.replace(/[^a-zA-Z0-9]/g, '_')}_${new Date().toISOString().slice(0, 10)}.pdf`;
+  const fileName = `${reportTitle.replace(/[^a-zA-Z0-9]/g, '_')}_${getTodayDateString()}.pdf`;
   doc.save(fileName);
 }

@@ -18,6 +18,7 @@ import useMediaQuery from './hooks/useMediaQuery';
 import { supabase } from './services/supabaseClient';
 import { hashPin } from './utils/security';
 import { logAuditAction } from './utils/auditLogger';
+import { getTodayDateString } from './utils/formatters';
 
 import {
   Home,
@@ -452,7 +453,7 @@ export default function App() {
     const newTithe = {
       id: `t-${Date.now()}`,
       congregationId: congregationId,
-      date: titheData.date || new Date().toISOString().slice(0, 10),
+      date: titheData.date || getTodayDateString(),
       month: titheData.month || String(new Date().getMonth() + 1).padStart(2, '0'),
       year: parseInt(titheData.year) || new Date().getFullYear(),
       pastorName: titheData.pastorName || 'Pastor',
@@ -482,7 +483,7 @@ export default function App() {
   const handleUpdateTithe = async (titheId, titheData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     const updated = {
-      date: titheData.date || new Date().toISOString().slice(0, 10),
+      date: titheData.date || getTodayDateString(),
       month: titheData.month || String(new Date().getMonth() + 1).padStart(2, '0'),
       year: String(titheData.year || new Date().getFullYear()),
       pastorName: titheData.pastorName || 'Pastor',
@@ -600,7 +601,7 @@ export default function App() {
       targetAmount: Number(projectData.financialGoal ?? projectData.targetAmount) || 0,
       financialGoal: Number(projectData.financialGoal ?? projectData.targetAmount) || 0,
       totalRaised: 0,
-      startDate: projectData.startDate || new Date().toISOString().slice(0, 10),
+      startDate: projectData.startDate || getTodayDateString(),
       endDate: projectData.endDate ? projectData.endDate : '',
       status: projectData.status || 'ACTIVO',
       createdAt: Date.now()
@@ -622,7 +623,7 @@ export default function App() {
       description: projectData.description || '',
       financialGoal: Number(projectData.financialGoal ?? projectData.targetAmount) || 0,
       targetAmount: Number(projectData.financialGoal ?? projectData.targetAmount) || 0,
-      startDate: projectData.startDate || new Date().toISOString().slice(0, 10),
+      startDate: projectData.startDate || getTodayDateString(),
       endDate: projectData.endDate ? projectData.endDate : '',
       status: projectData.status || 'ACTIVO'
     };
@@ -666,7 +667,7 @@ export default function App() {
       voterName: voteData.memberName || voteData.voterName || 'Anónimo',
       amount: Number(voteData.amount) || 0,
       notes: voteData.notes || '',
-      date: voteData.date || new Date().toISOString().slice(0, 10),
+      date: voteData.date || getTodayDateString(),
       createdAt: Date.now()
     };
 
@@ -692,7 +693,7 @@ export default function App() {
       voterName: voteData.memberName || voteData.voterName || 'Anónimo',
       amount: Number(voteData.amount) || 0,
       notes: voteData.notes || '',
-      date: voteData.date || new Date().toISOString().slice(0, 10)
+      date: voteData.date || getTodayDateString()
     };
 
     const { error } = await supabase.from('votes').update(updatedVote).eq('id', voteData.id);
@@ -869,7 +870,7 @@ export default function App() {
       const safeAmount = Number(data.amount) || 0;
       let safeDate = data.date;
       if (!safeDate || !safeDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
-        safeDate = new Date().toISOString().slice(0, 10);
+        safeDate = getTodayDateString();
       }
 
       // Inferencia inteligente por si la IA aplanó el JSON y perdió el campo "action"

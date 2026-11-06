@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { HandHeart, BarChart2, PlusCircle, Pencil, Trash2, Search, Filter, X, Calendar, Layers, ChevronLeft, ChevronRight, Sparkles, TrendingUp, Share2, Printer, FileSpreadsheet, Copy, Image as ImageIcon } from 'lucide-react';
-import { formatCurrency, formatDate, deduceDayOfWeek, compareDatesAsc } from '../utils/formatters';
+import { formatCurrency, formatDate, deduceDayOfWeek, compareDatesAsc, getTodayDateString, getCurrentMonthString } from '../utils/formatters';
 import { exportToExcel, exportOfferingsToExcel, shareOfferingWhatsApp, printOfficialReceipt, printFilteredOfferingsReport, shareOfferingsReportWhatsApp, copyOfferingsSummaryText, downloadChartImage, printChartReport } from '../utils/exportHelpers';
 import MoneyInput from './MoneyInput';
 import {
@@ -47,7 +47,7 @@ export default function OfferingsView({
   const safeCommittees = Array.isArray(committees) ? committees : [];
 
   // Mes actual por defecto (YYYY-MM)
-  const currentRealMonth = new Date().toISOString().slice(0, 7);
+  const currentRealMonth = getCurrentMonthString();
   
   // Si no hay ofrendas en el mes actual pero sí en meses previos, seleccionar el mes más reciente con datos
   const initialViewingMonth = useMemo(() => {
@@ -69,7 +69,7 @@ export default function OfferingsView({
   // Modal Registro / Edición de Ofrenda
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingOfferingId, setEditingOfferingId] = useState(null);
-  const [offeringDate, setOfferingDate] = useState(new Date().toISOString().slice(0, 10));
+  const [offeringDate, setOfferingDate] = useState(() => getTodayDateString());
   const [destinationCommitteeId, setDestinationCommitteeId] = useState(safeCommittees[0]?.id || '');
   const [amount, setAmount] = useState(0);
   const [responsible, setResponsible] = useState('Tesorero General');
@@ -215,7 +215,7 @@ export default function OfferingsView({
   // Manejo de Creación / Edición
   const handleOpenCreate = () => {
     setEditingOfferingId(null);
-    setOfferingDate(new Date().toISOString().slice(0, 10));
+    setOfferingDate(getTodayDateString());
     setDestinationCommitteeId(safeCommittees[0]?.id || '');
     setAmount(0);
     setResponsible('Tesorero General');
@@ -225,7 +225,7 @@ export default function OfferingsView({
 
   const handleOpenEdit = (o) => {
     setEditingOfferingId(o.id);
-    setOfferingDate(o.date || new Date().toISOString().slice(0, 10));
+    setOfferingDate(o.date || getTodayDateString());
     setDestinationCommitteeId(o.destinationCommitteeId || safeCommittees[0]?.id || '');
     setAmount(o.amount || 0);
     setResponsible(o.responsible || 'Tesorero General');

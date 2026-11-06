@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, ArrowRightLeft, Ban, CheckCircle, ShieldAlert, Pencil, Trash2, ArrowLeft, Search, Filter, X, Calendar, Layers, Palette, Check, Share2, Printer, FileSpreadsheet, Copy } from 'lucide-react';
-import { formatCurrency, formatDate, compareDatesAsc } from '../utils/formatters';
+import { formatCurrency, formatDate, compareDatesAsc, getTodayDateString } from '../utils/formatters';
 import { exportToExcel, printFilteredCommitteeReport, shareCommitteeReportWhatsApp, copyCommitteeSummaryText } from '../utils/exportHelpers';
 import MoneyInput from './MoneyInput';
 
@@ -328,7 +328,7 @@ export default function CommitteesView({
   const [movementType, setMovementType] = useState('INGRESO');
   const [movementAmount, setMovementAmount] = useState(0);
   const [movementDescription, setMovementDescription] = useState('');
-  const [movementDate, setMovementDate] = useState(new Date().toISOString().slice(0, 10));
+  const [movementDate, setMovementDate] = useState(() => getTodayDateString());
 
   const isReadOnly = userRole === 'VISITA';
   const canManageCommittees = userRole === 'ADMIN' || userRole === 'SUPERADMIN' || userRole === 'TESORERO';
@@ -424,7 +424,7 @@ export default function CommitteesView({
     setMovementType('INGRESO');
     setMovementAmount(0);
     setMovementDescription('');
-    setMovementDate(new Date().toISOString().slice(0, 10));
+    setMovementDate(getTodayDateString());
     setIsNewMovementOpen(true);
   };
 
@@ -433,7 +433,7 @@ export default function CommitteesView({
     setMovementType(mov.type || 'INGRESO');
     setMovementAmount(mov.amount || 0);
     setMovementDescription(mov.description || '');
-    setMovementDate(mov.date || new Date().toISOString().slice(0, 10));
+    setMovementDate(mov.date || getTodayDateString());
     setIsNewMovementOpen(true);
   };
 

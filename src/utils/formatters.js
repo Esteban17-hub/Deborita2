@@ -26,8 +26,12 @@ export function parseCurrency(str) {
 
 export function deduceDayOfWeek(dateStr) {
   if (!dateStr) return '';
+  if (dateStr instanceof Date) {
+    const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    return days[dateStr.getDay()];
+  }
   // Separar fecha YYYY-MM-DD para evitar problemas de zona horaria local
-  const parts = dateStr.split('-');
+  const parts = String(dateStr).slice(0, 10).split('-');
   if (parts.length !== 3) return '';
   
   const year = parseInt(parts[0], 10);
@@ -39,11 +43,52 @@ export function deduceDayOfWeek(dateStr) {
   return days[date.getDay()];
 }
 
-export function formatDate(dateStr) {
-  if (!dateStr) return '';
-  const parts = dateStr.split('-');
-  if (parts.length !== 3) return dateStr;
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+export function formatDate(dateInput) {
+  if (!dateInput) return '';
+  if (dateInput instanceof Date) {
+    const y = dateInput.getFullYear();
+    const m = String(dateInput.getMonth() + 1).padStart(2, '0');
+    const d = String(dateInput.getDate()).padStart(2, '0');
+    return `${d}/${m}/${y}`;
+  }
+  const str = String(dateInput).trim();
+  const parts = str.slice(0, 10).split('-');
+  if (parts.length === 3) {
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+  return str;
+}
+
+/**
+ * Retorna la fecha local actual (o de una fecha dada) en formato YYYY-MM-DD
+ * respetando la zona horaria local del navegador/dispositivo, evitando el desfase de UTC (toISOString).
+ */
+export function getTodayDateString(d = new Date()) {
+  if (!d) d = new Date();
+  const dateObj = typeof d === 'string'
+    ? (d.length === 10 ? new Date(`${d}T00:00:00`) : new Date(d))
+    : d;
+
+  const validDate = isNaN(dateObj.getTime()) ? new Date() : dateObj;
+  const year = validDate.getFullYear();
+  const month = String(validDate.getMonth() + 1).padStart(2, '0');
+  const day = String(validDate.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Retorna el período actual YYYY-MM en hora local
+ */
+export function getCurrentMonthString(d = new Date()) {
+  if (!d) d = new Date();
+  const dateObj = typeof d === 'string'
+    ? (d.length === 10 ? new Date(`${d}T00:00:00`) : new Date(d))
+    : d;
+
+  const validDate = isNaN(dateObj.getTime()) ? new Date() : dateObj;
+  const year = validDate.getFullYear();
+  const month = String(validDate.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
 }
 
 export function formatLongDate(dateStr) {
