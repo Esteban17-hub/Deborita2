@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { Calculator, History, TrendingUp, Lock, Pencil, Trash2, Search, Calendar, X, AlertCircle, Coins, Building2, UserCheck, BarChart3, Filter, Share2, Printer, FileSpreadsheet, Download, Copy, Image as ImageIcon } from 'lucide-react';
+import { Calculator, History, TrendingUp, Lock, Pencil, Trash2, Search, Calendar, X, AlertCircle, Coins, Building2, UserCheck, BarChart3, Filter, Share2, Printer, FileSpreadsheet, Download, Copy, Image as ImageIcon, Play, ArrowUpRight, ArrowDownRight, CheckCircle2 } from 'lucide-react';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import { 
   exportToExcel, 
@@ -70,11 +70,26 @@ export default function TithesView({
   const [historyRangeFrom, setHistoryRangeFrom] = useState(''); // ej. "2025-09"
   const [historyRangeTo, setHistoryRangeTo] = useState('');     // ej. "2026-09"
 
-  // Filtros para el gráfico de evolución
+  // Filtros para el gráfico de evolución y comparativo anual
   const [chartYear, setChartYear] = useState(String(new Date().getFullYear()));
   const [chartRangeFrom, setChartRangeFrom] = useState(''); // ej. "2025-09"
   const [chartRangeTo, setChartRangeTo] = useState('');     // ej. "2026-09"
+  const [compareMetric, setCompareMetric] = useState('gross'); // 'gross' | 'net' | 'pastor'
+  const [compareAnimKey, setCompareAnimKey] = useState(0);
   const chartRef = useRef(null);
+  const compareChartRef = useRef(null);
+
+  // Último mes liquidado (Resumen)
+  const latestTithe = useMemo(() => {
+    if (!tithes || tithes.length === 0) return null;
+    return [...tithes].sort((a, b) => {
+      const yDiff = Number(b.year || (b.date ? b.date.slice(0, 4) : 0)) - Number(a.year || (a.date ? a.date.slice(0, 4) : 0));
+      if (yDiff !== 0) return yDiff;
+      const mDiff = Number(b.month || (b.date ? b.date.slice(5, 7) : 0)) - Number(a.month || (a.date ? a.date.slice(5, 7) : 0));
+      if (mDiff !== 0) return mDiff;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    })[0];
+  }, [tithes]);
 
   // Años disponibles en el historial
   const availableYears = useMemo(() => {
@@ -397,12 +412,214 @@ export default function TithesView({
     return `Año ${chartYear}`;
   };
 
+  // --- COMPARATIVA ANUAL (Año Anterior vs Año Actual con progresión en el tiempo) ---
+  const yoyComparison = useMemo(() => {
+    const nowDate = new Date();
+    const realYear = nowDate.getFullYear();
+    const realMonth = nowDate.getMonth() + 1;
+    const baseYearNum = Number(chartYear) || realYear;
+    const prevYearNum = baseYearNum - 1;
+
+    const getVal = (t) => {
+      if (!t) return 0;
+      if (compareMetric === 'net') return Number(t.netIncome || 0);
+      if (compareMetric === 'pastor') return Number(t.pastorAllocation || 0);
+      return Number(t.grossTithe ?? t.grossIncome ?? 0);
+    };
+
+    const metricLabel =
+      compareMetric === 'net'
+        ? 'Ingreso Neto'
+        : compareMetric === 'pastor'
+        ? 'Asignación Pastoral'
+        : 'Diezmo Bruto';
+
+    const byYearMonth = {};
+    tithes.forEach(t => {
+      const y = Number(t.year || (t.date ? t.date.slice(0, 4) : 0));
+      const m = Number(t.month || (t.date ? t.date.slice(5, 7) : 0));
+      if (y && m >= 1 && m <= 12) {
+        if (!byYearMonth[y]) byYearMonth[y] = {};
+        byYearMonth[y][m] = (byYearMonth[y][m] || 0) + getVal(t);
+      }
+    });
+
+    const currMap = byYearMonth[baseYearNum] || {};
+    const prevMap = byYearMonth[prevYearNum] || {};
+
+    const currMonthsRecorded = Object.keys(currMap).map(Number);
+    const prevMonthsRecorded = Object.keys(prevMap).map(Number);
+    const lastCurrMonth = currMonthsRecorded.length > 0 ? Math.max(...currMonthsRecorded) : 0;
+    const firstPrevMonth = prevMonthsRecorded.length > 0 ? Math.min(...prevMonthsRecorded) : 0;
+    const lastPrevMonth = prevMonthsRecorded.length > 0 ? Math.max(...prevMonthsRecorded) : 0;
+
+    // Para el año actual, avanzar mes a mes según el tiempo (hasta el último mes liquidado / mes actual)
+    const maxTimeMonth = baseYearNum === realYear
+      ? Math.max(realMonth, lastCurrMonth)
+      : (baseYearNum > realYear ? lastCurrMonth : 12);
+
+    const currentSeries = monthNames.map((_, idx) => {
+      const m = idx + 1;
+      if (currMap[m] !== undefined) return currMap[m];
+      // Si no se ha liquidado aún y es mes actual/futuro o posterior al último registrado en año en curso -> null
+      if (baseYearNum >= realYear && (m > lastCurrMonth || m > maxTimeMonth)) return null;
+      if (lastCurrMonth === 0) return null;
+      if (m > lastCurrMonth && baseYearNum === realYear) return null;
+      return 0;
+    });
+
+    const prevSeries = monthNames.map((_, idx) => {
+      const m = idx + 1;
+      if (prevMap[m] !== undefined) return prevMap[m];
+      if (firstPrevMonth === 0) return null;
+      if (m < firstPrevMonth || m > lastPrevMonth) return null;
+      return 0;
+    });
+
+    // Comparación justa al mismo corte de meses registrados en el año actual (o hasta el mes actual)
+    const cutMonth = lastCurrMonth > 0 ? lastCurrMonth : (baseYearNum === realYear ? realMonth : 12);
+    let currYtdTotal = 0;
+    let prevSamePeriodTotal = 0;
+    let prevFullTotal = 0;
+    for (let m = 1; m <= 12; m++) {
+      const pVal = prevMap[m] || 0;
+      prevFullTotal += pVal;
+      if (m <= cutMonth) {
+        currYtdTotal += (currMap[m] || 0);
+        prevSamePeriodTotal += pVal;
+      }
+    }
+
+    const diffAmount = currYtdTotal - prevSamePeriodTotal;
+    const diffPct = prevSamePeriodTotal > 0 ? ((diffAmount / prevSamePeriodTotal) * 100) : 0;
+
+    return {
+      baseYear: baseYearNum,
+      prevYear: prevYearNum,
+      metricLabel,
+      currentSeries,
+      prevSeries,
+      currYtdTotal,
+      prevSamePeriodTotal,
+      prevFullTotal,
+      diffAmount,
+      diffPct,
+      cutMonth,
+      currMonthsCount: currMonthsRecorded.length,
+      prevMonthsCount: prevMonthsRecorded.length
+    };
+  }, [tithes, chartYear, compareMetric]);
+
+  const yoyChartData = {
+    labels: monthNames,
+    datasets: [
+      {
+        label: `Año Actual (${yoyComparison.baseYear})`,
+        data: yoyComparison.currentSeries,
+        borderColor: '#4f46e5',
+        backgroundColor: 'rgba(79, 70, 229, 0.14)',
+        fill: true,
+        tension: 0.35,
+        spanGaps: true,
+        borderWidth: 3,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        pointBackgroundColor: '#4338ca',
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2
+      },
+      {
+        label: `Año Anterior (${yoyComparison.prevYear})`,
+        data: yoyComparison.prevSeries,
+        borderColor: '#f59e0b',
+        backgroundColor: 'rgba(245, 158, 11, 0.06)',
+        fill: false,
+        borderDash: [6, 4],
+        tension: 0.35,
+        spanGaps: true,
+        borderWidth: 2.5,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        pointBackgroundColor: '#d97706',
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2
+      }
+    ]
+  };
+
+  const yoyChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: {
+      mode: 'index',
+      intersect: false
+    },
+    animation: {
+      duration: 500
+    },
+    animations: {
+      x: {
+        type: 'number',
+        easing: 'easeOutQuart',
+        duration: 450,
+        from: NaN,
+        delay(ctx) {
+          if (ctx.type !== 'data' || ctx.xStarted) return 0;
+          ctx.xStarted = true;
+          return ctx.index * 85;
+        }
+      },
+      y: {
+        type: 'number',
+        easing: 'easeOutQuart',
+        duration: 450,
+        delay(ctx) {
+          if (ctx.type !== 'data' || ctx.yStarted) return 0;
+          ctx.yStarted = true;
+          return ctx.index * 85;
+        }
+      }
+    },
+    plugins: {
+      legend: {
+        position: 'top',
+        labels: {
+          font: { weight: 'bold', size: 11 },
+          usePointStyle: true,
+          padding: 14
+        }
+      },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            if (ctx.parsed.y === null || ctx.parsed.y === undefined) return `${ctx.dataset.label}: Sin registro`;
+            return `${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)}`;
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          font: { size: 10, weight: 'bold' },
+          callback: (val) => formatCurrency(val)
+        }
+      },
+      x: {
+        ticks: {
+          font: { size: 10, weight: 'bold' }
+        }
+      }
+    }
+  };
+
   // Ocultar módulo si es rol VISITA
   if (userRole === 'VISITA') {
     return (
-      <div className="bg-amber-50 dark:bg-amber-950/40 p-8 rounded-3xl border border-amber-200 dark:border-amber-900 text-center max-w-lg mx-auto">
-        <Lock className="w-12 h-12 text-amber-600 mx-auto mb-3" />
-        <h3 className="text-lg font-bold text-amber-900 dark:text-amber-200">Módulo de Diezmos Restringido</h3>
+      <div className="bg-amber-50 dark:bg-amber-950/40 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-amber-200 dark:border-amber-900 text-center max-w-lg mx-auto">
+        <Lock className="w-10 h-10 sm:w-12 sm:h-12 text-amber-600 mx-auto mb-3" />
+        <h3 className="text-base sm:text-lg font-bold text-amber-900 dark:text-amber-200">Módulo de Diezmos Restringido</h3>
         <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
           Su rol actual (Visita - Solo Lectura) no tiene privilegios para consultar o gestionar la liquidación de diezmos congregacionales.
         </p>
@@ -413,63 +630,63 @@ export default function TithesView({
   const hasActiveFilters = historySearchQuery.trim() !== '' || historySelectedYear !== 'ALL' || historySelectedMonth !== 'ALL' || historyRangeFrom !== '' || historyRangeTo !== '';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 sm:space-y-5">
       
-      {/* Selector de Pestañas del Módulo */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 flex-wrap">
+      {/* Selector de Pestañas del Módulo (Compacto en Móvil) */}
+      <div className="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 sm:pb-3 flex-wrap">
         <button
           onClick={() => setActiveTab('calculator')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'calculator'
               ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          <Calculator className="w-4 h-4" />
-          <span>{editingTitheId ? '✏️ Editando Liquidación' : 'Calculadora de Liquidación'}</span>
+          <Calculator className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>{editingTitheId ? '✏️ Editando' : 'Calculadora'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('history')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'history'
               ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          <History className="w-4 h-4" />
-          <span>Historial de Liquidaciones ({tithes.length})</span>
+          <History className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>Historial ({tithes.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('chart')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'chart'
               ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          <TrendingUp className="w-4 h-4" />
-          <span>Gráfico Evolución Anual</span>
+          <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>Gráficos y Comparativa</span>
         </button>
       </div>
 
       {/* Pestaña 1: Calculadora Estricta de Diezmos */}
       {activeTab === 'calculator' && (
-        <div className="space-y-4 animate-fade-in">
+        <div className="space-y-3 sm:space-y-4 animate-fade-in">
           
           {/* Banner de Modo Edición si está activo */}
           {editingTitheId && (
-            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border-2 border-amber-400 dark:border-amber-600 shadow-md flex flex-wrap items-center justify-between gap-3 animate-fade-in">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black text-xs shadow-sm shrink-0">
+            <div className="p-3 sm:p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border-2 border-amber-400 dark:border-amber-600 shadow-md flex flex-wrap items-center justify-between gap-2.5 animate-fade-in">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black text-xs shadow-sm shrink-0">
                   ✏️
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-black text-amber-950 dark:text-amber-200">
                     Modo Edición Activo: Liquidación {month}/{year}
                   </h4>
-                  <p className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                  <p className="text-[10.5px] sm:text-[11px] font-medium text-amber-800 dark:text-amber-300">
                     Modifica cualquier parámetro y se recalcularán automáticamente los saldos.
                   </p>
                 </div>
@@ -477,35 +694,35 @@ export default function TithesView({
               <button
                 type="button"
                 onClick={handleCancelEdit}
-                className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
               >
                 Cancelar Edición
               </button>
             </div>
           )}
 
-          <form onSubmit={handleSave} className="space-y-4">
+          <form onSubmit={handleSave} className="space-y-3 sm:space-y-4">
             
             {/* 1. Barra Ejecutiva Superior: Parámetros del Período y Pastor (Azul Claro) */}
-            <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 text-slate-800 border-2 border-blue-200 shadow-sm relative overflow-hidden">
-              <div className="flex items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-blue-200/80">
+            <div className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 text-slate-800 border-2 border-blue-200 shadow-sm relative overflow-hidden">
+              <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3.5 pb-2 sm:pb-2.5 border-b border-blue-200/80">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-sm shadow-md shadow-blue-500/20">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-md shadow-blue-500/20">
                     ⚙️
                   </div>
                   <div>
-                    <h3 className="text-xs font-black uppercase tracking-wider text-blue-900">
+                    <h3 className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-blue-900">
                       Parámetros de Liquidación
                     </h3>
-                    <p className="text-[10px] text-blue-700 font-medium">Configuración base del período</p>
+                    <p className="text-[9.5px] sm:text-[10px] text-blue-700 font-medium hidden sm:block">Configuración base del período</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-blue-800 bg-white/90 border border-blue-300 px-3 py-1 rounded-full shadow-xs">
+                <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-blue-800 bg-white/90 border border-blue-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs">
                   Módulo Contable
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                 
                 {/* Mes */}
                 <div className="space-y-1">
@@ -515,7 +732,7 @@ export default function TithesView({
                   <select
                     value={month}
                     onChange={(e) => setMonth(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-bold text-xs focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer shadow-xs"
+                    className="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-bold text-xs focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer shadow-xs"
                   >
                     <option value="01">01 - Enero</option>
                     <option value="02">02 - Febrero</option>
@@ -542,7 +759,7 @@ export default function TithesView({
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
                     required
-                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-bold text-xs focus:ring-2 focus:ring-blue-500 outline-none shadow-xs"
+                    className="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-bold text-xs focus:ring-2 focus:ring-blue-500 outline-none shadow-xs"
                   />
                 </div>
 
@@ -557,7 +774,7 @@ export default function TithesView({
                     onChange={(e) => setPastorName(e.target.value)}
                     required
                     placeholder="Nombre del pastor"
-                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-semibold text-xs focus:ring-2 focus:ring-blue-500 outline-none shadow-xs"
+                    className="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-semibold text-xs focus:ring-2 focus:ring-blue-500 outline-none shadow-xs"
                   />
                 </div>
 
@@ -573,7 +790,7 @@ export default function TithesView({
                       const num = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0;
                       setSmlv(num);
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-blue-950 font-black text-xs focus:ring-2 focus:ring-blue-500 outline-none shadow-xs"
+                    className="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-blue-200 bg-white text-blue-950 font-black text-xs focus:ring-2 focus:ring-blue-500 outline-none shadow-xs"
                   />
                 </div>
 
@@ -581,19 +798,19 @@ export default function TithesView({
             </div>
 
             {/* 2. Tarjetas Gemelas: Diezmo Bruto y Deducción Estatutaria (Azul Claro) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
               
               {/* Tarjeta Diezmo Bruto */}
-              <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50/70 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
+              <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50/70 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-purple-800 bg-purple-100 border border-purple-300 px-3 py-1 rounded-full">
+                  <div className="flex items-center justify-between mb-1.5 sm:mb-2.5">
+                    <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-purple-800 bg-purple-100 border border-purple-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
                       Entrada Principal
                     </span>
-                    <span className="text-xs font-bold text-slate-600">Total Recaudado</span>
+                    <span className="text-[11px] sm:text-xs font-bold text-slate-600">Total Recaudado</span>
                   </div>
                   
-                  <h4 className="text-xs font-black uppercase text-purple-950 tracking-wider mb-2">
+                  <h4 className="text-[11px] sm:text-xs font-black uppercase text-purple-950 tracking-wider mb-1.5 sm:mb-2">
                     Diezmo Bruto Recaudado
                   </h4>
 
@@ -606,55 +823,55 @@ export default function TithesView({
                         setGrossTithe(num);
                       }}
                       placeholder="$ 0"
-                      className="w-full px-4 py-3 rounded-2xl bg-white border-2 border-purple-200 text-purple-900 font-black text-2xl sm:text-3xl tracking-tight focus:ring-2 focus:ring-purple-500 outline-none shadow-sm"
+                      className="w-full px-3.5 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-white border-2 border-purple-200 text-purple-900 font-black text-xl sm:text-3xl tracking-tight focus:ring-2 focus:ring-purple-500 outline-none shadow-sm"
                     />
                   </div>
                 </div>
 
-                <div className="pt-3 mt-3 border-t border-blue-200 flex items-center justify-between text-[10px] font-bold text-slate-600">
+                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 flex items-center justify-between text-[10px] font-bold text-slate-600">
                   <span>Base bruta de diezmos</span>
                   <span className="text-purple-800 font-black">100% Recaudo</span>
                 </div>
               </div>
 
               {/* Tarjeta Deducción Estatutaria (% Tesorería Nacional) */}
-              <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-blue-50 via-sky-50 to-rose-50/50 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
+              <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 via-sky-50 to-rose-50/50 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-rose-800 bg-rose-100 border border-rose-300 px-3 py-1 rounded-full">
+                  <div className="flex items-center justify-between mb-1.5 sm:mb-2.5">
+                    <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-rose-800 bg-rose-100 border border-rose-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
                       Deducción Estatutaria
                     </span>
                     
                     {/* Selector de Porcentaje Pequeño */}
-                    <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-rose-300 shadow-xs">
-                      <span className="text-[11px] font-bold text-slate-700">Aporte:</span>
+                    <div className="flex items-center gap-1 bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl border border-rose-300 shadow-xs">
+                      <span className="text-[10.5px] sm:text-[11px] font-bold text-slate-700">Aporte:</span>
                       <input
                         type="number"
                         step="0.5"
                         value={nationalPercentage}
                         onChange={(e) => setNationalPercentage(Number(e.target.value) || 0)}
-                        className="w-12 px-1 py-0.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 font-black text-xs text-center focus:ring-1 focus:ring-rose-500 outline-none"
+                        className="w-11 px-1 py-0.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 font-black text-xs text-center focus:ring-1 focus:ring-rose-500 outline-none"
                       />
                       <span className="text-xs font-black text-rose-800">%</span>
                     </div>
                   </div>
 
-                  <h4 className="text-xs font-black uppercase text-rose-950 tracking-wider mb-2">
+                  <h4 className="text-[11px] sm:text-xs font-black uppercase text-rose-950 tracking-wider mb-1.5 sm:mb-2">
                     Envío Tesorería Nacional
                   </h4>
                   
-                  {/* Valor de Deducción Grande */}
-                  <div className="px-4 py-3 rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-between shadow-sm">
-                    <span className="text-2xl sm:text-3xl font-black text-rose-600 tracking-tight">
+                  {/* Valor de Deducción */}
+                  <div className="px-3.5 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-between shadow-sm">
+                    <span className="text-xl sm:text-3xl font-black text-rose-600 tracking-tight">
                       {formatCurrency(nationalTreasury)}
                     </span>
-                    <span className="text-[11px] font-extrabold text-rose-700 bg-rose-100 border border-rose-300 px-2.5 py-1 rounded-lg uppercase">
+                    <span className="text-[10px] sm:text-[11px] font-extrabold text-rose-700 bg-rose-100 border border-rose-300 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg uppercase">
                       Envío {nationalPercentage}%
                     </span>
                   </div>
                 </div>
                 
-                <div className="pt-3 mt-3 border-t border-blue-200 flex items-center justify-between text-[10px] font-bold text-slate-600">
+                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 flex items-center justify-between text-[10px] font-bold text-slate-600">
                   <span>Aporte reglamentario nacional</span>
                   <span className="text-rose-700 font-black">{nationalPercentage}% Deducido</span>
                 </div>
@@ -663,33 +880,33 @@ export default function TithesView({
             </div>
 
             {/* 3. Tarjetas de Distribución Contable (Azul Claro) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
               
               {/* Tarjeta 1: Ingreso Neto */}
-              <div className="p-5 rounded-3xl bg-gradient-to-br from-blue-50 to-sky-100/80 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
+              <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 to-sky-100/80 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-blue-800 bg-blue-100 border border-blue-300 px-3 py-1 rounded-full inline-block mb-2.5">
+                  <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-blue-800 bg-blue-100 border border-blue-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1.5 sm:mb-2.5">
                     Base Neta
                   </span>
-                  <h4 className="text-xs font-black text-blue-950 uppercase tracking-wide">
+                  <h4 className="text-[11px] sm:text-xs font-black text-blue-950 uppercase tracking-wide">
                     Ingreso Neto
                   </h4>
-                  <p className="text-3xl font-black text-blue-800 mt-2 tracking-tight">
+                  <p className="text-xl sm:text-3xl font-black text-blue-800 mt-1 sm:mt-2 tracking-tight">
                     {formatCurrency(netIncome)}
                   </p>
                 </div>
 
-                <div className="pt-3 mt-3 border-t border-blue-200 text-[10px] font-bold text-slate-600 flex justify-between">
+                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 text-[10px] font-bold text-slate-600 flex justify-between">
                   <span>Base de Liquidación</span>
                   <span className="text-blue-800 font-black">100% Neto</span>
                 </div>
               </div>
 
               {/* Tarjeta 2: Puntos SMLV & Punto Porcentual */}
-              <div className="p-5 rounded-3xl bg-gradient-to-br from-blue-50 to-amber-50/70 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
+              <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 to-amber-50/70 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-amber-900 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full">
+                  <div className="flex items-center justify-between mb-1.5 sm:mb-2">
+                    <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
                       Puntos SMLV
                     </span>
                     {isPointManuallyEdited && (
@@ -707,7 +924,7 @@ export default function TithesView({
                     )}
                   </div>
 
-                  <h4 className="text-xs font-black text-amber-950 uppercase tracking-wide mb-1.5">
+                  <h4 className="text-[11px] sm:text-xs font-black text-amber-950 uppercase tracking-wide mb-1 sm:mb-1.5">
                     Punto Porcentual (%)
                   </h4>
 
@@ -720,16 +937,16 @@ export default function TithesView({
                         setIsPointManuallyEdited(true);
                         setCorrectedPointInput(e.target.value);
                       }}
-                      className="w-full pl-3.5 pr-12 py-2 rounded-2xl bg-white border-2 border-amber-300 font-black text-amber-950 text-xl font-mono outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                      className="w-full pl-3 pr-10 py-1.5 sm:pl-3.5 sm:pr-12 sm:py-2 rounded-xl sm:rounded-2xl bg-white border-2 border-amber-300 font-black text-amber-950 text-lg sm:text-xl font-mono outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                       placeholder={calculatedPoint.toFixed(3)}
                     />
-                    <span className="absolute right-3.5 font-mono font-black text-xs text-amber-800 pointer-events-none">
+                    <span className="absolute right-3 font-mono font-black text-xs text-amber-800 pointer-events-none">
                       pts
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-3 mt-3 border-t border-blue-200 text-[10px] font-bold text-slate-600 flex justify-between">
+                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 text-[10px] font-bold text-slate-600 flex justify-between">
                   <span>Calculado: {calculatedPoint.toFixed(3)} pts</span>
                   <span className={isPointManuallyEdited ? 'text-amber-800 font-black' : 'text-slate-600'}>
                     {isPointManuallyEdited ? '✏️ Editado' : 'Automático'}
@@ -738,20 +955,20 @@ export default function TithesView({
               </div>
 
               {/* Tarjeta 3: Fondo Local */}
-              <div className="p-5 rounded-3xl bg-gradient-to-br from-blue-50 to-orange-50/70 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
+              <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 to-orange-50/70 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-orange-900 bg-orange-100 border border-orange-300 px-3 py-1 rounded-full inline-block mb-2.5">
+                  <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-orange-900 bg-orange-100 border border-orange-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1.5 sm:mb-2.5">
                     Fondo Local
                   </span>
-                  <h4 className="text-xs font-black text-orange-950 uppercase tracking-wide">
+                  <h4 className="text-[11px] sm:text-xs font-black text-orange-950 uppercase tracking-wide">
                     Retención Local
                   </h4>
-                  <p className="text-3xl font-black text-orange-600 mt-2 tracking-tight">
+                  <p className="text-xl sm:text-3xl font-black text-orange-600 mt-1 sm:mt-2 tracking-tight">
                     {formatCurrency(localFundAport)}
                   </p>
                 </div>
 
-                <div className="pt-3 mt-3 border-t border-blue-200 text-[10px] font-bold text-slate-600 flex justify-between">
+                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 text-[10px] font-bold text-slate-600 flex justify-between">
                   <span>Reserva Congregacional</span>
                   <span className="text-orange-600 font-black">{activeCorrectedPoint.toFixed(3)}%</span>
                 </div>
@@ -761,60 +978,60 @@ export default function TithesView({
 
             {/* 4. Tarjeta Ejecutiva Principal (Resumen Oficial con Fondo Degradado Índigo Elegante) */}
             <div 
-              className="p-6 sm:p-7 rounded-3xl text-white shadow-2xl relative overflow-hidden space-y-5"
+              className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl text-white shadow-2xl relative overflow-hidden space-y-3 sm:space-y-5"
               style={{ backgroundImage: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4338ca 100%)', boxShadow: '0 25px 50px -12px rgba(67, 56, 202, 0.45)', border: '1px solid rgba(129, 140, 248, 0.3)' }}
             >
               <div className="absolute -bottom-16 -right-16 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
               
-              <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 bg-white/15 px-3 py-1 rounded-full inline-block backdrop-blur-sm mb-1.5">
+                  <span className="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block backdrop-blur-sm mb-1">
                     Resumen Oficial de Liquidación
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                  <h3 className="text-base sm:text-2xl font-black text-white tracking-tight">
                     Asignación Pastoral Definitiva
                   </h3>
-                  <p className="text-xs text-indigo-200 font-medium">
+                  <p className="text-[11px] sm:text-xs text-indigo-200 font-medium">
                     Beneficiario: <strong className="text-white">{pastorName || 'Pastor Titular'}</strong> • Período: <strong className="text-white">{month}/{year}</strong>
                   </p>
                 </div>
 
                 {/* Monto de Asignación Pastor (Único y destacado en Blanco Brillante) */}
-                <div className="text-right">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-indigo-200 block mb-0.5">
+                <div className="sm:text-right">
+                  <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-indigo-200 block mb-0.5">
                     Total Asignación Pastor
                   </span>
-                  <p className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+                  <p className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
                     {formatCurrency(pastorAllocation)}
                   </p>
                 </div>
               </div>
 
               {/* Fila de los 2 Desgloses: Envío 21% (Color ROJO) y Fondo Local (Color NARANJA) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-indigo-400/30">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3.5 pt-2 border-t border-indigo-400/30">
                 
                 {/* 1. Envío 21% (Color ROJO) */}
-                <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-between">
+                <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-rose-300 block">
-                      Envío 21%:
+                    <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-rose-300 block">
+                      Envío {nationalPercentage}%:
                     </span>
-                    <span className="text-[11px] text-white/70">Tesorería Nacional</span>
+                    <span className="text-[10px] sm:text-[11px] text-white/70">Tesorería Nac.</span>
                   </div>
-                  <p className="text-xl sm:text-2xl font-black text-red-400 tracking-tight">
+                  <p className="text-sm sm:text-2xl font-black text-red-400 tracking-tight">
                     {formatCurrency(nationalTreasury)}
                   </p>
                 </div>
 
                 {/* 2. Fondo Local (Color NARANJA) */}
-                <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-between">
+                <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 block">
+                    <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-300 block">
                       Fondo Local:
                     </span>
-                    <span className="text-[11px] text-white/70">Reserva Congregación</span>
+                    <span className="text-[10px] sm:text-[11px] text-white/70">Reserva Cong.</span>
                   </div>
-                  <p className="text-xl sm:text-2xl font-black text-orange-400 tracking-tight">
+                  <p className="text-sm sm:text-2xl font-black text-orange-400 tracking-tight">
                     {formatCurrency(localFundAport)}
                   </p>
                 </div>
@@ -824,7 +1041,7 @@ export default function TithesView({
             </div>
 
             {/* Botones de Acción */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pt-1 sm:pt-2">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -840,10 +1057,10 @@ export default function TithesView({
                       pastorAllocation
                     }, pastorName);
                   }}
-                  className="flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
                   title="Compartir Comprobante por WhatsApp"
                 >
-                  <Share2 className="w-4 h-4" />
+                  <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>WhatsApp</span>
                 </button>
 
@@ -870,30 +1087,30 @@ export default function TithesView({
                       ]
                     });
                   }}
-                  className="flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
                   title="Imprimir Comprobante Oficial"
                 >
-                  <Printer className="w-4 h-4" />
+                  <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>Imprimir</span>
                 </button>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                 {editingTitheId && (
                   <button
                     type="button"
                     onClick={handleCancelEdit}
-                    className="px-6 py-3 rounded-2xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-all cursor-pointer"
+                    className="px-4 py-2 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-all cursor-pointer"
                   >
-                    Cancelar Edición
+                    Cancelar
                   </button>
                 )}
                 <button
                   type="submit"
-                  className="px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm shadow-xl shadow-indigo-600/30 transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+                  className="flex-1 sm:flex-none justify-center px-5 py-2.5 sm:px-8 sm:py-3.5 rounded-xl sm:rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm shadow-xl shadow-indigo-600/30 transition-all active:scale-95 cursor-pointer flex items-center gap-2"
                 >
-                  <Coins className="w-5 h-5" />
-                  <span>{editingTitheId ? '💾 Guardar Cambios de la Liquidación' : 'Registrar Liquidación de Diezmos'}</span>
+                  <Coins className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span>{editingTitheId ? '💾 Guardar Cambios' : 'Registrar Liquidación'}</span>
                 </button>
               </div>
             </div>
@@ -904,92 +1121,215 @@ export default function TithesView({
 
       {/* Pestaña 2: Historial */}
       {activeTab === 'history' && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-3 sm:space-y-4 animate-fade-in">
+
+          {/* Tarjeta Resumen del Último Mes Liquidado */}
+          {latestTithe && (
+            <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-indigo-50/90 via-blue-50/70 to-emerald-50/60 dark:from-indigo-950/70 dark:via-slate-900 dark:to-emerald-950/40 border-2 border-indigo-200 dark:border-indigo-800 shadow-sm space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-indigo-200/70 dark:border-indigo-800/60">
+                <div className="flex items-center gap-2">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-white/80 dark:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-700 px-2 py-0.5 rounded-full">
+                        Último Mes Liquidado
+                      </span>
+                      <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                        {getFullMonthName(latestTithe.month)} de {latestTithe.year}
+                      </span>
+                    </div>
+                    <p className="text-[10.5px] sm:text-[11px] text-slate-600 dark:text-slate-400 font-medium mt-0.5">
+                      Pastor Titular: <strong className="text-slate-800 dark:text-slate-200">{latestTithe.pastorName || latestTithe.balanceGroup || pastorName || 'Pastor'}</strong>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => shareTitheWhatsApp(latestTithe, latestTithe.pastorName || pastorName)}
+                    className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    title="Compartir último mes por WhatsApp"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">WhatsApp</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      printOfficialReceipt({
+                        title: 'Comprobante de Liquidación de Diezmos',
+                        subtitle: `Período: ${String(latestTithe.month).padStart(2, '0')}/${latestTithe.year}`,
+                        congregationName: congregationName || 'Gestión Local',
+                        date: formatDate(latestTithe.date || new Date()),
+                        details: [
+                          { label: 'Pastor Titular', value: latestTithe.pastorName || pastorName || 'Pastor' },
+                          { label: 'Diezmo Bruto Recaudado', value: formatCurrency(latestTithe.grossTithe ?? latestTithe.grossIncome ?? 0) },
+                          { label: `Fondo Nacional (${latestTithe.nationalPercentage || 21}%)`, value: formatCurrency(latestTithe.nationalTreasury ?? latestTithe.nationalShare ?? 0), color: '#dc2626' },
+                          { label: 'Fondo Local Congregacional', value: formatCurrency(latestTithe.localFundAport || 0), color: '#ea580c' },
+                          { label: 'Ingreso Neto Distribuible', value: formatCurrency(latestTithe.netIncome || 0), color: '#1e3a8a' },
+                          { label: 'Porcentaje Asignación', value: `${latestTithe.correctedPoint ?? latestTithe.pastorAllocationPercentage ?? 0}%` }
+                        ],
+                        total: formatCurrency(latestTithe.pastorAllocation || 0),
+                        signatures: [
+                          { name: latestTithe.pastorName || pastorName || 'Pastor', role: 'Pastor Titular' },
+                          { name: 'Tesorero(a)', role: 'Tesorería Local' }
+                        ]
+                      });
+                    }}
+                    className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    title="Imprimir comprobante del último mes"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Imprimir</span>
+                  </button>
+                  {userRole === 'ADMIN' && (
+                    <button
+                      type="button"
+                      onClick={() => handleStartEdit(latestTithe)}
+                      className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                      title="Editar último mes"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Editar</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2">
+                <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-indigo-200/80 dark:border-indigo-800/60">
+                  <span className="text-[9.5px] font-bold uppercase text-indigo-700 dark:text-indigo-300 block">Diezmo Bruto</span>
+                  <span className="text-xs sm:text-sm font-black text-indigo-950 dark:text-white">
+                    {formatCurrency(latestTithe.grossTithe ?? latestTithe.grossIncome ?? 0)}
+                  </span>
+                </div>
+                <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-rose-200/80 dark:border-rose-800/60">
+                  <span className="text-[9.5px] font-bold uppercase text-rose-700 dark:text-rose-300 block">
+                    Tesorería Nac. ({latestTithe.nationalPercentage || 21}%)
+                  </span>
+                  <span className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-400">
+                    {formatCurrency(latestTithe.nationalTreasury ?? latestTithe.nationalShare ?? 0)}
+                  </span>
+                </div>
+                <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-blue-200/80 dark:border-blue-800/60">
+                  <span className="text-[9.5px] font-bold uppercase text-blue-700 dark:text-blue-300 block">Ingreso Neto</span>
+                  <span className="text-xs sm:text-sm font-black text-blue-900 dark:text-blue-200">
+                    {formatCurrency(latestTithe.netIncome || 0)}
+                  </span>
+                </div>
+                <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-amber-200/80 dark:border-amber-800/60">
+                  <span className="text-[9.5px] font-bold uppercase text-amber-800 dark:text-amber-300 block">
+                    Fondo Local ({latestTithe.correctedPoint ?? latestTithe.pastorAllocationPercentage ?? 0} pts)
+                  </span>
+                  <span className="text-xs sm:text-sm font-black text-amber-700 dark:text-amber-300">
+                    {formatCurrency(latestTithe.localFundAport || 0)}
+                  </span>
+                </div>
+                <div className="col-span-2 sm:col-span-1 p-2 rounded-xl bg-emerald-600 text-white shadow-xs flex sm:block items-center justify-between">
+                  <span className="text-[9.5px] font-extrabold uppercase text-emerald-100 block">Asign. Pastoral</span>
+                  <span className="text-sm sm:text-base font-black text-white">
+                    {formatCurrency(latestTithe.pastorAllocation || 0)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
           
-          {/* Tarjetas KPI de Resumen de Totales y Promedios (Ultra Notables) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Tarjetas Compactas de Totales y Promedios (Bien Pequeños) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2">
             
             {/* 1. Diezmo Bruto Total */}
-            <div className="p-5 rounded-3xl bg-gradient-to-br from-indigo-50 via-indigo-50/70 to-indigo-100/50 dark:from-indigo-950/60 dark:via-indigo-950/40 dark:to-indigo-900/30 border-2 border-indigo-200 dark:border-indigo-800 shadow-sm flex flex-col justify-between">
-              <span className="text-[11px] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
-                <Coins className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                Total Diezmo Bruto
-              </span>
-              <p className="text-2xl sm:text-3xl font-black text-indigo-950 dark:text-white mt-2">
-                {formatCurrency(totalFilteredGross)}
-              </p>
-              <div className="pt-2.5 mt-2.5 border-t border-indigo-200/80 dark:border-indigo-800/80 flex justify-between items-center text-xs font-black text-indigo-800 dark:text-indigo-300">
-                <span>Promedio Mensual:</span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-indigo-200/80 dark:bg-indigo-900/80 text-indigo-950 dark:text-indigo-100">{formatCurrency(avgFilteredGross)}</span>
+            <div className="px-2.5 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/70 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-indigo-800 dark:text-indigo-200 uppercase tracking-tight flex items-center gap-1 truncate">
+                  <Coins className="w-3 h-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                  Total Bruto
+                </span>
+                <span className="text-[11px] sm:text-xs font-black text-indigo-950 dark:text-white shrink-0">
+                  {formatCurrency(totalFilteredGross)}
+                </span>
+              </div>
+              <div className="pt-1 mt-1 border-t border-indigo-200/60 dark:border-indigo-800/50 flex justify-between items-center text-[9px] font-bold text-indigo-700 dark:text-indigo-300">
+                <span>Prom/mes:</span>
+                <span>{formatCurrency(avgFilteredGross)}</span>
               </div>
             </div>
 
             {/* 2. Tesorería Nacional */}
-            <div className="p-5 rounded-3xl bg-gradient-to-br from-rose-50 via-rose-50/70 to-rose-100/50 dark:from-rose-950/60 dark:via-rose-950/40 dark:to-rose-900/30 border-2 border-rose-200 dark:border-rose-800 shadow-sm flex flex-col justify-between">
-              <span className="text-[11px] font-black text-rose-900 dark:text-rose-200 uppercase tracking-wider flex items-center gap-1.5">
-                <Building2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-                Total Tesorería Nac. (21%)
-              </span>
-              <p className="text-2xl sm:text-3xl font-black text-rose-600 dark:text-rose-400 mt-2">
-                {formatCurrency(totalFilteredNational)}
-              </p>
-              <div className="pt-2.5 mt-2.5 border-t border-rose-200/80 dark:border-rose-800/80 flex justify-between items-center text-xs font-black text-rose-800 dark:text-rose-300">
-                <span>Promedio Mensual:</span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-rose-200/80 dark:bg-rose-900/80 text-rose-950 dark:text-rose-100">{formatCurrency(avgFilteredNational)}</span>
+            <div className="px-2.5 py-2 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/70 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-rose-800 dark:text-rose-200 uppercase tracking-tight flex items-center gap-1 truncate">
+                  <Building2 className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
+                  Tesor. Nac.
+                </span>
+                <span className="text-[11px] sm:text-xs font-black text-rose-600 dark:text-rose-400 shrink-0">
+                  {formatCurrency(totalFilteredNational)}
+                </span>
+              </div>
+              <div className="pt-1 mt-1 border-t border-rose-200/60 dark:border-rose-800/50 flex justify-between items-center text-[9px] font-bold text-rose-700 dark:text-rose-300">
+                <span>Prom/mes:</span>
+                <span>{formatCurrency(avgFilteredNational)}</span>
               </div>
             </div>
 
             {/* 3. Fondo Local */}
-            <div className="p-5 rounded-3xl bg-gradient-to-br from-slate-50 via-slate-50/70 to-slate-100/50 dark:from-slate-900/80 dark:via-slate-800/60 dark:to-slate-900/40 border-2 border-slate-300 dark:border-slate-700 shadow-sm flex flex-col justify-between">
-              <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                🏛️ Total Fondo Local
-              </span>
-              <p className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-2">
-                {formatCurrency(totalFilteredLocalFund)}
-              </p>
-              <div className="pt-2.5 mt-2.5 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-xs font-black text-slate-700 dark:text-slate-300">
-                <span>Promedio Mensual:</span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100">{formatCurrency(avgFilteredLocalFund)}</span>
+            <div className="px-2.5 py-2 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-tight truncate">
+                  🏛️ Fondo Local
+                </span>
+                <span className="text-[11px] sm:text-xs font-black text-slate-900 dark:text-white shrink-0">
+                  {formatCurrency(totalFilteredLocalFund)}
+                </span>
+              </div>
+              <div className="pt-1 mt-1 border-t border-slate-200/70 dark:border-slate-700 flex justify-between items-center text-[9px] font-bold text-slate-600 dark:text-slate-300">
+                <span>Prom/mes:</span>
+                <span>{formatCurrency(avgFilteredLocalFund)}</span>
               </div>
             </div>
 
             {/* 4. Asignación Pastoral */}
-            <div className="p-5 rounded-3xl bg-gradient-to-br from-emerald-50 via-emerald-50/70 to-emerald-100/50 dark:from-emerald-950/60 dark:via-emerald-950/40 dark:to-emerald-900/30 border-2 border-emerald-300 dark:border-emerald-700 shadow-md flex flex-col justify-between">
-              <span className="text-[11px] font-black text-emerald-900 dark:text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
-                <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                Total Asign. Pastoral
-              </span>
-              <p className="text-2xl sm:text-3xl font-black text-emerald-700 dark:text-emerald-300 mt-2">
-                {formatCurrency(totalFilteredPastor)}
-              </p>
-              <div className="pt-2.5 mt-2.5 border-t border-emerald-200 dark:border-emerald-800 flex justify-between items-center text-xs font-black text-emerald-800 dark:text-emerald-300">
-                <span>Promedio Mensual:</span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-emerald-200/80 dark:bg-emerald-900/80 text-emerald-950 dark:text-emerald-100">{formatCurrency(avgFilteredPastor)}</span>
+            <div className="px-2.5 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-emerald-800 dark:text-emerald-200 uppercase tracking-tight flex items-center gap-1 truncate">
+                  <UserCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  Asign. Pastor
+                </span>
+                <span className="text-[11px] sm:text-xs font-black text-emerald-700 dark:text-emerald-300 shrink-0">
+                  {formatCurrency(totalFilteredPastor)}
+                </span>
+              </div>
+              <div className="pt-1 mt-1 border-t border-emerald-200/60 dark:border-emerald-800/50 flex justify-between items-center text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+                <span>Prom/mes:</span>
+                <span>{formatCurrency(avgFilteredPastor)}</span>
               </div>
             </div>
 
           </div>
 
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 sm:space-y-4">
             
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <History className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                  Historial de Diezmos Liquidados ({getHistoryPeriodLabel()})
+                <h2 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2">
+                  <History className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400" />
+                  Historial ({getHistoryPeriodLabel()})
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
                   Consulta, audita y edita las liquidaciones mensuales con cálculo automático de totales y promedios en vivo
                 </p>
               </div>
             </div>
 
             {/* Barra de Filtros de Historial: Búsqueda, Año, Mes, Rango de Meses y Exportaciones */}
-            <div className="space-y-3.5 p-4.5 rounded-3xl bg-indigo-50/50 dark:bg-indigo-950/30 border-2 border-indigo-200/80 dark:border-indigo-900/60 shadow-sm">
+            <div className="space-y-2.5 sm:space-y-3 p-2.5 sm:p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/60 shadow-xs">
               
               <div className="flex items-center justify-between pb-1 border-b border-indigo-100 dark:border-indigo-900/40">
-                <span className="text-[11px] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Filter className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span className="text-[10px] sm:text-[11px] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
+                  <Filter className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-600 dark:text-indigo-400" />
                   Filtros Disponibles
                 </span>
                 {hasActiveFilters && (
@@ -1002,35 +1342,35 @@ export default function TithesView({
                       setHistoryRangeFrom('');
                       setHistoryRangeTo('');
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900 text-rose-800 dark:text-rose-300 font-black text-[11px] transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900 text-rose-800 dark:text-rose-300 font-black text-[10px] sm:text-[11px] transition-colors cursor-pointer"
                   >
-                    <X className="w-3.5 h-3.5" />
-                    <span>Limpiar Filtros</span>
+                    <X className="w-3 h-3" />
+                    <span>Limpiar</span>
                   </button>
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
                 {/* 1. Buscar */}
-                <div>
-                  <label className="block text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase mb-1">Buscar</label>
+                <div className="col-span-2 sm:col-span-1">
+                  <label className="block text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase mb-0.5 sm:mb-1">Buscar</label>
                   <div className="relative">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       placeholder="Pastor, valor o fecha..."
                       value={historySearchQuery}
                       onChange={(e) => setHistorySearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                      className="w-full pl-8 pr-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
                     />
                   </div>
                 </div>
 
                 {/* 2. Filtro por Año */}
                 <div>
-                  <label className="block text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase mb-1">Año</label>
+                  <label className="block text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase mb-0.5 sm:mb-1">Año</label>
                   <div className="relative">
-                    <Calendar className="w-4 h-4 text-indigo-600 dark:text-indigo-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <select
                       value={historySelectedYear}
                       onChange={(e) => {
@@ -1040,9 +1380,9 @@ export default function TithesView({
                           setHistoryRangeTo('');
                         }
                       }}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                      className="w-full pl-8 pr-2 py-1.5 sm:py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
                     >
-                      <option value="ALL">📅 Todos los Años</option>
+                      <option value="ALL">Todos</option>
                       {availableYears.map(y => (
                         <option key={y} value={y}>Año {y}</option>
                       ))}
@@ -1052,9 +1392,9 @@ export default function TithesView({
 
                 {/* 3. Filtro por Mes */}
                 <div>
-                  <label className="block text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase mb-1">Mes</label>
+                  <label className="block text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase mb-0.5 sm:mb-1">Mes</label>
                   <div className="relative">
-                    <Calendar className="w-4 h-4 text-indigo-600 dark:text-indigo-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <select
                       value={historySelectedMonth}
                       onChange={(e) => {
@@ -1064,9 +1404,9 @@ export default function TithesView({
                           setHistoryRangeTo('');
                         }
                       }}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                      className="w-full pl-8 pr-2 py-1.5 sm:py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
                     >
-                      <option value="ALL">🗓️ Todos los Meses</option>
+                      <option value="ALL">Todos</option>
                       <option value="01">01 - Enero</option>
                       <option value="02">02 - Febrero</option>
                       <option value="03">03 - Marzo</option>
@@ -1085,7 +1425,7 @@ export default function TithesView({
 
                 {/* 4. Filtro por Rango: Desde (Mes/Año) */}
                 <div>
-                  <label className="block text-[11px] font-black text-indigo-900 dark:text-indigo-300 uppercase mb-1">
+                  <label className="block text-[10px] font-black text-indigo-900 dark:text-indigo-300 uppercase mb-0.5 sm:mb-1">
                     Desde (Mes/Año)
                   </label>
                   <input
@@ -1098,13 +1438,13 @@ export default function TithesView({
                         setHistorySelectedMonth('ALL');
                       }
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                    className="w-full px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
                   />
                 </div>
 
                 {/* 5. Filtro por Rango: Hasta (Mes/Año) */}
                 <div>
-                  <label className="block text-[11px] font-black text-indigo-900 dark:text-indigo-300 uppercase mb-1">
+                  <label className="block text-[10px] font-black text-indigo-900 dark:text-indigo-300 uppercase mb-0.5 sm:mb-1">
                     Hasta (Mes/Año)
                   </label>
                   <input
@@ -1117,13 +1457,13 @@ export default function TithesView({
                         setHistorySelectedMonth('ALL');
                       }
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                    className="w-full px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
                   />
                 </div>
               </div>
 
               {/* Barra de Acciones de Exportación */}
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-indigo-100 dark:border-indigo-900/40">
+              <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 pt-2 border-t border-indigo-100 dark:border-indigo-900/40">
                 {/* 1. Botón Exportar PDF (Elegante y sin firmas) */}
                 <button
                   type="button"
@@ -1149,11 +1489,11 @@ export default function TithesView({
                       }
                     });
                   }}
-                  className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow-md shadow-indigo-600/20 transition-all active:scale-95 cursor-pointer"
+                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[11px] sm:text-xs shadow-sm transition-all active:scale-95 cursor-pointer"
                   title="Exportar Reporte a PDF con Totales y Promedios (Sin firmas)"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Exportar PDF</span>
+                  <span>PDF</span>
                 </button>
 
                 {/* 2. Botón Exportar Excel (.xlsx con totales y promedios) */}
@@ -1168,11 +1508,11 @@ export default function TithesView({
                       fileName: `Liquidacion_Diezmos_${getHistoryPeriodLabel().replace(/[^a-zA-Z0-9_-]/g, '_')}`
                     });
                   }}
-                  className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all active:scale-95 cursor-pointer"
+                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-xs shadow-sm transition-all active:scale-95 cursor-pointer"
                   title="Exportar a Libro de Excel (.xlsx)"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
-                  <span>Exportar Excel</span>
+                  <span>Excel</span>
                 </button>
 
                 {/* 3. Compartir por WhatsApp */}
@@ -1200,7 +1540,7 @@ export default function TithesView({
                       }
                     });
                   }}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-emerald-300 dark:border-emerald-800 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] sm:text-xs border border-emerald-300 dark:border-emerald-800 transition-all cursor-pointer"
                   title="Compartir resumen por WhatsApp"
                 >
                   <Share2 className="w-3.5 h-3.5" />
@@ -1232,7 +1572,7 @@ export default function TithesView({
                       }
                     });
                   }}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[11px] sm:text-xs border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
                   title="Copiar texto resumen al portapapeles"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -1243,47 +1583,47 @@ export default function TithesView({
             </div>
 
             {filteredTithes.length === 0 ? (
-              <div className="text-center py-8 text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-200 dark:border-slate-800">
+              <div className="text-center py-6 text-xs text-slate-400 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-200 dark:border-slate-800">
                 No se encontraron diezmos liquidados con los filtros seleccionados.
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <table className="w-full text-left text-xs whitespace-nowrap">
+              <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <table className="w-full text-left text-[11px] sm:text-xs whitespace-nowrap">
                   <thead>
-                    <tr className="bg-indigo-50/70 dark:bg-indigo-950/60 border-b-2 border-indigo-200/80 dark:border-indigo-800/80 text-indigo-950 dark:text-indigo-200 font-black uppercase text-[11px] tracking-wider">
-                      <th className="py-3.5 px-4">Mes/Año</th>
-                      <th className="py-3.5 px-4">Pastor</th>
-                      <th className="py-3.5 px-4 text-right">Diezmo Bruto</th>
-                      <th className="py-3.5 px-4 text-right">Tesor. Nac.</th>
-                      <th className="py-3.5 px-4 text-right">Ingreso Neto</th>
-                      <th className="py-3.5 px-4 text-center">Puntos</th>
-                      <th className="py-3.5 px-4 text-right">Fondo Local</th>
-                      <th className="py-3.5 px-4 text-right">Asign. Pastor</th>
-                      <th className="py-3.5 px-4 text-center">Acciones</th>
+                    <tr className="bg-indigo-50/70 dark:bg-indigo-950/60 border-b-2 border-indigo-200/80 dark:border-indigo-800/80 text-indigo-950 dark:text-indigo-200 font-black uppercase text-[10px] sm:text-[11px] tracking-wider">
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5">Mes/Año</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5">Pastor</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Diezmo Bruto</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Tesor. Nac.</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Ingreso Neto</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-center">Puntos</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Fondo Local</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Asign. Pastor</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-center">Acciones</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 font-medium">
                     {filteredTithes.map((t) => (
                       <tr key={t.id} className="hover:bg-indigo-50/30 dark:hover:bg-indigo-950/20 transition-colors">
-                        <td className="py-3.5 px-4 font-black text-slate-900 dark:text-white">
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 font-black text-slate-900 dark:text-white">
                           {String(t.month).padStart(2, '0')}/{t.year}
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-800 dark:text-slate-200">{t.pastorName || t.balanceGroup || pastorName || 'Pastor'}</td>
-                        <td className="py-3.5 px-4 text-right font-black text-slate-900 dark:text-white">{formatCurrency(t.grossTithe ?? t.grossIncome ?? 0)}</td>
-                        <td className="py-3.5 px-4 text-right font-bold text-rose-600 dark:text-rose-400">{formatCurrency(t.nationalTreasury ?? t.nationalShare ?? 0)}</td>
-                        <td className="py-3.5 px-4 text-right font-black text-indigo-950 dark:text-white">{formatCurrency(t.netIncome || 0)}</td>
-                        <td className="py-3.5 px-4 text-center">
-                          <span className="inline-block px-2 py-1 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-mono font-black text-[11px]">
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 font-bold text-slate-800 dark:text-slate-200">{t.pastorName || t.balanceGroup || pastorName || 'Pastor'}</td>
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-black text-slate-900 dark:text-white">{formatCurrency(t.grossTithe ?? t.grossIncome ?? 0)}</td>
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-bold text-rose-600 dark:text-rose-400">{formatCurrency(t.nationalTreasury ?? t.nationalShare ?? 0)}</td>
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-black text-indigo-950 dark:text-white">{formatCurrency(t.netIncome || 0)}</td>
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-center">
+                          <span className="inline-block px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-mono font-black text-[10px]">
                             {t.correctedPoint ?? t.pastorAllocationPercentage ?? 0} pts
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right font-bold text-slate-700 dark:text-slate-300">{formatCurrency(t.localFundAport || 0)}</td>
-                        <td className="py-3.5 px-4 text-right font-black text-indigo-600 dark:text-indigo-400 text-sm">{formatCurrency(t.pastorAllocation || 0)}</td>
-                        <td className="py-3.5 px-4 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-bold text-slate-700 dark:text-slate-300">{formatCurrency(t.localFundAport || 0)}</td>
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-black text-indigo-600 dark:text-indigo-400 text-xs sm:text-sm">{formatCurrency(t.pastorAllocation || 0)}</td>
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-center">
+                          <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => shareTitheWhatsApp(t, t.pastorName || pastorName)}
-                              className="text-emerald-600 hover:text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 p-2 rounded-xl border border-emerald-200 dark:border-emerald-900/60 transition-all hover:scale-105 cursor-pointer"
+                              className="text-emerald-600 hover:text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 p-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900/60 transition-all hover:scale-105 cursor-pointer"
                               title="Compartir por WhatsApp"
                             >
                               <Share2 className="w-3.5 h-3.5" />
@@ -1311,7 +1651,7 @@ export default function TithesView({
                                   ]
                                 });
                               }}
-                              className="text-slate-600 dark:text-slate-300 hover:text-slate-900 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl border border-slate-200 dark:border-slate-700 transition-all hover:scale-105 cursor-pointer"
+                              className="text-slate-600 dark:text-slate-300 hover:text-slate-900 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 transition-all hover:scale-105 cursor-pointer"
                               title="Imprimir Recibo"
                             >
                               <Printer className="w-3.5 h-3.5" />
@@ -1320,7 +1660,7 @@ export default function TithesView({
                             {userRole === 'ADMIN' && (
                               <button
                                 onClick={() => handleStartEdit(t)}
-                                className="text-blue-600 dark:text-blue-400 hover:text-blue-800 bg-blue-50 dark:bg-blue-950/60 p-2 rounded-xl border border-blue-200/60 dark:border-blue-900/60 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                                className="text-blue-600 dark:text-blue-400 hover:text-blue-800 bg-blue-50 dark:bg-blue-950/60 p-1.5 rounded-lg border border-blue-200/60 dark:border-blue-900/60 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                                 title="Editar liquidación"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
@@ -1333,7 +1673,7 @@ export default function TithesView({
                                     onDeleteTithe(t);
                                   }
                                 }}
-                                className="text-rose-600 hover:text-rose-800 bg-rose-50 dark:bg-rose-950/60 p-2 rounded-xl border border-rose-200 dark:border-rose-900/60 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                                className="text-rose-600 hover:text-rose-800 bg-rose-50 dark:bg-rose-950/60 p-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                                 title="Eliminar liquidación"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1345,37 +1685,37 @@ export default function TithesView({
                     ))}
                   </tbody>
                   
-                  {/* Fila de Totales y Fila de Promedios */}
+                  {/* Fila de Totales y Fila de Promedios (Compactos y Pequeños) */}
                   <tfoot>
                     {/* FILA 1: TOTALES */}
-                    <tr className="bg-indigo-100/90 dark:bg-indigo-950/90 border-t-3 border-indigo-400 dark:border-indigo-600 text-slate-900 dark:text-white font-black text-xs">
-                      <td className="py-4 px-4 uppercase tracking-wider font-black text-indigo-950 dark:text-indigo-200 text-sm">
-                        TOTAL GENERAL ({count} {count === 1 ? 'REG.' : 'REGS.'})
+                    <tr className="bg-indigo-100/80 dark:bg-indigo-950/80 border-t-2 border-indigo-300 dark:border-indigo-700 text-slate-900 dark:text-white font-black text-[10px] sm:text-[11px]">
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 uppercase tracking-tight font-black text-indigo-950 dark:text-indigo-200">
+                        TOTAL ({count})
                       </td>
-                      <td className="py-4 px-4 font-bold text-slate-400 dark:text-slate-500 text-center">-</td>
-                      <td className="py-4 px-4 text-right font-black text-slate-950 dark:text-white text-base">{formatCurrency(totalFilteredGross)}</td>
-                      <td className="py-4 px-4 text-right font-black text-rose-600 dark:text-rose-400 text-base">{formatCurrency(totalFilteredNational)}</td>
-                      <td className="py-4 px-4 text-right font-black text-indigo-950 dark:text-white text-base">{formatCurrency(totalFilteredNet)}</td>
-                      <td className="py-4 px-4 text-center font-bold text-slate-400 dark:text-slate-500">-</td>
-                      <td className="py-4 px-4 text-right font-black text-slate-800 dark:text-slate-200 text-base">{formatCurrency(totalFilteredLocalFund)}</td>
-                      <td className="py-4 px-4 text-right font-black text-emerald-600 dark:text-emerald-400 text-base">{formatCurrency(totalFilteredPastor)}</td>
-                      <td className="py-4 px-4 text-center text-slate-400 dark:text-slate-500">-</td>
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 font-bold text-slate-400 dark:text-slate-500 text-center">-</td>
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-slate-950 dark:text-white">{formatCurrency(totalFilteredGross)}</td>
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-rose-600 dark:text-rose-400">{formatCurrency(totalFilteredNational)}</td>
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-indigo-950 dark:text-white">{formatCurrency(totalFilteredNet)}</td>
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-center font-bold text-slate-400 dark:text-slate-500">-</td>
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-slate-800 dark:text-slate-200">{formatCurrency(totalFilteredLocalFund)}</td>
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-emerald-600 dark:text-emerald-400">{formatCurrency(totalFilteredPastor)}</td>
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-center text-slate-400 dark:text-slate-500">-</td>
                     </tr>
 
                     {/* FILA 2: PROMEDIOS CALCULADOS */}
-                    <tr className="bg-indigo-50/80 dark:bg-indigo-900/60 border-t-2 border-indigo-200 dark:border-indigo-800 text-indigo-950 dark:text-indigo-100 font-black text-xs">
-                      <td className="py-3.5 px-4 uppercase tracking-wider font-black text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5">
-                        <BarChart3 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                        <span>PROMEDIO MENSUAL</span>
+                    <tr className="bg-indigo-50/70 dark:bg-indigo-900/50 border-t border-indigo-200 dark:border-indigo-800 text-indigo-950 dark:text-indigo-100 font-bold text-[10px] sm:text-[10.5px]">
+                      <td className="py-1.5 px-2 sm:px-3.5 uppercase tracking-tight font-extrabold text-indigo-900 dark:text-indigo-300 flex items-center gap-1">
+                        <BarChart3 className="w-3 h-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                        <span>PROMEDIO</span>
                       </td>
-                      <td className="py-3.5 px-4 font-bold text-slate-400 dark:text-slate-500 text-center">-</td>
-                      <td className="py-3.5 px-4 text-right font-black text-indigo-950 dark:text-indigo-100 text-sm">{formatCurrency(avgFilteredGross)}</td>
-                      <td className="py-3.5 px-4 text-right font-black text-rose-700 dark:text-rose-300 text-sm">{formatCurrency(avgFilteredNational)}</td>
-                      <td className="py-3.5 px-4 text-right font-black text-indigo-950 dark:text-indigo-100 text-sm">{formatCurrency(avgFilteredNet)}</td>
-                      <td className="py-3.5 px-4 text-center font-bold text-slate-400 dark:text-slate-500">-</td>
-                      <td className="py-3.5 px-4 text-right font-black text-slate-800 dark:text-slate-200 text-sm">{formatCurrency(avgFilteredLocalFund)}</td>
-                      <td className="py-3.5 px-4 text-right font-black text-emerald-700 dark:text-emerald-300 text-sm">{formatCurrency(avgFilteredPastor)}</td>
-                      <td className="py-3.5 px-4 text-center text-slate-400 dark:text-slate-500">-</td>
+                      <td className="py-1.5 px-2 sm:px-3.5 font-bold text-slate-400 dark:text-slate-500 text-center">-</td>
+                      <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-indigo-950 dark:text-indigo-100">{formatCurrency(avgFilteredGross)}</td>
+                      <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-rose-700 dark:text-rose-300">{formatCurrency(avgFilteredNational)}</td>
+                      <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-indigo-950 dark:text-indigo-100">{formatCurrency(avgFilteredNet)}</td>
+                      <td className="py-1.5 px-2 sm:px-3.5 text-center font-bold text-slate-400 dark:text-slate-500">-</td>
+                      <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-slate-800 dark:text-slate-200">{formatCurrency(avgFilteredLocalFund)}</td>
+                      <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-emerald-700 dark:text-emerald-300">{formatCurrency(avgFilteredPastor)}</td>
+                      <td className="py-1.5 px-2 sm:px-3.5 text-center text-slate-400 dark:text-slate-500">-</td>
                     </tr>
                   </tfoot>
 
@@ -1388,32 +1728,33 @@ export default function TithesView({
 
       {/* Pestaña 3: Gráfico y Resumen Anual / Rango de Meses */}
       {activeTab === 'chart' && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-3 sm:space-y-5 animate-fade-in">
           
           {/* Selector de Período del Gráfico y Botones de Exportación */}
-          <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-slate-900 border-2 border-indigo-200/80 dark:border-indigo-900/60 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border-2 border-indigo-200/80 dark:border-indigo-900/60 shadow-sm">
             <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                Evolución Temporal de Diezmos ({getChartPeriodLabel()})
+              <h3 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400" />
+                Evolución y Comparativa ({getChartPeriodLabel()})
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Visualiza el comportamiento financiero por año o por rango personalizado de meses con cálculo de totales y promedios
+              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+                Compara el año actual contra el año anterior según el avance del tiempo y analiza la evolución por rango de meses
               </p>
             </div>
             
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto">
               {/* Selector por Año */}
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Año:</span>
+              <div className="flex items-center gap-1">
+                <span className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300">Año:</span>
                 <select
                   value={chartYear}
                   onChange={(e) => {
                     setChartYear(e.target.value);
                     setChartRangeFrom('');
                     setChartRangeTo('');
+                    setCompareAnimKey(k => k + 1);
                   }}
-                  className="px-3 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-950 dark:text-indigo-200 font-black text-xs shadow-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-950 dark:text-indigo-200 font-black text-xs shadow-sm focus:ring-2 focus:ring-indigo-500 outline-none"
                 >
                   {availableYears.map(y => (
                     <option key={y} value={y}>{y}</option>
@@ -1422,21 +1763,21 @@ export default function TithesView({
               </div>
 
               {/* Filtro Rango de Meses en Gráfico */}
-              <div className="flex items-center gap-1.5 bg-indigo-50/70 dark:bg-indigo-950/40 px-3 py-1 rounded-xl border border-indigo-200 dark:border-indigo-800">
-                <span className="text-xs font-black text-indigo-900 dark:text-indigo-300">Rango:</span>
+              <div className="flex items-center gap-1 bg-indigo-50/70 dark:bg-indigo-950/40 px-2 py-1 sm:px-3 rounded-xl border border-indigo-200 dark:border-indigo-800 flex-wrap">
+                <span className="text-[10.5px] sm:text-xs font-black text-indigo-900 dark:text-indigo-300">Rango:</span>
                 <input
                   type="month"
                   value={chartRangeFrom}
                   onChange={(e) => setChartRangeFrom(e.target.value)}
-                  className="px-2 py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs"
+                  className="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-[11px] sm:text-xs"
                   title="Mes inicial"
                 />
-                <span className="text-xs font-bold text-slate-400">a</span>
+                <span className="text-[10px] sm:text-xs font-bold text-slate-400">a</span>
                 <input
                   type="month"
                   value={chartRangeTo}
                   onChange={(e) => setChartRangeTo(e.target.value)}
-                  className="px-2 py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs"
+                  className="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-[11px] sm:text-xs"
                   title="Mes final"
                 />
                 {(chartRangeFrom || chartRangeTo) && (
@@ -1446,7 +1787,7 @@ export default function TithesView({
                       setChartRangeFrom('');
                       setChartRangeTo('');
                     }}
-                    className="p-1 text-rose-600 hover:text-rose-800 dark:text-rose-400 cursor-pointer"
+                    className="p-0.5 text-rose-600 hover:text-rose-800 dark:text-rose-400 cursor-pointer"
                     title="Restablecer a vista anual"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -1458,7 +1799,7 @@ export default function TithesView({
               <button
                 type="button"
                 onClick={() => downloadChartImage(chartRef, `Grafico_Diezmo_Evolucion_${getChartPeriodLabel().replace(/[^a-zA-Z0-9_-]/g, '_')}.png`)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-300 dark:border-slate-700 shadow-xs transition-all cursor-pointer"
+                className="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs font-bold border border-slate-300 dark:border-slate-700 shadow-xs transition-all cursor-pointer"
                 title="Descargar gráfico como imagen PNG"
               >
                 <ImageIcon className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -1487,124 +1828,254 @@ export default function TithesView({
                     ]
                   });
                 }}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+                className="flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold shadow-sm transition-all cursor-pointer"
                 title="Imprimir reporte del gráfico o guardar como PDF"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>Imprimir / PDF</span>
+                <span>PDF</span>
               </button>
             </div>
           </div>
 
-          {/* Gráfico Canvas */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">Curva de Evolución Temporal ({getChartPeriodLabel()})</h2>
-              <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                {isChartRangeActive ? 'Vista por Rango de Meses' : 'Vista Anual Completa (12 Meses)'}
+          {/* Gráfica Comparativa: Año Anterior vs Año Actual (según el tiempo) */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3 sm:p-5 border-2 border-indigo-200/80 dark:border-indigo-900/50 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+                  📊 Comparativa Anual: {yoyComparison.prevYear} vs {yoyComparison.baseYear}
+                </h2>
+                <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400">
+                  Progresión mes a mes según el tiempo ({yoyComparison.metricLabel} • Corte a {getMonthName(String(yoyComparison.cutMonth).padStart(2, '0'))})
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {/* Selector de métrica */}
+                <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                  {[
+                    { id: 'gross', label: 'Bruto' },
+                    { id: 'net', label: 'Neto' },
+                    { id: 'pastor', label: 'Pastoral' }
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => {
+                        setCompareMetric(m.id);
+                        setCompareAnimKey(k => k + 1);
+                      }}
+                      className={`px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer ${
+                        compareMetric === m.id
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setCompareAnimKey(k => k + 1)}
+                  className="flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] sm:text-[11px] font-bold cursor-pointer"
+                  title="Reproducir avance mes a mes en el tiempo"
+                >
+                  <Play className="w-3 h-3" />
+                  <span className="hidden sm:inline">Ver Progresión</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => downloadChartImage(compareChartRef, `Comparativa_${yoyComparison.prevYear}_vs_${yoyComparison.baseYear}.png`)}
+                  className="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[10px] sm:text-[11px] font-bold cursor-pointer"
+                  title="Descargar comparativa PNG"
+                >
+                  <ImageIcon className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
+                  <span>PNG</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    printChartReport({
+                      title: `Comparativa Anual de Diezmos (${yoyComparison.prevYear} vs ${yoyComparison.baseYear})`,
+                      subtitle: `Evolución comparativa en el tiempo - ${yoyComparison.metricLabel}`,
+                      congregationName,
+                      period: `Enero a ${getMonthName(String(yoyComparison.cutMonth).padStart(2, '0'))}`,
+                      chartRef: compareChartRef,
+                      stats: [
+                        { label: `Acumulado ${yoyComparison.baseYear} (a la fecha)`, value: formatCurrency(yoyComparison.currYtdTotal), color: '#4338ca' },
+                        { label: `Mismo Período ${yoyComparison.prevYear}`, value: formatCurrency(yoyComparison.prevSamePeriodTotal), color: '#d97706' },
+                        { label: `Diferencia Interanual`, value: `${yoyComparison.diffAmount >= 0 ? '+' : ''}${formatCurrency(yoyComparison.diffAmount)} (${yoyComparison.diffPct >= 0 ? '+' : ''}${yoyComparison.diffPct.toFixed(1)}%)`, color: yoyComparison.diffAmount >= 0 ? '#059669' : '#dc2626' },
+                        { label: `Total Completo ${yoyComparison.prevYear}`, value: formatCurrency(yoyComparison.prevFullTotal), color: '#475569' }
+                      ]
+                    });
+                  }}
+                  className="flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] sm:text-[11px] font-bold cursor-pointer"
+                  title="Imprimir / PDF comparativa anual"
+                >
+                  <Printer className="w-3 h-3" />
+                  <span>PDF</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Indicadores Comparativos Compactos */}
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+              <div className="p-2 sm:p-2.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70">
+                <span className="text-[9px] sm:text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300 block truncate">
+                  {yoyComparison.baseYear} (A la fecha)
+                </span>
+                <span className="text-[11px] sm:text-sm font-black text-indigo-950 dark:text-white">
+                  {formatCurrency(yoyComparison.currYtdTotal)}
+                </span>
+              </div>
+
+              <div className="p-2 sm:p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70">
+                <span className="text-[9px] sm:text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300 block truncate">
+                  {yoyComparison.prevYear} (Mismo corte)
+                </span>
+                <span className="text-[11px] sm:text-sm font-black text-amber-950 dark:text-amber-200">
+                  {formatCurrency(yoyComparison.prevSamePeriodTotal)}
+                </span>
+              </div>
+
+              <div className={`p-2 sm:p-2.5 rounded-xl border ${
+                yoyComparison.diffAmount >= 0
+                  ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/70'
+                  : 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/70'
+              }`}>
+                <span className={`text-[9px] sm:text-[10px] font-bold uppercase flex items-center gap-0.5 truncate ${
+                  yoyComparison.diffAmount >= 0 ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'
+                }`}>
+                  {yoyComparison.diffAmount >= 0 ? <ArrowUpRight className="w-3 h-3 shrink-0" /> : <ArrowDownRight className="w-3 h-3 shrink-0" />}
+                  Variación
+                </span>
+                <span className={`text-[11px] sm:text-sm font-black ${
+                  yoyComparison.diffAmount >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
+                }`}>
+                  {yoyComparison.prevSamePeriodTotal > 0
+                    ? `${yoyComparison.diffPct >= 0 ? '+' : ''}${yoyComparison.diffPct.toFixed(1)}%`
+                    : formatCurrency(yoyComparison.diffAmount)}
+                </span>
+              </div>
+            </div>
+
+            <div className="h-56 sm:h-80">
+              <Line key={compareAnimKey} ref={compareChartRef} data={yoyChartData} options={yoyChartOptions} />
+            </div>
+          </div>
+
+          {/* Gráfico Canvas: Evolución Temporal */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-1 mb-2.5 sm:mb-4">
+              <h2 className="text-xs sm:text-base font-bold text-slate-900 dark:text-white">Curva de Evolución Temporal ({getChartPeriodLabel()})</h2>
+              <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">
+                {isChartRangeActive ? 'Rango de Meses' : 'Año Completo (12 Meses)'}
               </span>
             </div>
-            <div className="h-96 sm:h-[420px]">
+            <div className="h-56 sm:h-[360px]">
               <Line ref={chartRef} data={chartData} options={{ responsive: true, maintainAspectRatio: false }} />
             </div>
           </div>
           
-          {/* Resumen Estadístico Completo, Totales y Promedios (Ultra Notables) */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                Resumen Financiero, Totales y Promedios ({getChartPeriodLabel()})
+          {/* Resumen Estadístico Completo, Totales y Promedios (Compacto) */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 sm:space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2">
+                <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400" />
+                Resumen y Promedios ({getChartPeriodLabel()})
               </h2>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                {chartCount} {chartCount === 1 ? 'mes registrado' : 'meses registrados'}
+              <span className="text-[10.5px] sm:text-xs font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                {chartCount} {chartCount === 1 ? 'mes' : 'meses'}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
               {/* 1. Diezmo Bruto */}
-              <div className="p-5 rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/40 border-2 border-indigo-300 dark:border-indigo-800 shadow-sm flex flex-col justify-between">
-                <span className="text-[11px] font-black text-indigo-950 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Coins className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                  Diezmo Bruto Total
+              <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-300 dark:border-indigo-800 shadow-xs flex flex-col justify-between">
+                <span className="text-[9.5px] sm:text-[11px] font-black text-indigo-950 dark:text-indigo-200 uppercase tracking-tight flex items-center gap-1">
+                  <Coins className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                  Diezmo Bruto
                 </span>
-                <p className="text-2xl lg:text-3xl font-black text-indigo-950 dark:text-white mt-2">
+                <p className="text-sm sm:text-xl lg:text-2xl font-black text-indigo-950 dark:text-white mt-1">
                   {formatCurrency(chartTotGross)}
                 </p>
-                <div className="pt-2 mt-2 border-t border-indigo-200 dark:border-indigo-800/80 flex justify-between items-center text-xs font-black text-indigo-800 dark:text-indigo-300">
-                  <span>Promedio:</span>
-                  <span className="px-2 py-0.5 rounded-md bg-indigo-200/80 dark:bg-indigo-900/80 text-indigo-950 dark:text-indigo-100">{formatCurrency(avgGrossIncome)}/mes</span>
+                <div className="pt-1.5 mt-1.5 border-t border-indigo-200 dark:border-indigo-800/80 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-indigo-800 dark:text-indigo-300">
+                  <span>Prom:</span>
+                  <span>{formatCurrency(avgGrossIncome)}</span>
                 </div>
               </div>
 
               {/* 2. Asignación Pastoral */}
-              <div className="p-5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border-2 border-emerald-300 dark:border-emerald-800 shadow-sm flex flex-col justify-between">
-                <span className="text-[11px] font-black text-emerald-950 dark:text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  Asignación Pastoral Total
+              <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 shadow-xs flex flex-col justify-between">
+                <span className="text-[9.5px] sm:text-[11px] font-black text-emerald-950 dark:text-emerald-200 uppercase tracking-tight flex items-center gap-1">
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  Asign. Pastoral
                 </span>
-                <p className="text-2xl lg:text-3xl font-black text-emerald-700 dark:text-emerald-300 mt-2">
+                <p className="text-sm sm:text-xl lg:text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1">
                   {formatCurrency(chartTotPastor)}
                 </p>
-                <div className="pt-2 mt-2 border-t border-emerald-200 dark:border-emerald-800/80 flex justify-between items-center text-xs font-black text-emerald-800 dark:text-emerald-300">
-                  <span>Promedio:</span>
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-200/80 dark:bg-emerald-900/80 text-emerald-950 dark:text-emerald-100">{formatCurrency(avgPastorAllocation)}/mes</span>
+                <div className="pt-1.5 mt-1.5 border-t border-emerald-200 dark:border-emerald-800/80 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+                  <span>Prom:</span>
+                  <span>{formatCurrency(avgPastorAllocation)}</span>
                 </div>
               </div>
 
               {/* 3. Tesorería Nacional */}
-              <div className="p-5 rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border-2 border-rose-300 dark:border-rose-800 shadow-sm flex flex-col justify-between">
-                <span className="text-[11px] font-black text-rose-950 dark:text-rose-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <Building2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-                  Tesorería Nacional (21%)
+              <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 shadow-xs flex flex-col justify-between">
+                <span className="text-[9.5px] sm:text-[11px] font-black text-rose-950 dark:text-rose-200 uppercase tracking-tight flex items-center gap-1">
+                  <Building2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+                  Tesor. Nac. (21%)
                 </span>
-                <p className="text-2xl lg:text-3xl font-black text-rose-600 dark:text-rose-400 mt-2">
+                <p className="text-sm sm:text-xl lg:text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">
                   {formatCurrency(chartTotNational)}
                 </p>
-                <div className="pt-2 mt-2 border-t border-rose-200 dark:border-rose-800/80 flex justify-between items-center text-xs font-black text-rose-800 dark:text-rose-300">
-                  <span>Promedio:</span>
-                  <span className="px-2 py-0.5 rounded-md bg-rose-200/80 dark:bg-rose-900/80 text-rose-950 dark:text-rose-100">{formatCurrency(avgNationalAllocation)}/mes</span>
+                <div className="pt-1.5 mt-1.5 border-t border-rose-200 dark:border-rose-800/80 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-rose-800 dark:text-rose-300">
+                  <span>Prom:</span>
+                  <span>{formatCurrency(avgNationalAllocation)}</span>
                 </div>
               </div>
 
               {/* 4. Fondo Local */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border-2 border-slate-300 dark:border-slate-700 shadow-sm flex flex-col justify-between">
-                <span className="text-[11px] font-black text-slate-900 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-                  🏛️ Fondo Local Total
+              <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 shadow-xs flex flex-col justify-between">
+                <span className="text-[9.5px] sm:text-[11px] font-black text-slate-900 dark:text-slate-200 uppercase tracking-tight">
+                  🏛️ Fondo Local
                 </span>
-                <p className="text-2xl lg:text-3xl font-black text-slate-900 dark:text-white mt-2">
+                <p className="text-sm sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white mt-1">
                   {formatCurrency(chartTotLocal)}
                 </p>
-                <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-xs font-black text-slate-700 dark:text-slate-300">
-                  <span>Promedio:</span>
-                  <span className="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100">{formatCurrency(avgLocalAllocation)}/mes</span>
+                <div className="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                  <span>Prom:</span>
+                  <span>{formatCurrency(avgLocalAllocation)}</span>
                 </div>
               </div>
             </div>
 
             {/* Extremos del Período: Mes Mayor y Menor */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/80 flex items-center justify-between">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 pt-1">
+              <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/80 flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-black text-amber-900 dark:text-amber-300 uppercase tracking-wider">🏆 Mes con Mayor Recaudo</span>
-                  <p className="text-base font-black text-slate-900 dark:text-white mt-0.5">
+                  <span className="text-[10px] sm:text-[11px] font-black text-amber-900 dark:text-amber-300 uppercase tracking-wider">🏆 Mayor Recaudo</span>
+                  <p className="text-xs sm:text-base font-black text-slate-900 dark:text-white mt-0.5">
                     {maxGrossMonth ? `${getMonthName(maxGrossMonth.month)} de ${maxGrossMonth.year}` : 'Sin datos'}
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-lg font-black text-amber-900 dark:text-amber-300">{formatCurrency(maxGrossAmount)}</span>
+                  <span className="text-sm sm:text-lg font-black text-amber-900 dark:text-amber-300">{formatCurrency(maxGrossAmount)}</span>
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-100/70 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 flex items-center justify-between">
+              <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-100/70 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-black text-slate-700 dark:text-slate-400 uppercase tracking-wider">📉 Mes con Menor Recaudo</span>
-                  <p className="text-base font-black text-slate-900 dark:text-white mt-0.5">
+                  <span className="text-[10px] sm:text-[11px] font-black text-slate-700 dark:text-slate-400 uppercase tracking-wider">📉 Menor Recaudo</span>
+                  <p className="text-xs sm:text-base font-black text-slate-900 dark:text-white mt-0.5">
                     {minGrossMonth ? `${getMonthName(minGrossMonth.month)} de ${minGrossMonth.year}` : 'Sin datos'}
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-lg font-black text-slate-800 dark:text-slate-300">{formatCurrency(minGrossAmount)}</span>
+                  <span className="text-sm sm:text-lg font-black text-slate-800 dark:text-slate-300">{formatCurrency(minGrossAmount)}</span>
                 </div>
               </div>
             </div>

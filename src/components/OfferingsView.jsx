@@ -272,24 +272,24 @@ export default function OfferingsView({
   const [activeTab, setActiveTab] = useState('summary');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5 sm:space-y-6">
       
       {/* 1. Header Banner */}
       <div 
-        className={`flex flex-wrap items-center justify-between gap-6 ${isMobile ? 'p-6' : 'p-8'} rounded-3xl text-white shadow-2xl relative overflow-hidden`}
+        className="flex flex-wrap items-center justify-between gap-3 sm:gap-6 p-4 sm:p-8 rounded-2xl sm:rounded-3xl text-white shadow-xl sm:shadow-2xl relative overflow-hidden"
         style={{ backgroundImage: 'linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #ea580c 100%)', boxShadow: '0 20px 40px -15px rgba(245, 158, 11, 0.35)' }}
       >
         <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
         <div className="relative z-10">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-amber-100 bg-white/15 px-3 py-1 rounded-full inline-block mb-2 backdrop-blur-sm">
+          <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-amber-100 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1 sm:mb-2 backdrop-blur-sm">
             Recaudación en Cultos
           </span>
-          <h2 className={`${isMobile ? 'text-2xl' : 'text-3xl'} font-black text-white mb-1 tracking-tight`}>Ofrendas Locales</h2>
-          <p className="text-xs sm:text-sm text-amber-100 font-medium opacity-90">Registro y estadísticas de recolecciones en cultos y reuniones congregacionales</p>
+          <h2 className="text-xl sm:text-3xl font-black text-white mb-0.5 sm:mb-1 tracking-tight">Ofrendas Locales</h2>
+          <p className="text-[11px] sm:text-sm text-amber-100 font-medium opacity-90">Registro y estadísticas de recolecciones en cultos</p>
         </div>
 
         {!isReadOnly && (
-          <div className="flex items-center gap-3 relative z-10 flex-wrap">
+          <div className="flex items-center gap-2 sm:gap-3 relative z-10 flex-wrap w-full sm:w-auto">
             <button
               onClick={() => {
                 setEditingCommitteeId(null);
@@ -297,16 +297,16 @@ export default function OfferingsView({
                 setCommTreasurerInput('');
                 setIsManageCommitteesOpen(true);
               }}
-              className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs border border-white/30 backdrop-blur-sm shadow-md transition-all active:scale-95 cursor-pointer"
+              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs border border-white/30 backdrop-blur-sm shadow-sm transition-all active:scale-95 cursor-pointer"
               title="Añadir, editar o eliminar comités"
             >
               <Layers className="w-4 h-4 text-white" />
-              <span>Gestionar Comités</span>
+              <span>Comités</span>
             </button>
 
             <button
               onClick={handleOpenCreate}
-              className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-amber-800 hover:bg-amber-50 font-black text-xs shadow-lg shadow-black/10 transition-all active:scale-95 cursor-pointer"
+              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl bg-white text-amber-800 hover:bg-amber-50 font-black text-xs shadow-md transition-all active:scale-95 cursor-pointer"
             >
               <PlusCircle className="w-4 h-4 text-amber-600" />
               <span>Registrar Ofrenda</span>
@@ -316,92 +316,92 @@ export default function OfferingsView({
       </div>
 
       {/* 2. Selector de Sub-Pestañas del Módulo */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 flex-wrap">
+      <div className="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 sm:pb-3 flex-wrap">
         <button
           onClick={() => setActiveTab('summary')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'summary'
               ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          <Calendar className="w-4 h-4" />
-          <span>Recaudación del Mes</span>
+          <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>Mes</span>
         </button>
 
         <button
           onClick={() => setActiveTab('history')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'history'
               ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          <Filter className="w-4 h-4" />
-          <span>Registro Histórico ({safeOfferings.length})</span>
+          <Filter className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>Historial ({safeOfferings.length})</span>
         </button>
 
         <button
           onClick={() => setActiveTab('annual')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'annual'
               ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
           }`}
         >
-          <TrendingUp className="w-4 h-4" />
+          <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           <span>Consolidado Anual</span>
         </button>
       </div>
 
       {/* PESTAÑA 1: RECAUDACIÓN DEL MES */}
       {activeTab === 'summary' && (
-        <div className="space-y-6 animate-fade-in">
+        <div className="space-y-3.5 sm:space-y-6 animate-fade-in">
           {/* Barra Navegadora de Mes (Mes en Curso con Flechas Interactivas) */}
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-3xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/40 shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/40 shadow-sm sm:shadow-md">
             
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 onClick={handlePrevMonth}
-                className="p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 font-bold transition-all hover:scale-105 active:scale-95"
+                className="p-1.5 sm:p-2.5 rounded-xl sm:rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 font-bold transition-all hover:scale-105 active:scale-95"
                 title="Mes Anterior"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
-              <div className="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-500 text-white font-black text-sm sm:text-base shadow-md shadow-amber-500/25">
-                <Calendar className="w-4 h-4" />
+              <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-amber-500 text-white font-black text-xs sm:text-base shadow-sm">
+                <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>{viewingMonthLabel}</span>
               </div>
 
               <button
                 onClick={handleNextMonth}
-                className="p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 font-bold transition-all hover:scale-105 active:scale-95"
+                className="p-1.5 sm:p-2.5 rounded-xl sm:rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 font-bold transition-all hover:scale-105 active:scale-95"
                 title="Mes Siguiente"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
               {viewingMonth !== currentRealMonth && (
                 <button
                   onClick={() => setViewingMonth(currentRealMonth)}
-                  className="text-xs font-black text-amber-700 dark:text-amber-400 hover:underline px-3 py-1.5 rounded-xl bg-amber-100/60 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 cursor-pointer"
+                  className="text-[10.5px] sm:text-xs font-black text-amber-700 dark:text-amber-400 hover:underline px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-amber-100/60 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 cursor-pointer"
                 >
-                  Ir a Mes Actual
+                  Hoy
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="sm:text-right">
+                <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                   Recaudado en {viewingMonthLabel}
                 </span>
-                <span className="text-xl sm:text-2xl font-black text-amber-900 dark:text-amber-300 tracking-tight">
+                <span className="text-base sm:text-2xl font-black text-amber-900 dark:text-amber-300 tracking-tight">
                   {formatCurrency(monthlyTotal)}
                 </span>
               </div>
-              <span className="px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 font-bold text-xs border border-amber-300 dark:border-amber-800">
+              <span className="px-2 py-0.5 sm:px-3 sm:py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 font-bold text-[10.5px] sm:text-xs border border-amber-300 dark:border-amber-800">
                 {monthlyOfferings.length} cultos
               </span>
             </div>
@@ -409,7 +409,7 @@ export default function OfferingsView({
           </div>
 
           {/* Tarjetas Estadísticas por Día del Mes en Curso */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
             {[
               { day: 'Domingo', border: 'border-t-amber-500', cardBg: 'bg-amber-50/90 dark:bg-amber-950/35 border-amber-200/80 dark:border-amber-900/50', textCol: 'text-amber-900 dark:text-amber-200', numCol: 'text-amber-900 dark:text-white', subCol: 'text-amber-700 dark:text-amber-400' },
               { day: 'Martes', border: 'border-t-blue-500', cardBg: 'bg-blue-50/90 dark:bg-blue-950/35 border-blue-200/80 dark:border-blue-900/50', textCol: 'text-blue-900 dark:text-blue-200', numCol: 'text-blue-900 dark:text-white', subCol: 'text-blue-700 dark:text-blue-400' },
@@ -421,13 +421,13 @@ export default function OfferingsView({
               const avg = count > 0 ? Math.round(totalDay / count) : 0;
 
               return (
-                <div key={item.day} className={`p-5 rounded-2xl ${item.cardBg} border-t-4 ${item.border} border-x border-b shadow-lg shadow-slate-200/50 dark:shadow-slate-950/50 hover:scale-105 transition-all`}>
-                  <span className={`text-[11px] font-black ${item.textCol} block uppercase tracking-wider`}>Cultos de {item.day}</span>
-                  <p className={`text-2xl font-black ${item.numCol} mt-1 tracking-tight`}>
+                <div key={item.day} className={`p-3 sm:p-5 rounded-xl sm:rounded-2xl ${item.cardBg} border-t-4 ${item.border} border-x border-b shadow-sm sm:shadow-lg shadow-slate-200/50 dark:shadow-slate-950/50 hover:scale-105 transition-all`}>
+                  <span className={`text-[10px] sm:text-[11px] font-black ${item.textCol} block uppercase tracking-wider`}>{item.day}</span>
+                  <p className={`text-base sm:text-2xl font-black ${item.numCol} mt-0.5 sm:mt-1 tracking-tight`}>
                     {formatCurrency(totalDay)}
                   </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 font-medium">
-                    Promedio: <span className={`font-black ${item.subCol}`}>{formatCurrency(avg)}</span> ({count} {count === 1 ? 'culto' : 'cultos'})
+                  <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 mt-1 sm:mt-2 font-medium">
+                    Prom: <span className={`font-black ${item.subCol}`}>{formatCurrency(avg)}</span> ({count})
                   </p>
                 </div>
               );

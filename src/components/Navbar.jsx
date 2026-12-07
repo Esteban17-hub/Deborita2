@@ -46,19 +46,19 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm transition-colors">
+    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 py-2 sm:px-4 sm:py-3 shadow-sm transition-colors">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         
         {/* Brand & Congregation Name */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-slate-900 border border-blue-100 dark:border-white/5 flex items-center justify-center shadow-md">
-            <img src="/logo.png" alt="Logo" className="w-7 h-7 object-contain" onError={(e) => { e.target.style.display = 'none'; }} />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-50 dark:bg-slate-900 border border-blue-100 dark:border-white/5 flex items-center justify-center shadow-sm sm:shadow-md">
+            <img src="/logo.png" alt="Logo" className="w-5 h-5 sm:w-7 sm:h-7 object-contain" onError={(e) => { e.target.style.display = 'none'; }} />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">
+            <h1 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
               Gestión de Comités
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
+            <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
               {congregationName || 'Congregación Central'}
             </p>
@@ -66,12 +66,12 @@ export default function Navbar({
         </div>
 
         {/* Right side: Sync Status + Cash Count + Theme + Menu */}
-        <div className="flex items-center gap-2 sm:gap-3 relative" ref={menuRef}>
+        <div className="flex items-center gap-1.5 sm:gap-3 relative" ref={menuRef}>
           
           {/* Botón Arqueo y Conteo Rápido */}
           <button
             onClick={onOpenCashCount}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-black text-xs border border-emerald-200 dark:border-emerald-800/80 shadow-sm transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl sm:rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 font-black text-xs border border-emerald-200 dark:border-emerald-800/80 shadow-xs transition-all active:scale-95 cursor-pointer"
             title="Arqueo y Conteo Rápido de Efectivo"
           >
             <Banknote className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -82,10 +82,10 @@ export default function Navbar({
           <div className="relative" ref={themeRef}>
             <button
               onClick={() => setIsThemeOpen(!isThemeOpen)}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all focus:outline-none"
+              className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all focus:outline-none"
               title="Seleccionar Tema"
             >
-              <Palette className="w-5 h-5" />
+              <Palette className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             
             {isThemeOpen && (
@@ -122,9 +122,9 @@ export default function Navbar({
           {/* Kebab Menu Button */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all focus:outline-none"
+            className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all focus:outline-none"
           >
-            <MoreVertical className="w-5 h-5" />
+            <MoreVertical className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
 
           {/* Pop-up Menu */}

@@ -117,29 +117,29 @@ export default function DashboardView({
       {/* Botones de Acceso Rápido - Banner Ejecutivo Vibrante */}
       {!isReadOnly && (
         <div 
-          className="flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8 rounded-3xl text-white shadow-2xl relative overflow-hidden"
+          className="flex flex-wrap items-center justify-between gap-3 sm:gap-6 p-4 sm:p-8 rounded-2xl sm:rounded-3xl text-white shadow-xl sm:shadow-2xl relative overflow-hidden"
           style={{ backgroundImage: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%)', boxShadow: '0 20px 40px -15px rgba(37, 99, 235, 0.35)' }}
         >
           {/* Subtle background tech glow */}
           <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
           <div className="relative z-10">
-            <span className="text-[11px] font-extrabold uppercase tracking-widest text-blue-200 bg-white/15 px-3 py-1 rounded-full inline-block mb-2 backdrop-blur-sm">
+            <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-blue-200 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1 sm:mb-2 backdrop-blur-sm">
               Panel Administrativo
             </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mb-1">¡Bienvenido a {congregationName}!</h2>
-            <p className="text-xs sm:text-sm text-blue-100 font-medium opacity-90">Gestión financiera centralizada, en tiempo real y 100% en la nube</p>
+            <h2 className="text-lg sm:text-3xl font-black text-white tracking-tight mb-0.5 sm:mb-1">¡Bienvenido a {congregationName}!</h2>
+            <p className="text-[11px] sm:text-sm text-blue-100 font-medium opacity-90">Gestión financiera centralizada en tiempo real</p>
           </div>
-          <div className="flex items-center gap-3 relative z-10">
+          <div className="flex items-center gap-2 sm:gap-3 relative z-10 w-full sm:w-auto">
             <button
               onClick={() => {
                 if (committees.length === 1) setMovementCommitteeId(committees[0].id);
                 setMovementDate(getTodayDateString());
                 setIsMovementModalOpen(true);
               }}
-              className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-sm shadow-lg shadow-black/10 active:scale-95 transition-all"
+              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all"
             >
-              <ArrowRightLeft className="w-4 h-4 text-blue-600" />
-              <span>Registrar Movimiento</span>
+              <ArrowRightLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" />
+              <span>Movimiento</span>
             </button>
             <button
               onClick={() => {
@@ -149,40 +149,40 @@ export default function DashboardView({
                 if (allCommittees.length === 1) setOfferingCommitteeId(allCommittees[0].id);
                 setIsOfferingModalOpen(true);
               }}
-              className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-lg shadow-amber-600/30 active:scale-95 transition-all border border-amber-400/30"
+              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all border border-amber-400/30"
             >
-              <PlusCircle className="w-4 h-4" />
-              <span>Agregar Ofrenda</span>
+              <PlusCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <span>Ofrenda</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Tarjetas Principales del Resumen Financiero con Acentos Vibrantes y Fondos Tintados */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* Tarjetas Principales del Resumen Financiero (2x2 compacto en móvil) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
         
         {/* 1. Saldo de Comités (Clickable) */}
         <div
           onClick={() => onSelectTab('committees')}
-          className="p-6 rounded-3xl bg-blue-50/80 dark:bg-blue-950/30 border-t-4 border-t-blue-500 border-x border-b border-blue-200/80 dark:border-blue-900/50 shadow-lg hover:shadow-xl shadow-blue-500/10 dark:shadow-slate-950/60 relative overflow-hidden group transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.99]"
+          className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-blue-50/80 dark:bg-blue-950/30 border-t-4 border-t-blue-500 border-x border-b border-blue-200/80 dark:border-blue-900/50 shadow-sm sm:shadow-lg hover:shadow-xl shadow-blue-500/10 dark:shadow-slate-950/60 relative overflow-hidden group transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.99]"
           title="Ver Módulo de Comités"
         >
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-[11px] font-extrabold text-blue-900 dark:text-blue-200 uppercase tracking-wider">
+          <div className="flex items-center justify-between mb-2 sm:mb-4">
+            <span className="text-[10px] sm:text-[11px] font-extrabold text-blue-900 dark:text-blue-200 uppercase tracking-wider">
               Saldo Comités
             </span>
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/30 group-hover:scale-110 transition-transform">
-              <Wallet className="w-6 h-6" />
+            <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-sm sm:shadow-md shadow-blue-500/30 group-hover:scale-110 transition-transform">
+              <Wallet className="w-4 h-4 sm:w-6 sm:h-6" />
             </div>
           </div>
-          <p className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+          <p className="text-lg sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
             {formatCurrency(totalBalance)}
           </p>
-          <div className="mt-3 pt-3 border-t border-blue-200/60 dark:border-blue-900/40 flex items-center justify-between">
-            <span className="text-[11px] font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1">
+          <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-blue-200/60 dark:border-blue-900/40 flex items-center justify-between">
+            <span className="text-[10px] sm:text-[11px] font-bold text-blue-700 dark:text-blue-400 hidden sm:flex items-center gap-1">
               Consolidado actual
             </span>
-            <span className="text-xs font-black text-blue-700 dark:text-blue-400 group-hover:translate-x-1 transition-transform">
+            <span className="text-[10.5px] sm:text-xs font-black text-blue-700 dark:text-blue-400 group-hover:translate-x-1 transition-transform">
               Ver detalles →
             </span>
           </div>
@@ -191,25 +191,25 @@ export default function DashboardView({
         {/* 2. Ofrendas del Mes (Clickable) */}
         <div
           onClick={() => onSelectTab('offerings')}
-          className="p-6 rounded-3xl bg-amber-50/80 dark:bg-amber-950/30 border-t-4 border-t-amber-500 border-x border-b border-amber-200/80 dark:border-amber-900/50 shadow-lg hover:shadow-xl shadow-amber-500/10 dark:shadow-slate-950/60 relative overflow-hidden group transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.99]"
+          className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-amber-50/80 dark:bg-amber-950/30 border-t-4 border-t-amber-500 border-x border-b border-amber-200/80 dark:border-amber-900/50 shadow-sm sm:shadow-lg hover:shadow-xl shadow-amber-500/10 dark:shadow-slate-950/60 relative overflow-hidden group transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.99]"
           title="Ver Módulo de Ofrendas"
         >
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-[11px] font-extrabold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
-              Ofrendas del mes
+          <div className="flex items-center justify-between mb-2 sm:mb-4">
+            <span className="text-[10px] sm:text-[11px] font-extrabold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
+              Ofrendas mes
             </span>
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-md shadow-amber-500/30 group-hover:scale-110 transition-transform">
-              <HandHeart className="w-6 h-6" />
+            <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-sm sm:shadow-md shadow-amber-500/30 group-hover:scale-110 transition-transform">
+              <HandHeart className="w-4 h-4 sm:w-6 sm:h-6" />
             </div>
           </div>
-          <p className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+          <p className="text-lg sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
             {formatCurrency(currentMonthOfferings)}
           </p>
-          <div className="mt-3 pt-3 border-t border-amber-200/60 dark:border-amber-900/40 flex items-center justify-between">
-            <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
+          <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-amber-200/60 dark:border-amber-900/40 flex items-center justify-between">
+            <span className="text-[10px] sm:text-[11px] font-bold text-amber-700 dark:text-amber-400 hidden sm:flex items-center gap-1">
               Recaudado este mes
             </span>
-            <span className="text-xs font-black text-amber-700 dark:text-amber-400 group-hover:translate-x-1 transition-transform">
+            <span className="text-[10.5px] sm:text-xs font-black text-amber-700 dark:text-amber-400 group-hover:translate-x-1 transition-transform">
               Ver detalles →
             </span>
           </div>
@@ -218,25 +218,25 @@ export default function DashboardView({
         {/* 3. Ingresos de Comités (Clickable) */}
         <div
           onClick={() => onSelectTab('committees')}
-          className="p-6 rounded-3xl bg-emerald-50/80 dark:bg-emerald-950/30 border-t-4 border-t-emerald-500 border-x border-b border-emerald-200/80 dark:border-emerald-900/50 shadow-lg hover:shadow-xl shadow-emerald-500/10 dark:shadow-slate-950/60 relative overflow-hidden group transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.99]"
+          className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-emerald-50/80 dark:bg-emerald-950/30 border-t-4 border-t-emerald-500 border-x border-b border-emerald-200/80 dark:border-emerald-900/50 shadow-sm sm:shadow-lg hover:shadow-xl shadow-emerald-500/10 dark:shadow-slate-950/60 relative overflow-hidden group transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.99]"
           title="Ver Módulo de Comités"
         >
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-[11px] font-extrabold text-emerald-900 dark:text-emerald-200 uppercase tracking-wider">
-              Ingresos Comités
+          <div className="flex items-center justify-between mb-2 sm:mb-4">
+            <span className="text-[10px] sm:text-[11px] font-extrabold text-emerald-900 dark:text-emerald-200 uppercase tracking-wider">
+              Ingresos
             </span>
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-md shadow-emerald-500/30 group-hover:scale-110 transition-transform">
-              <TrendingUp className="w-6 h-6" />
+            <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm sm:shadow-md shadow-emerald-500/30 group-hover:scale-110 transition-transform">
+              <TrendingUp className="w-4 h-4 sm:w-6 sm:h-6" />
             </div>
           </div>
-          <p className="text-3xl sm:text-4xl font-black text-emerald-700 dark:text-emerald-400 tracking-tight">
+          <p className="text-lg sm:text-3xl lg:text-4xl font-black text-emerald-700 dark:text-emerald-400 tracking-tight">
             {formatCurrency(currentMonthIncomes)}
           </p>
-          <div className="mt-3 pt-3 border-t border-emerald-200/60 dark:border-emerald-900/40 flex items-center justify-between">
-            <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+          <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-emerald-200/60 dark:border-emerald-900/40 flex items-center justify-between">
+            <span className="text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hidden sm:flex items-center gap-1">
               Entradas del mes
             </span>
-            <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">
+            <span className="text-[10.5px] sm:text-xs font-black text-emerald-700 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">
               Ver detalles →
             </span>
           </div>
@@ -245,25 +245,25 @@ export default function DashboardView({
         {/* 4. Egresos de Comités (Clickable) */}
         <div
           onClick={() => onSelectTab('committees')}
-          className="p-6 rounded-3xl bg-rose-50/80 dark:bg-rose-950/30 border-t-4 border-t-rose-500 border-x border-b border-rose-200/80 dark:border-rose-900/50 shadow-lg hover:shadow-xl shadow-rose-500/10 dark:shadow-slate-950/60 relative overflow-hidden group transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.99]"
+          className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-rose-50/80 dark:bg-rose-950/30 border-t-4 border-t-rose-500 border-x border-b border-rose-200/80 dark:border-rose-900/50 shadow-sm sm:shadow-lg hover:shadow-xl shadow-rose-500/10 dark:shadow-slate-950/60 relative overflow-hidden group transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.99]"
           title="Ver Módulo de Comités"
         >
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-[11px] font-extrabold text-rose-900 dark:text-rose-200 uppercase tracking-wider">
-              Egresos Comités
+          <div className="flex items-center justify-between mb-2 sm:mb-4">
+            <span className="text-[10px] sm:text-[11px] font-extrabold text-rose-900 dark:text-rose-200 uppercase tracking-wider">
+              Egresos
             </span>
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-md shadow-rose-500/30 group-hover:scale-110 transition-transform">
-              <TrendingDown className="w-6 h-6" />
+            <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-sm sm:shadow-md shadow-rose-500/30 group-hover:scale-110 transition-transform">
+              <TrendingDown className="w-4 h-4 sm:w-6 sm:h-6" />
             </div>
           </div>
-          <p className="text-3xl sm:text-4xl font-black text-rose-700 dark:text-rose-400 tracking-tight">
+          <p className="text-lg sm:text-3xl lg:text-4xl font-black text-rose-700 dark:text-rose-400 tracking-tight">
             {formatCurrency(currentMonthExpenses)}
           </p>
-          <div className="mt-3 pt-3 border-t border-rose-200/60 dark:border-rose-900/40 flex items-center justify-between">
-            <span className="text-[11px] font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1">
+          <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-rose-200/60 dark:border-rose-900/40 flex items-center justify-between">
+            <span className="text-[10px] sm:text-[11px] font-bold text-rose-700 dark:text-rose-400 hidden sm:flex items-center gap-1">
               Salidas del mes
             </span>
-            <span className="text-xs font-black text-rose-700 dark:text-rose-400 group-hover:translate-x-1 transition-transform">
+            <span className="text-[10.5px] sm:text-xs font-black text-rose-700 dark:text-rose-400 group-hover:translate-x-1 transition-transform">
               Ver detalles →
             </span>
           </div>
@@ -272,26 +272,26 @@ export default function DashboardView({
       </div>
 
       {/* Lista Deslizable de Resumen por Comité */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/50 dark:shadow-slate-950/50">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center font-black">
-              <Users className="w-5 h-5" />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-md sm:shadow-xl shadow-slate-200/50 dark:shadow-slate-950/50">
+        <div className="flex items-center justify-between mb-3.5 sm:mb-6">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center font-black">
+              <Users className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-slate-900 dark:text-white">Resumen por Comités</h3>
-              <p className="text-xs text-slate-500">Distribución de saldos activos por departamento</p>
+              <h3 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white">Resumen por Comités</h3>
+              <p className="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Distribución de saldos activos por departamento</p>
             </div>
           </div>
           <button
             onClick={() => onSelectTab('committees')}
-            className="text-xs font-black text-blue-600 dark:text-blue-400 hover:underline transition-colors flex items-center gap-1"
+            className="text-[11px] sm:text-xs font-black text-blue-600 dark:text-blue-400 hover:underline transition-colors flex items-center gap-1"
           >
-            Ver todos los comités →
+            Ver todos →
           </button>
         </div>
 
-        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none">
+        <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-2 sm:pb-4 scrollbar-none">
           {sortedCommittees.map((com) => {
             const theme = UNIFIED_BLUE_THEME;
 
@@ -299,27 +299,27 @@ export default function DashboardView({
               <div
                 key={com.id}
                 onClick={() => onSelectTab('committees')}
-                className={`group min-w-[230px] p-5 rounded-2xl ${theme.cardBg} ${theme.cardHoverBg} border-2 ${theme.cardBorder} ${theme.cardHoverBorder} ${theme.cardHoverRing} ${theme.cardHoverShadow} cursor-pointer hover:shadow-xl hover:-translate-y-1.5 hover:scale-[1.03] transition-all duration-300 relative overflow-hidden`}
+                className={`group min-w-[185px] sm:min-w-[230px] p-3.5 sm:p-5 rounded-2xl ${theme.cardBg} ${theme.cardHoverBg} border-2 ${theme.cardBorder} ${theme.cardHoverBorder} ${theme.cardHoverRing} ${theme.cardHoverShadow} cursor-pointer hover:shadow-xl hover:-translate-y-1.5 hover:scale-[1.03] transition-all duration-300 relative overflow-hidden`}
               >
                 {/* Barra superior decorativa */}
                 <div className={`absolute top-0 left-0 right-0 h-1.5 ${theme.topBar} transition-all duration-300 group-hover:h-2.5`} />
 
-                <div className="flex items-center gap-3 mb-3 pt-0.5">
-                  <div className={`w-9 h-9 rounded-xl bg-gradient-to-br ${theme.bg} text-white flex items-center justify-center font-black text-sm shadow-sm group-hover:scale-115 group-hover:rotate-3 transition-transform duration-300`}>
+                <div className="flex items-center gap-2.5 sm:gap-3 mb-2 sm:mb-3 pt-0.5">
+                  <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br ${theme.bg} text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-sm group-hover:scale-115 group-hover:rotate-3 transition-transform duration-300`}>
                     {com.name.charAt(0)}
                   </div>
                   <span className="text-xs font-black text-slate-900 dark:text-slate-100 truncate flex-1 group-hover:text-slate-950 dark:group-hover:text-white transition-colors">
                     {com.name}
                   </span>
                 </div>
-                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                <span className="text-[9.5px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   Saldo Disponible
                 </span>
-                <p className={`text-2xl font-black mt-0.5 tracking-tight ${com.balance < 0 ? 'text-rose-600 dark:text-rose-400' : theme.balanceColor || 'text-slate-900 dark:text-white'} group-hover:scale-105 inline-block transition-transform origin-left`}>
+                <p className={`text-lg sm:text-2xl font-black mt-0.5 tracking-tight ${com.balance < 0 ? 'text-rose-600 dark:text-rose-400' : theme.balanceColor || 'text-slate-900 dark:text-white'} group-hover:scale-105 inline-block transition-transform origin-left`}>
                   {formatCurrency(com.balance)}
                 </p>
-                <div className="pt-2.5 mt-2.5 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between">
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate max-w-[140px]">
+                <div className="pt-2 mt-2 sm:pt-2.5 sm:mt-2.5 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between">
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate max-w-[125px] sm:max-w-[140px]">
                     Tesorero: <span className="text-slate-800 dark:text-slate-200 font-bold">{com.treasurer || 'Sin asignar'}</span>
                   </p>
                   <span className={`w-5 h-5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 ${theme.arrowHoverBg} group-hover:text-white group-hover:scale-115 group-hover:border-transparent transition-all duration-200 font-bold text-[10px]`}>
