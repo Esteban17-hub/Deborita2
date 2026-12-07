@@ -20,21 +20,39 @@
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <script>
-      // 100% Online: Desregistrar cualquier Service Worker y limpiar cachés antiguas
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(registrations => {
-          for (let registration of registrations) {
-            registration.unregister();
-          }
-        });
-      }
-      if ('caches' in window) {
-        caches.keys().then(names => {
-          for (let name of names) {
-            caches.delete(name);
-          }
-        });
-      }
+      // Recuperación automática si un despliegue nuevo invalidó los chunks de un HTML en caché
+      window.addEventListener('vite:preloadError', function () {
+        if (!sessionStorage.getItem('deborita_chunk_reload')) {
+          sessionStorage.setItem('deborita_chunk_reload', '1');
+          window.location.reload();
+        }
+      });
+
+      // 100% Online: Desregistrar cualquier Service Worker antiguo, limpiar cachés y recargar si había un SW interceptando
+      (async function cleanLegacyWorkers() {
+        var hadWorker = false;
+        if ('serviceWorker' in navigator) {
+          try {
+            var registrations = await navigator.serviceWorker.getRegistrations();
+            if (registrations && registrations.length > 0) {
+              hadWorker = true;
+              await Promise.all(registrations.map(function (r) { return r.unregister(); }));
+            }
+          } catch (_) {}
+        }
+        if ('caches' in window) {
+          try {
+            var names = await caches.keys();
+            if (names && names.length > 0) {
+              await Promise.all(names.map(function (name) { return caches.delete(name); }));
+            }
+          } catch (_) {}
+        }
+        if (hadWorker && !sessionStorage.getItem('deborita_sw_reloaded')) {
+          sessionStorage.setItem('deborita_sw_reloaded', '1');
+          window.location.reload();
+        }
+      })();
     </script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import { formatCurrency, formatDate, formatLongDate, compareDatesAsc, getTodayDateString } from './formatters';
+import { formatCurrency, formatDate, formatLongDate, compareDatesAsc, getTodayDateString, deduceDayOfWeek } from './formatters';
 import { toast } from 'react-hot-toast';
 import Chart from 'chart.js/auto';
 
