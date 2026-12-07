@@ -85,10 +85,10 @@ export default function ReportsView({
       { header: 'Pastor', key: 'pastorName' },
       { header: 'Diezmo Bruto', key: 'grossIncome', isCurrency: true },
       { header: 'Tesorería Nac.', key: 'nationalShare', isCurrency: true },
-      { header: 'Ingreso Neto', key: 'netIncome', isCurrency: true },
+      { header: 'Neto', key: 'netIncome', isCurrency: true },
       { header: 'Puntos', key: 'points' },
-      { header: 'Fondo Local', key: 'localFundAport', isCurrency: true },
-      { header: 'Asign. Pastor', key: 'pastorAllocation', isCurrency: true }
+      { header: 'Aporte Fondo Local', key: 'localFundAport', isCurrency: true },
+      { header: 'Donación Pastor', key: 'pastorAllocation', isCurrency: true }
     ];
 
     filteredData = tithes
@@ -506,27 +506,27 @@ export default function ReportsView({
 
           <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
             <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
-              🏛️ Total Ingreso Neto
+              🏛️ Total Neto
             </span>
             <p className="text-2xl font-black text-slate-900 dark:text-white mt-2">
               {formatCurrency(totals.netIncome || 0)}
             </p>
             <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-[10px] font-bold text-slate-600 dark:text-slate-400">
               <span>Promedio: {formatCurrency(averages.netIncome || 0)}</span>
-              <span>Neto Distribuible</span>
+              <span>Neto</span>
             </div>
           </div>
 
           <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-100/90 via-indigo-50 to-blue-50 dark:from-indigo-950/60 dark:via-indigo-900/40 dark:to-slate-900 border-2 border-indigo-300 dark:border-indigo-700 shadow-md flex flex-col justify-between">
             <span className="text-[11px] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
-              <UserCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Total Asign. Pastoral
+              <UserCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Total Donación Pastor
             </span>
             <p className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-2">
               {formatCurrency(totals.pastorAllocation || 0)}
             </p>
             <div className="pt-2 mt-2 border-t border-indigo-200 dark:border-indigo-800 flex justify-between items-center text-[10px] font-bold text-indigo-800 dark:text-indigo-300">
               <span>Promedio: {formatCurrency(averages.pastorAllocation || 0)}</span>
-              <span>Neto Pastor</span>
+              <span>Donación Pastor</span>
             </div>
           </div>
 

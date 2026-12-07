@@ -305,23 +305,27 @@ export function exportOfferingsToExcel({
 /**
  * Comparte liquidación de diezmo por WhatsApp
  */
-export function shareTitheWhatsApp(tithe, pastorName = 'Pastor', congName = '') {
+export function shareTitheWhatsApp(tithe = {}, pastorName = 'Pastor', congName = '') {
+  const periodStr = (tithe.month && tithe.year) ? `${String(tithe.month).padStart(2, '0')}/${tithe.year}` : '';
+  const pct = tithe.nationalPercentage ?? 21;
+  const pts = tithe.correctedPoint ?? tithe.pastorAllocationPercentage ?? 0;
   let text = `📜 *COMPROBANTE OFICIAL DE LIQUIDACIÓN DE DIEZMOS*\n`;
   if (congName) text += `🏛️ *Congregación:* ${congName}\n`;
-  text += `📅 *Fecha:* ${formatDate(tithe.date || new Date())}\n`;
+  if (periodStr) text += `🗓️ *Período:* ${periodStr}\n`;
+  text += `📅 *Fecha:* ${formatDate(tithe.date || getTodayDateString())}\n`;
   text += `👤 *Pastor Titular:* ${pastorName}\n`;
   text += `------------------------------------\n`;
-  text += `💰 *Diezmo Bruto Recaudado:* ${formatCurrency(tithe.grossTithe || 0)}\n`;
-  text += `🔴 *Fondo Nacional (${tithe.nationalPercentage || 10}%):* ${formatCurrency(tithe.nationalTreasury || 0)}\n`;
-  text += `🟠 *Fondo Local:* ${formatCurrency(tithe.localFundAport || 0)}\n`;
+  text += `💰 *Diezmo Bruto Recaudado:* ${formatCurrency(tithe.grossTithe ?? tithe.grossIncome ?? 0)}\n`;
+  text += `🔴 *Fondo Nacional (${pct}%):* ${formatCurrency(tithe.nationalTreasury ?? tithe.nationalShare ?? 0)}\n`;
+  text += `💵 *Neto:* ${formatCurrency(tithe.netIncome || 0)}\n`;
+  text += `🟠 *Aporte del Pastor al Fondo Local (${pts}%):* ${formatCurrency(tithe.localFundAport || 0)}\n`;
   text += `------------------------------------\n`;
-  text += `💵 *Ingreso Neto Distribuible:* ${formatCurrency(tithe.netIncome || 0)}\n`;
-  text += `⭐ *ASIGNACIÓN AL PASTOR (${tithe.correctedPoint || 50}%):* ${formatCurrency(tithe.pastorAllocation || 0)}\n`;
+  text += `⭐ *DONACIÓN PASTOR:* ${formatCurrency(tithe.pastorAllocation || 0)}\n`;
   text += `====================================\n`;
   text += `_Generado por Sistema Deborita Gestión Local_`;
 
-  const encoded = encodeURI(text);
-  navigator.clipboard.writeText(text);
+  const encoded = encodeURIComponent(text);
+  copyTextToClipboard(text);
   toast.success('Comprobante copiado. Abriendo WhatsApp...');
   window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
 }
@@ -564,13 +568,13 @@ export function printFilteredTithesReport({
           </div>
 
           <div class="kpi" style="border-color: #93c5fd; background: #eff6ff;">
-            <span class="kpi-label" style="color: #1d4ed8;">Ingreso Neto Distribuible</span>
+            <span class="kpi-label" style="color: #1d4ed8;">Neto</span>
             <div class="kpi-val" style="color: #1e3a8a;">${formatCurrency(totNet)}</div>
             <div class="kpi-sub" style="color: #1d4ed8;">Promedio: ${formatCurrency(avgNet)}/mes</div>
           </div>
 
           <div class="kpi" style="border-color: #86efac; background: #f0fdf4;">
-            <span class="kpi-label" style="color: #15803d;">Asignación Pastoral</span>
+            <span class="kpi-label" style="color: #15803d;">Donación Pastor</span>
             <div class="kpi-val" style="color: #14532d;">${formatCurrency(totPastor)}</div>
             <div class="kpi-sub" style="color: #15803d;">Promedio: ${formatCurrency(avgPastor)}/mes</div>
           </div>
@@ -583,10 +587,10 @@ export function printFilteredTithesReport({
               <th style="text-align: left;">Pastor</th>
               <th style="text-align: right;">Diezmo Bruto</th>
               <th style="text-align: right;">Tesorería Nac.</th>
-              <th style="text-align: right;">Ingreso Neto</th>
+              <th style="text-align: right;">Neto</th>
               <th style="text-align: center;">Puntos</th>
-              <th style="text-align: right;">Fondo Local</th>
-              <th style="text-align: right;">Asign. Pastor</th>
+              <th style="text-align: right;">Aporte Fondo Local</th>
+              <th style="text-align: right;">Donación Pastor</th>
             </tr>
           </thead>
           <tbody>
@@ -661,7 +665,7 @@ export function exportTithesToExcel({
   wsData.push([`Congregación: ${congregationName}`, '', '', '', '', '', '', '']);
   wsData.push([]); // blank
 
-  wsData.push(['Mes/Año', 'Pastor', 'Diezmo Bruto', 'Tesorería Nacional', 'Ingreso Neto', 'Puntos (%)', 'Fondo Local', 'Asignación Pastor']);
+  wsData.push(['Mes/Año', 'Pastor', 'Diezmo Bruto', 'Tesorería Nacional', 'Neto', 'Puntos (%)', 'Aporte Fondo Local', 'Donación Pastor']);
 
   sorted.forEach(t => {
     const gross = Number(t.grossTithe ?? t.grossIncome ?? 0);
@@ -776,12 +780,12 @@ export function buildTithesHistorySummaryText({ congregationName = '', pastorNam
   text += `------------------------------------\n`;
   text += `💰 *Total Diezmo Bruto (${count} meses):* ${formatCurrency(totGross)}\n`;
   text += `🔴 *Total Fondo Nacional:* ${formatCurrency(totNational)}\n`;
-  text += `💵 *Total Ingreso Neto:* ${formatCurrency(totNet)}\n`;
-  text += `⭐ *TOTAL ASIGNACIÓN PASTORAL:* ${formatCurrency(totPastor)}\n`;
+  text += `💵 *Total Neto:* ${formatCurrency(totNet)}\n`;
+  text += `⭐ *TOTAL DONACIÓN PASTOR:* ${formatCurrency(totPastor)}\n`;
   text += `------------------------------------\n`;
   text += `📊 *PROMEDIOS MENSUALES:*\n`;
   text += `• Diezmo Bruto Promedio: ${formatCurrency(avgGross)}/mes\n`;
-  text += `• Asignación Pastoral Promedio: ${formatCurrency(avgPastor)}/mes\n`;
+  text += `• Donación Pastor Promedio: ${formatCurrency(avgPastor)}/mes\n`;
   text += `------------------------------------\n`;
   text += `📋 *DESGLOSE MES A MES:*\n`;
 
@@ -792,7 +796,7 @@ export function buildTithesHistorySummaryText({ congregationName = '', pastorNam
       const p = `${String(t.month).padStart(2, '0')}/${t.year}`;
       const g = formatCurrency(Number(t.grossTithe ?? t.grossIncome ?? 0));
       const a = formatCurrency(Number(t.pastorAllocation ?? 0));
-      text += `• *${p}:* Bruto: ${g} | Neto Pastoral: *${a}*\n`;
+      text += `• *${p}:* Bruto: ${g} | Donación Pastor: *${a}*\n`;
     });
   }
 
@@ -819,7 +823,7 @@ export async function copyTithesHistoryText(params) {
 
 export function shareTithesHistoryWhatsApp(params) {
   const text = buildTithesHistorySummaryText(params);
-  const encoded = encodeURI(text);
+  const encoded = encodeURIComponent(text);
   copyTextToClipboard(text);
   toast.success('Reporte copiado. Abriendo WhatsApp...');
   window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
@@ -828,7 +832,7 @@ export function shareTithesHistoryWhatsApp(params) {
 /**
  * Abre una ventana imprimible / PDF con el comprobante oficial membretado
  */
-export function printOfficialReceipt({ title, subtitle, congregationName, date, details = [], total, notes, signatures = [] }) {
+export function printOfficialReceipt({ title, subtitle, congregationName, date, details = [], total, totalLabel = 'Total Oficial Liquidado', notes, signatures = [] }) {
   const printWindow = window.open('', '_blank');
   if (!printWindow) {
     toast.error('Por favor permite las ventanas emergentes para imprimir');
@@ -982,7 +986,7 @@ export function printOfficialReceipt({ title, subtitle, congregationName, date, 
 
         ${total ? `
           <div class="total-box">
-            <span class="total-title">Total Oficial Liquidado</span>
+            <span class="total-title">${totalLabel}</span>
             <span class="total-value">${total}</span>
           </div>
         ` : ''}
@@ -1002,9 +1006,16 @@ export function printOfficialReceipt({ title, subtitle, congregationName, date, 
         </div>
 
         <script>
-          window.onload = function() {
-            window.print();
-          }
+          (function() {
+            var printed = false;
+            function triggerPrint() {
+              if (printed) return;
+              printed = true;
+              try { window.focus(); window.print(); } catch (e) {}
+            }
+            window.onload = triggerPrint;
+            setTimeout(triggerPrint, 300);
+          })();
         </script>
       </body>
     </html>

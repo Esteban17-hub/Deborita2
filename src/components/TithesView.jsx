@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { Calculator, History, TrendingUp, Lock, Pencil, Trash2, Search, Calendar, X, AlertCircle, Coins, Building2, UserCheck, BarChart3, Filter, Share2, Printer, FileSpreadsheet, Download, Copy, Image as ImageIcon, Play, ArrowUpRight, ArrowDownRight, CheckCircle2 } from 'lucide-react';
-import { formatCurrency, formatDate } from '../utils/formatters';
+import { formatCurrency, formatDate, getTodayDateString } from '../utils/formatters';
 import { 
   exportToExcel, 
   exportTithesToExcel, 
@@ -352,7 +352,7 @@ export default function TithesView({
         pointBorderWidth: 2
       },
       {
-        label: `Asignación Pastoral ($)`,
+        label: `Donación Pastor ($)`,
         data: chartPastorDataValues,
         borderColor: '#10b981',
         backgroundColor: 'rgba(16, 185, 129, 0.08)',
@@ -429,9 +429,9 @@ export default function TithesView({
 
     const metricLabel =
       compareMetric === 'net'
-        ? 'Ingreso Neto'
+        ? 'Neto'
         : compareMetric === 'pastor'
-        ? 'Asignación Pastoral'
+        ? 'Donación Pastor'
         : 'Diezmo Bruto';
 
     const byYearMonth = {};
@@ -857,11 +857,11 @@ export default function TithesView({
             {/* 3. Tarjetas Compactas de Distribución Contable (Valores Calculados Bien Compactos) */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
               
-              {/* Tarjeta 1: Ingreso Neto */}
+              {/* Tarjeta 1: Neto */}
               <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-50 to-sky-100/70 border border-blue-200 text-slate-800 shadow-xs flex flex-col justify-between">
                 <div className="flex items-center justify-between gap-1">
                   <h4 className="text-[10px] sm:text-[11px] font-black text-blue-950 uppercase tracking-wide">
-                    Ingreso Neto
+                    Neto
                   </h4>
                   <span className="text-[9px] font-black uppercase text-blue-800 bg-blue-100 border border-blue-200 px-1.5 py-0.5 rounded-full">
                     Base
@@ -915,13 +915,13 @@ export default function TithesView({
                 </div>
               </div>
 
-              {/* Tarjeta 3: Fondo Local */}
+              {/* Tarjeta 3: Aporte del Pastor al Fondo Local */}
               <div className="col-span-2 sm:col-span-1 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-50 to-orange-50/70 border border-blue-200 text-slate-800 shadow-xs flex sm:flex-col items-center sm:items-stretch justify-between">
                 <div className="flex items-center justify-between gap-1.5">
                   <h4 className="text-[10px] sm:text-[11px] font-black text-orange-950 uppercase tracking-wide">
-                    Fondo Local
+                    Aporte del Pastor al Fondo Local
                   </h4>
-                  <span className="text-[9px] font-black text-orange-700 bg-orange-100 border border-orange-200 px-1.5 py-0.5 rounded-full">
+                  <span className="text-[9px] font-black text-orange-700 bg-orange-100 border border-orange-200 px-1.5 py-0.5 rounded-full shrink-0">
                     {activeCorrectedPoint.toFixed(3)}%
                   </span>
                 </div>
@@ -943,17 +943,17 @@ export default function TithesView({
                     Resumen Oficial • {month}/{year}
                   </span>
                   <h3 className="text-sm sm:text-lg font-black text-white tracking-tight">
-                    Asignación Pastoral Definitiva
+                    Donación Pastor
                   </h3>
                   <p className="text-[10.5px] sm:text-xs text-indigo-200 font-medium">
                     Beneficiario: <strong className="text-white">{pastorName || 'Pastor Titular'}</strong>
                   </p>
                 </div>
 
-                {/* Monto de Asignación Pastor */}
+                {/* Monto de Donación Pastor */}
                 <div className="sm:text-right">
                   <span className="text-[9.5px] font-black uppercase tracking-wider text-indigo-200 block">
-                    Total Asignación Pastor
+                    Total Donación Pastor
                   </span>
                   <p className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
                     {formatCurrency(pastorAllocation)}
@@ -977,13 +977,13 @@ export default function TithesView({
                   </p>
                 </div>
 
-                {/* 2. Fondo Local */}
+                {/* 2. Aporte Fondo Local */}
                 <div className="p-2 sm:p-2.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between gap-2">
                   <div>
                     <span className="text-[9.5px] sm:text-[10px] font-extrabold uppercase text-amber-300 block">
-                      Fondo Local
+                      Aporte Fondo Local
                     </span>
-                    <span className="text-[9.5px] text-white/70 hidden sm:inline">Reserva Cong.</span>
+                    <span className="text-[9.5px] text-white/70 hidden sm:inline">Fondo Local</span>
                   </div>
                   <p className="text-xs sm:text-base font-black text-orange-400 tracking-tight">
                     {formatCurrency(localFundAport)}
@@ -1001,7 +1001,9 @@ export default function TithesView({
                   type="button"
                   onClick={() => {
                     shareTitheWhatsApp({
-                      date,
+                      date: getTodayDateString(),
+                      month,
+                      year,
                       grossTithe,
                       nationalPercentage,
                       nationalTreasury,
@@ -1009,7 +1011,7 @@ export default function TithesView({
                       netIncome,
                       correctedPoint: activeCorrectedPoint,
                       pastorAllocation
-                    }, pastorName);
+                    }, pastorName, congregationName);
                   }}
                   className="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
                   title="Compartir Comprobante por WhatsApp"
@@ -1024,15 +1026,16 @@ export default function TithesView({
                     printOfficialReceipt({
                       title: 'Comprobante de Liquidación de Diezmos',
                       subtitle: `Período: ${month}/${year}`,
-                      congregationName: 'Gestión Local',
-                      date: formatDate(date || new Date()),
+                      congregationName: congregationName || 'Gestión Local',
+                      date: formatDate(getTodayDateString()),
+                      totalLabel: 'Donación Pastor',
                       details: [
                         { label: 'Pastor Titular', value: pastorName || 'Pastor' },
                         { label: 'Diezmo Bruto Recaudado', value: formatCurrency(grossTithe) },
-                        { label: `Fondo Nacional (${nationalPercentage}%)`, value: `${formatCurrency(nationalTreasury)}`, color: '#dc2626' },
-                        { label: 'Fondo Local Congregacional', value: `-${formatCurrency(localFundAport)}`, color: '#ea580c' },
-                        { label: 'Ingreso Neto Distribuible', value: formatCurrency(netIncome), color: '#1e3a8a' },
-                        { label: 'Porcentaje Asignación', value: `${activeCorrectedPoint}%` }
+                        { label: `Fondo Nacional (${nationalPercentage}%)`, value: formatCurrency(nationalTreasury), color: '#dc2626' },
+                        { label: 'Neto', value: formatCurrency(netIncome), color: '#1e3a8a' },
+                        { label: 'Aporte del Pastor al Fondo Local', value: formatCurrency(localFundAport), color: '#ea580c' },
+                        { label: 'Porcentaje Aporte Fondo Local', value: `${activeCorrectedPoint}%` }
                       ],
                       total: formatCurrency(pastorAllocation),
                       signatures: [
@@ -1103,7 +1106,7 @@ export default function TithesView({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => shareTitheWhatsApp(latestTithe, latestTithe.pastorName || pastorName)}
+                    onClick={() => shareTitheWhatsApp(latestTithe, latestTithe.pastorName || pastorName, congregationName)}
                     className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
                     title="Compartir último mes por WhatsApp"
                   >
@@ -1117,14 +1120,15 @@ export default function TithesView({
                         title: 'Comprobante de Liquidación de Diezmos',
                         subtitle: `Período: ${String(latestTithe.month).padStart(2, '0')}/${latestTithe.year}`,
                         congregationName: congregationName || 'Gestión Local',
-                        date: formatDate(latestTithe.date || new Date()),
+                        date: formatDate(latestTithe.date || getTodayDateString()),
+                        totalLabel: 'Donación Pastor',
                         details: [
                           { label: 'Pastor Titular', value: latestTithe.pastorName || pastorName || 'Pastor' },
                           { label: 'Diezmo Bruto Recaudado', value: formatCurrency(latestTithe.grossTithe ?? latestTithe.grossIncome ?? 0) },
                           { label: `Fondo Nacional (${latestTithe.nationalPercentage || 21}%)`, value: formatCurrency(latestTithe.nationalTreasury ?? latestTithe.nationalShare ?? 0), color: '#dc2626' },
-                          { label: 'Fondo Local Congregacional', value: formatCurrency(latestTithe.localFundAport || 0), color: '#ea580c' },
-                          { label: 'Ingreso Neto Distribuible', value: formatCurrency(latestTithe.netIncome || 0), color: '#1e3a8a' },
-                          { label: 'Porcentaje Asignación', value: `${latestTithe.correctedPoint ?? latestTithe.pastorAllocationPercentage ?? 0}%` }
+                          { label: 'Neto', value: formatCurrency(latestTithe.netIncome || 0), color: '#1e3a8a' },
+                          { label: 'Aporte del Pastor al Fondo Local', value: formatCurrency(latestTithe.localFundAport || 0), color: '#ea580c' },
+                          { label: 'Porcentaje Aporte Fondo Local', value: `${latestTithe.correctedPoint ?? latestTithe.pastorAllocationPercentage ?? 0}%` }
                         ],
                         total: formatCurrency(latestTithe.pastorAllocation || 0),
                         signatures: [
@@ -1169,21 +1173,21 @@ export default function TithesView({
                   </span>
                 </div>
                 <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-blue-200/80 dark:border-blue-800/60">
-                  <span className="text-[9.5px] font-bold uppercase text-blue-700 dark:text-blue-300 block">Ingreso Neto</span>
+                  <span className="text-[9.5px] font-bold uppercase text-blue-700 dark:text-blue-300 block">Neto</span>
                   <span className="text-xs sm:text-sm font-black text-blue-900 dark:text-blue-200">
                     {formatCurrency(latestTithe.netIncome || 0)}
                   </span>
                 </div>
                 <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-amber-200/80 dark:border-amber-800/60">
                   <span className="text-[9.5px] font-bold uppercase text-amber-800 dark:text-amber-300 block">
-                    Fondo Local ({latestTithe.correctedPoint ?? latestTithe.pastorAllocationPercentage ?? 0} pts)
+                    Aporte Fondo Local ({latestTithe.correctedPoint ?? latestTithe.pastorAllocationPercentage ?? 0} pts)
                   </span>
                   <span className="text-xs sm:text-sm font-black text-amber-700 dark:text-amber-300">
                     {formatCurrency(latestTithe.localFundAport || 0)}
                   </span>
                 </div>
                 <div className="col-span-2 sm:col-span-1 p-2 rounded-xl bg-emerald-600 text-white shadow-xs flex sm:block items-center justify-between">
-                  <span className="text-[9.5px] font-extrabold uppercase text-emerald-100 block">Asign. Pastoral</span>
+                  <span className="text-[9.5px] font-extrabold uppercase text-emerald-100 block">Donación Pastor</span>
                   <span className="text-sm sm:text-base font-black text-white">
                     {formatCurrency(latestTithe.pastorAllocation || 0)}
                   </span>
@@ -1229,11 +1233,11 @@ export default function TithesView({
               </div>
             </div>
 
-            {/* 3. Fondo Local */}
+            {/* 3. Aporte Fondo Local */}
             <div className="px-2.5 py-2 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[9px] sm:text-[9.5px] font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-tight truncate">
-                  🏛️ Fondo Local
+                  🏛️ Aporte Fondo Local
                 </span>
                 <span className="text-[11px] sm:text-xs font-black text-slate-900 dark:text-white shrink-0">
                   {formatCurrency(totalFilteredLocalFund)}
@@ -1245,12 +1249,12 @@ export default function TithesView({
               </div>
             </div>
 
-            {/* 4. Asignación Pastoral */}
+            {/* 4. Donación Pastor */}
             <div className="px-2.5 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[9px] sm:text-[9.5px] font-extrabold text-emerald-800 dark:text-emerald-200 uppercase tracking-tight flex items-center gap-1 truncate">
                   <UserCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  Asign. Pastor
+                  Donación Pastor
                 </span>
                 <span className="text-[11px] sm:text-xs font-black text-emerald-700 dark:text-emerald-300 shrink-0">
                   {formatCurrency(totalFilteredPastor)}
@@ -1549,10 +1553,10 @@ export default function TithesView({
                       <th className="py-2 px-2 sm:py-3 sm:px-3.5">Pastor</th>
                       <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Diezmo Bruto</th>
                       <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Tesor. Nac.</th>
-                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Ingreso Neto</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Neto</th>
                       <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-center">Puntos</th>
-                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Fondo Local</th>
-                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Asign. Pastor</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Aporte Fondo Local</th>
+                      <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Donación Pastor</th>
                       <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-center">Acciones</th>
                     </tr>
                   </thead>
@@ -1576,7 +1580,7 @@ export default function TithesView({
                         <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-center">
                           <div className="flex items-center justify-center gap-1">
                             <button
-                              onClick={() => shareTitheWhatsApp(t, t.pastorName || pastorName)}
+                              onClick={() => shareTitheWhatsApp(t, t.pastorName || pastorName, congregationName)}
                               className="text-emerald-600 hover:text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 p-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900/60 transition-all hover:scale-105 cursor-pointer"
                               title="Compartir por WhatsApp"
                             >
@@ -1588,15 +1592,16 @@ export default function TithesView({
                                 printOfficialReceipt({
                                   title: 'Comprobante de Liquidación de Diezmos',
                                   subtitle: `Período: ${t.month}/${t.year}`,
-                                  congregationName: 'Gestión Local',
-                                  date: formatDate(t.date || new Date()),
+                                  congregationName: congregationName || 'Gestión Local',
+                                  date: formatDate(t.date || getTodayDateString()),
+                                  totalLabel: 'Donación Pastor',
                                   details: [
                                     { label: 'Pastor Titular', value: t.pastorName || pastorName || 'Pastor' },
                                     { label: 'Diezmo Bruto Recaudado', value: formatCurrency(t.grossTithe ?? t.grossIncome ?? 0) },
-                                    { label: `Fondo Nacional (${t.nationalPercentage || 10}%)`, value: `${formatCurrency(t.nationalTreasury ?? t.nationalShare ?? 0)}`, color: '#dc2626' },
-                                    { label: 'Fondo Local Congregacional', value: `-${formatCurrency(t.localFundAport || 0)}`, color: '#ea580c' },
-                                    { label: 'Ingreso Neto Distribuible', value: formatCurrency(t.netIncome || 0), color: '#1e3a8a' },
-                                    { label: 'Porcentaje Asignación', value: `${t.correctedPoint ?? t.pastorAllocationPercentage ?? 50}%` }
+                                    { label: `Fondo Nacional (${t.nationalPercentage || 21}%)`, value: formatCurrency(t.nationalTreasury ?? t.nationalShare ?? 0), color: '#dc2626' },
+                                    { label: 'Neto', value: formatCurrency(t.netIncome || 0), color: '#1e3a8a' },
+                                    { label: 'Aporte del Pastor al Fondo Local', value: formatCurrency(t.localFundAport || 0), color: '#ea580c' },
+                                    { label: 'Porcentaje Aporte Fondo Local', value: `${t.correctedPoint ?? t.pastorAllocationPercentage ?? 0}%` }
                                   ],
                                   total: formatCurrency(t.pastorAllocation || 0),
                                   signatures: [
@@ -1773,10 +1778,10 @@ export default function TithesView({
                     stats: [
                       { label: 'Diezmo Bruto Total', value: formatCurrency(chartTotGross), color: '#4338ca' },
                       { label: 'Diezmo Bruto Promedio', value: `${formatCurrency(avgGrossIncome)}/mes`, color: '#6366f1' },
-                      { label: 'Total Asignación Pastoral', value: formatCurrency(chartTotPastor), color: '#059669' },
-                      { label: 'Asignación Pastoral Promedio', value: `${formatCurrency(avgPastorAllocation)}/mes`, color: '#10b981' },
+                      { label: 'Total Donación Pastor', value: formatCurrency(chartTotPastor), color: '#059669' },
+                      { label: 'Donación Pastor Promedio', value: `${formatCurrency(avgPastorAllocation)}/mes`, color: '#10b981' },
                       { label: 'Total Tesorería Nac. (21%)', value: formatCurrency(chartTotNational), color: '#e11d48' },
-                      { label: 'Total Fondo Local', value: formatCurrency(chartTotLocal), color: '#334155' },
+                      { label: 'Total Aporte Fondo Local', value: formatCurrency(chartTotLocal), color: '#334155' },
                       { label: 'Mes con Mayor Recaudo', value: maxGrossMonth ? `${getMonthName(maxGrossMonth.month)}/${maxGrossMonth.year} (${formatCurrency(maxGrossAmount)})` : '-', color: '#d97706' },
                       { label: 'Mes con Menor Recaudo', value: minGrossMonth ? `${getMonthName(minGrossMonth.month)}/${minGrossMonth.year} (${formatCurrency(minGrossAmount)})` : '-', color: '#64748b' }
                     ]
@@ -1809,7 +1814,7 @@ export default function TithesView({
                   {[
                     { id: 'gross', label: 'Bruto' },
                     { id: 'net', label: 'Neto' },
-                    { id: 'pastor', label: 'Pastoral' }
+                    { id: 'pastor', label: 'Donación' }
                   ].map((m) => (
                     <button
                       key={m.id}
@@ -1962,11 +1967,11 @@ export default function TithesView({
                 </div>
               </div>
 
-              {/* 2. Asignación Pastoral */}
+              {/* 2. Donación Pastor */}
               <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 shadow-xs flex flex-col justify-between">
                 <span className="text-[9.5px] sm:text-[11px] font-black text-emerald-950 dark:text-emerald-200 uppercase tracking-tight flex items-center gap-1">
                   <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  Asign. Pastoral
+                  Donación Pastor
                 </span>
                 <p className="text-sm sm:text-xl lg:text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1">
                   {formatCurrency(chartTotPastor)}
@@ -1992,10 +1997,10 @@ export default function TithesView({
                 </div>
               </div>
 
-              {/* 4. Fondo Local */}
+              {/* 4. Aporte Fondo Local */}
               <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 shadow-xs flex flex-col justify-between">
                 <span className="text-[9.5px] sm:text-[11px] font-black text-slate-900 dark:text-slate-200 uppercase tracking-tight">
-                  🏛️ Fondo Local
+                  🏛️ Aporte Fondo Local
                 </span>
                 <p className="text-sm sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white mt-1">
                   {formatCurrency(chartTotLocal)}
