@@ -701,38 +701,35 @@ export default function TithesView({
             </div>
           )}
 
-          <form onSubmit={handleSave} className="space-y-3 sm:space-y-4">
+          <form onSubmit={handleSave} className="space-y-2.5 sm:space-y-3">
             
-            {/* 1. Barra Ejecutiva Superior: Parámetros del Período y Pastor (Azul Claro) */}
-            <div className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 text-slate-800 border-2 border-blue-200 shadow-sm relative overflow-hidden">
-              <div className="flex items-center justify-between gap-2 mb-2.5 sm:mb-3.5 pb-2 sm:pb-2.5 border-b border-blue-200/80">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-md shadow-blue-500/20">
+            {/* 1. Barra Ejecutiva Superior: Parámetros del Período y Pastor (Compacta) */}
+            <div className="p-2.5 sm:p-3.5 rounded-2xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 text-slate-800 border border-blue-200 shadow-xs relative overflow-hidden">
+              <div className="flex items-center justify-between gap-2 mb-2 pb-1.5 border-b border-blue-200/70">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center font-black text-xs shadow-xs">
                     ⚙️
                   </div>
-                  <div>
-                    <h3 className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-blue-900">
-                      Parámetros de Liquidación
-                    </h3>
-                    <p className="text-[9.5px] sm:text-[10px] text-blue-700 font-medium hidden sm:block">Configuración base del período</p>
-                  </div>
+                  <h3 className="text-[11px] font-black uppercase tracking-wider text-blue-900">
+                    Parámetros de Liquidación
+                  </h3>
                 </div>
-                <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-blue-800 bg-white/90 border border-blue-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full shadow-xs">
+                <span className="text-[9.5px] font-black uppercase tracking-wider text-blue-800 bg-white/90 border border-blue-200 px-2 py-0.5 rounded-full">
                   Módulo Contable
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                 
                 {/* Mes */}
-                <div className="space-y-1">
-                  <label className="block text-[10px] font-extrabold text-blue-950 uppercase tracking-wider">
+                <div>
+                  <label className="block text-[9.5px] font-extrabold text-blue-950 uppercase tracking-wider mb-0.5">
                     📅 Mes
                   </label>
                   <select
                     value={month}
                     onChange={(e) => setMonth(e.target.value)}
-                    className="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-bold text-xs focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer shadow-xs"
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-blue-200 bg-white text-slate-900 font-bold text-xs focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
                   >
                     <option value="01">01 - Enero</option>
                     <option value="02">02 - Febrero</option>
@@ -750,8 +747,8 @@ export default function TithesView({
                 </div>
 
                 {/* Año */}
-                <div className="space-y-1">
-                  <label className="block text-[10px] font-extrabold text-blue-950 uppercase tracking-wider">
+                <div>
+                  <label className="block text-[9.5px] font-extrabold text-blue-950 uppercase tracking-wider mb-0.5">
                     📆 Año
                   </label>
                   <input
@@ -759,13 +756,13 @@ export default function TithesView({
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
                     required
-                    className="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-bold text-xs focus:ring-2 focus:ring-blue-500 outline-none shadow-xs"
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-blue-200 bg-white text-slate-900 font-bold text-xs focus:ring-2 focus:ring-blue-500 outline-none"
                   />
                 </div>
 
                 {/* Pastor */}
-                <div className="space-y-1">
-                  <label className="block text-[10px] font-extrabold text-blue-950 uppercase tracking-wider">
+                <div>
+                  <label className="block text-[9.5px] font-extrabold text-blue-950 uppercase tracking-wider mb-0.5">
                     👤 Pastor Titular
                   </label>
                   <input
@@ -774,14 +771,14 @@ export default function TithesView({
                     onChange={(e) => setPastorName(e.target.value)}
                     required
                     placeholder="Nombre del pastor"
-                    className="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-semibold text-xs focus:ring-2 focus:ring-blue-500 outline-none shadow-xs"
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-blue-200 bg-white text-slate-900 font-semibold text-xs focus:ring-2 focus:ring-blue-500 outline-none"
                   />
                 </div>
 
                 {/* SMLV */}
-                <div className="space-y-1">
-                  <label className="block text-[10px] font-extrabold text-blue-950 uppercase tracking-wider">
-                    ⚖️ SMLV Legal Vigente
+                <div>
+                  <label className="block text-[9.5px] font-extrabold text-blue-950 uppercase tracking-wider mb-0.5">
+                    ⚖️ SMLV Vigente
                   </label>
                   <input
                     type="text"
@@ -790,248 +787,205 @@ export default function TithesView({
                       const num = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0;
                       setSmlv(num);
                     }}
-                    className="w-full px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-blue-200 bg-white text-blue-950 font-black text-xs focus:ring-2 focus:ring-blue-500 outline-none shadow-xs"
+                    className="w-full px-2.5 py-1.5 rounded-xl border border-blue-200 bg-white text-blue-950 font-black text-xs focus:ring-2 focus:ring-blue-500 outline-none"
                   />
                 </div>
 
               </div>
             </div>
 
-            {/* 2. Tarjetas Gemelas: Diezmo Bruto y Deducción Estatutaria (Azul Claro) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-4">
+            {/* 2. Tarjetas Compactas: Diezmo Bruto y Deducción Estatutaria */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
               
               {/* Tarjeta Diezmo Bruto */}
-              <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50/70 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-1.5 sm:mb-2.5">
-                    <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-purple-800 bg-purple-100 border border-purple-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
-                      Entrada Principal
-                    </span>
-                    <span className="text-[11px] sm:text-xs font-bold text-slate-600">Total Recaudado</span>
-                  </div>
-                  
-                  <h4 className="text-[11px] sm:text-xs font-black uppercase text-purple-950 tracking-wider mb-1.5 sm:mb-2">
+              <div className="p-2.5 sm:p-3.5 rounded-2xl bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50/70 border border-blue-200 text-slate-800 shadow-xs flex flex-col justify-between gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-[10.5px] sm:text-xs font-black uppercase text-purple-950 tracking-wide">
                     Diezmo Bruto Recaudado
                   </h4>
-
-                  <div className="relative">
-                    <input
-                      type="text"
-                      value={grossTithe ? formatCurrency(grossTithe) : ''}
-                      onChange={(e) => {
-                        const num = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0;
-                        setGrossTithe(num);
-                      }}
-                      placeholder="$ 0"
-                      className="w-full px-3.5 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-white border-2 border-purple-200 text-purple-900 font-black text-xl sm:text-3xl tracking-tight focus:ring-2 focus:ring-purple-500 outline-none shadow-sm"
-                    />
-                  </div>
+                  <span className="text-[9.5px] font-black uppercase text-purple-800 bg-purple-100 border border-purple-200 px-2 py-0.5 rounded-full">
+                    100% Base
+                  </span>
                 </div>
 
-                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 flex items-center justify-between text-[10px] font-bold text-slate-600">
-                  <span>Base bruta de diezmos</span>
-                  <span className="text-purple-800 font-black">100% Recaudo</span>
-                </div>
+                <input
+                  type="text"
+                  value={grossTithe ? formatCurrency(grossTithe) : ''}
+                  onChange={(e) => {
+                    const num = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0;
+                    setGrossTithe(num);
+                  }}
+                  placeholder="$ 0"
+                  className="w-full px-3 py-1.5 sm:py-2 rounded-xl bg-white border border-purple-200 text-purple-900 font-black text-base sm:text-xl tracking-tight focus:ring-2 focus:ring-purple-500 outline-none shadow-xs"
+                />
               </div>
 
               {/* Tarjeta Deducción Estatutaria (% Tesorería Nacional) */}
-              <div className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 via-sky-50 to-rose-50/50 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-1.5 sm:mb-2.5">
-                    <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-rose-800 bg-rose-100 border border-rose-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
-                      Deducción Estatutaria
-                    </span>
-                    
-                    {/* Selector de Porcentaje Pequeño */}
-                    <div className="flex items-center gap-1 bg-white px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl border border-rose-300 shadow-xs">
-                      <span className="text-[10.5px] sm:text-[11px] font-bold text-slate-700">Aporte:</span>
-                      <input
-                        type="number"
-                        step="0.5"
-                        value={nationalPercentage}
-                        onChange={(e) => setNationalPercentage(Number(e.target.value) || 0)}
-                        className="w-11 px-1 py-0.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 font-black text-xs text-center focus:ring-1 focus:ring-rose-500 outline-none"
-                      />
-                      <span className="text-xs font-black text-rose-800">%</span>
-                    </div>
-                  </div>
-
-                  <h4 className="text-[11px] sm:text-xs font-black uppercase text-rose-950 tracking-wider mb-1.5 sm:mb-2">
+              <div className="p-2.5 sm:p-3.5 rounded-2xl bg-gradient-to-br from-blue-50 via-sky-50 to-rose-50/50 border border-blue-200 text-slate-800 shadow-xs flex flex-col justify-between gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-[10.5px] sm:text-xs font-black uppercase text-rose-950 tracking-wide">
                     Envío Tesorería Nacional
                   </h4>
                   
-                  {/* Valor de Deducción */}
-                  <div className="px-3.5 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-white border-2 border-rose-200 flex items-center justify-between shadow-sm">
-                    <span className="text-xl sm:text-3xl font-black text-rose-600 tracking-tight">
-                      {formatCurrency(nationalTreasury)}
-                    </span>
-                    <span className="text-[10px] sm:text-[11px] font-extrabold text-rose-700 bg-rose-100 border border-rose-300 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg uppercase">
-                      Envío {nationalPercentage}%
-                    </span>
+                  {/* Selector de Porcentaje Pequeño */}
+                  <div className="flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg border border-rose-200 shadow-xs">
+                    <span className="text-[10px] font-bold text-slate-600">Aporte:</span>
+                    <input
+                      type="number"
+                      step="0.5"
+                      value={nationalPercentage}
+                      onChange={(e) => setNationalPercentage(Number(e.target.value) || 0)}
+                      className="w-10 px-1 py-0 rounded bg-rose-50 border border-rose-200 text-rose-800 font-black text-[11px] text-center focus:ring-1 focus:ring-rose-500 outline-none"
+                    />
+                    <span className="text-[10px] font-black text-rose-800">%</span>
                   </div>
                 </div>
                 
-                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 flex items-center justify-between text-[10px] font-bold text-slate-600">
-                  <span>Aporte reglamentario nacional</span>
-                  <span className="text-rose-700 font-black">{nationalPercentage}% Deducido</span>
+                {/* Valor de Deducción */}
+                <div className="px-3 py-1.5 sm:py-2 rounded-xl bg-white border border-rose-200 flex items-center justify-between shadow-xs">
+                  <span className="text-base sm:text-xl font-black text-rose-600 tracking-tight">
+                    {formatCurrency(nationalTreasury)}
+                  </span>
+                  <span className="text-[10px] font-extrabold text-rose-700 bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-md uppercase">
+                    {nationalPercentage}%
+                  </span>
                 </div>
               </div>
 
             </div>
 
-            {/* 3. Tarjetas de Distribución Contable (Azul Claro) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+            {/* 3. Tarjetas Compactas de Distribución Contable (Valores Calculados Bien Compactos) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
               
               {/* Tarjeta 1: Ingreso Neto */}
-              <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 to-sky-100/80 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
-                <div>
-                  <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-blue-800 bg-blue-100 border border-blue-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1.5 sm:mb-2.5">
-                    Base Neta
-                  </span>
-                  <h4 className="text-[11px] sm:text-xs font-black text-blue-950 uppercase tracking-wide">
+              <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-50 to-sky-100/70 border border-blue-200 text-slate-800 shadow-xs flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1">
+                  <h4 className="text-[10px] sm:text-[11px] font-black text-blue-950 uppercase tracking-wide">
                     Ingreso Neto
                   </h4>
-                  <p className="text-xl sm:text-3xl font-black text-blue-800 mt-1 sm:mt-2 tracking-tight">
-                    {formatCurrency(netIncome)}
-                  </p>
+                  <span className="text-[9px] font-black uppercase text-blue-800 bg-blue-100 border border-blue-200 px-1.5 py-0.5 rounded-full">
+                    Base
+                  </span>
                 </div>
-
-                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 text-[10px] font-bold text-slate-600 flex justify-between">
-                  <span>Base de Liquidación</span>
-                  <span className="text-blue-800 font-black">100% Neto</span>
-                </div>
+                <p className="text-sm sm:text-lg font-black text-blue-800 mt-1 tracking-tight">
+                  {formatCurrency(netIncome)}
+                </p>
               </div>
 
               {/* Tarjeta 2: Puntos SMLV & Punto Porcentual */}
-              <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 to-amber-50/70 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                    <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full">
-                      Puntos SMLV
-                    </span>
-                    {isPointManuallyEdited && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsPointManuallyEdited(false);
-                          setCorrectedPointInput('');
-                        }}
-                        className="text-[10px] font-black text-amber-900 hover:underline bg-white px-2 py-0.5 rounded-md border border-amber-300 cursor-pointer shadow-xs"
-                        title="Restablecer al punto calculado automático"
-                      >
-                        ↺ Auto ({calculatedPoint.toFixed(3)})
-                      </button>
-                    )}
-                  </div>
-
-                  <h4 className="text-[11px] sm:text-xs font-black text-amber-950 uppercase tracking-wide mb-1 sm:mb-1.5">
-                    Punto Porcentual (%)
+              <div className="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-50 to-amber-50/70 border border-blue-200 text-slate-800 shadow-xs flex flex-col justify-between">
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <h4 className="text-[10px] sm:text-[11px] font-black text-amber-950 uppercase tracking-wide">
+                    Puntos (%)
                   </h4>
-
-                  <div className="relative flex items-center">
-                    <input
-                      type="number"
-                      step="0.001"
-                      value={isPointManuallyEdited ? correctedPointInput : (calculatedPoint ? calculatedPoint.toFixed(3) : '0')}
-                      onChange={(e) => {
-                        setIsPointManuallyEdited(true);
-                        setCorrectedPointInput(e.target.value);
+                  {isPointManuallyEdited ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPointManuallyEdited(false);
+                        setCorrectedPointInput('');
                       }}
-                      className="w-full pl-3 pr-10 py-1.5 sm:pl-3.5 sm:pr-12 sm:py-2 rounded-xl sm:rounded-2xl bg-white border-2 border-amber-300 font-black text-amber-950 text-lg sm:text-xl font-mono outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                      placeholder={calculatedPoint.toFixed(3)}
-                    />
-                    <span className="absolute right-3 font-mono font-black text-xs text-amber-800 pointer-events-none">
-                      pts
+                      className="text-[9px] font-black text-amber-900 hover:underline bg-white px-1.5 py-0.5 rounded border border-amber-300 cursor-pointer"
+                      title="Restablecer al punto calculado automático"
+                    >
+                      ↺ {calculatedPoint.toFixed(3)}
+                    </button>
+                  ) : (
+                    <span className="text-[9px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-1.5 py-0.5 rounded-full">
+                      Auto
                     </span>
-                  </div>
+                  )}
                 </div>
 
-                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 text-[10px] font-bold text-slate-600 flex justify-between">
-                  <span>Calculado: {calculatedPoint.toFixed(3)} pts</span>
-                  <span className={isPointManuallyEdited ? 'text-amber-800 font-black' : 'text-slate-600'}>
-                    {isPointManuallyEdited ? '✏️ Editado' : 'Automático'}
+                <div className="relative flex items-center">
+                  <input
+                    type="number"
+                    step="0.001"
+                    value={isPointManuallyEdited ? correctedPointInput : (calculatedPoint ? calculatedPoint.toFixed(3) : '0')}
+                    onChange={(e) => {
+                      setIsPointManuallyEdited(true);
+                      setCorrectedPointInput(e.target.value);
+                    }}
+                    className="w-full pl-2.5 pr-8 py-1 rounded-lg bg-white border border-amber-300 font-black text-amber-950 text-xs sm:text-sm font-mono outline-none focus:ring-2 focus:ring-amber-500"
+                    placeholder={calculatedPoint.toFixed(3)}
+                  />
+                  <span className="absolute right-2 font-mono font-black text-[10px] text-amber-800 pointer-events-none">
+                    pts
                   </span>
                 </div>
               </div>
 
               {/* Tarjeta 3: Fondo Local */}
-              <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-blue-50 to-orange-50/70 border-2 border-blue-200 text-slate-800 shadow-sm flex flex-col justify-between">
-                <div>
-                  <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-widest text-orange-900 bg-orange-100 border border-orange-300 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1.5 sm:mb-2.5">
+              <div className="col-span-2 sm:col-span-1 p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-50 to-orange-50/70 border border-blue-200 text-slate-800 shadow-xs flex sm:flex-col items-center sm:items-stretch justify-between">
+                <div className="flex items-center justify-between gap-1.5">
+                  <h4 className="text-[10px] sm:text-[11px] font-black text-orange-950 uppercase tracking-wide">
                     Fondo Local
-                  </span>
-                  <h4 className="text-[11px] sm:text-xs font-black text-orange-950 uppercase tracking-wide">
-                    Retención Local
                   </h4>
-                  <p className="text-xl sm:text-3xl font-black text-orange-600 mt-1 sm:mt-2 tracking-tight">
-                    {formatCurrency(localFundAport)}
-                  </p>
+                  <span className="text-[9px] font-black text-orange-700 bg-orange-100 border border-orange-200 px-1.5 py-0.5 rounded-full">
+                    {activeCorrectedPoint.toFixed(3)}%
+                  </span>
                 </div>
-
-                <div className="pt-2 mt-2 sm:pt-3 sm:mt-3 border-t border-blue-200 text-[10px] font-bold text-slate-600 flex justify-between">
-                  <span>Reserva Congregacional</span>
-                  <span className="text-orange-600 font-black">{activeCorrectedPoint.toFixed(3)}%</span>
-                </div>
+                <p className="text-sm sm:text-lg font-black text-orange-600 sm:mt-1 tracking-tight">
+                  {formatCurrency(localFundAport)}
+                </p>
               </div>
 
             </div>
 
-            {/* 4. Tarjeta Ejecutiva Principal (Resumen Oficial con Fondo Degradado Índigo Elegante) */}
+            {/* 4. Tarjeta Ejecutiva Principal (Compacta) */}
             <div 
-              className="p-4 sm:p-7 rounded-2xl sm:rounded-3xl text-white shadow-2xl relative overflow-hidden space-y-3 sm:space-y-5"
-              style={{ backgroundImage: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4338ca 100%)', boxShadow: '0 25px 50px -12px rgba(67, 56, 202, 0.45)', border: '1px solid rgba(129, 140, 248, 0.3)' }}
+              className="p-3.5 sm:p-5 rounded-2xl text-white shadow-lg relative overflow-hidden space-y-2.5"
+              style={{ backgroundImage: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4338ca 100%)', boxShadow: '0 14px 30px -10px rgba(67, 56, 202, 0.4)', border: '1px solid rgba(129, 140, 248, 0.3)' }}
             >
-              <div className="absolute -bottom-16 -right-16 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
-              
-              <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-widest text-indigo-200 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block backdrop-blur-sm mb-1">
-                    Resumen Oficial de Liquidación
+                  <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-indigo-200 bg-white/15 px-2 py-0.5 rounded-full inline-block mb-1">
+                    Resumen Oficial • {month}/{year}
                   </span>
-                  <h3 className="text-base sm:text-2xl font-black text-white tracking-tight">
+                  <h3 className="text-sm sm:text-lg font-black text-white tracking-tight">
                     Asignación Pastoral Definitiva
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-indigo-200 font-medium">
-                    Beneficiario: <strong className="text-white">{pastorName || 'Pastor Titular'}</strong> • Período: <strong className="text-white">{month}/{year}</strong>
+                  <p className="text-[10.5px] sm:text-xs text-indigo-200 font-medium">
+                    Beneficiario: <strong className="text-white">{pastorName || 'Pastor Titular'}</strong>
                   </p>
                 </div>
 
-                {/* Monto de Asignación Pastor (Único y destacado en Blanco Brillante) */}
+                {/* Monto de Asignación Pastor */}
                 <div className="sm:text-right">
-                  <span className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-indigo-200 block mb-0.5">
+                  <span className="text-[9.5px] font-black uppercase tracking-wider text-indigo-200 block">
                     Total Asignación Pastor
                   </span>
-                  <p className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+                  <p className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
                     {formatCurrency(pastorAllocation)}
                   </p>
                 </div>
               </div>
 
-              {/* Fila de los 2 Desgloses: Envío 21% (Color ROJO) y Fondo Local (Color NARANJA) */}
-              <div className="grid grid-cols-2 gap-2 sm:gap-3.5 pt-2 border-t border-indigo-400/30">
+              {/* Fila de los 2 Desgloses Compactos */}
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-indigo-400/30">
                 
-                {/* 1. Envío 21% (Color ROJO) */}
-                <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+                {/* 1. Envío % */}
+                <div className="p-2 sm:p-2.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-rose-300 block">
-                      Envío {nationalPercentage}%:
+                    <span className="text-[9.5px] sm:text-[10px] font-extrabold uppercase text-rose-300 block">
+                      Envío {nationalPercentage}%
                     </span>
-                    <span className="text-[10px] sm:text-[11px] text-white/70">Tesorería Nac.</span>
+                    <span className="text-[9.5px] text-white/70 hidden sm:inline">Tesorería Nac.</span>
                   </div>
-                  <p className="text-sm sm:text-2xl font-black text-red-400 tracking-tight">
+                  <p className="text-xs sm:text-base font-black text-red-400 tracking-tight">
                     {formatCurrency(nationalTreasury)}
                   </p>
                 </div>
 
-                {/* 2. Fondo Local (Color NARANJA) */}
-                <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+                {/* 2. Fondo Local */}
+                <div className="p-2 sm:p-2.5 rounded-xl bg-white/10 border border-white/15 flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-300 block">
-                      Fondo Local:
+                    <span className="text-[9.5px] sm:text-[10px] font-extrabold uppercase text-amber-300 block">
+                      Fondo Local
                     </span>
-                    <span className="text-[10px] sm:text-[11px] text-white/70">Reserva Cong.</span>
+                    <span className="text-[9.5px] text-white/70 hidden sm:inline">Reserva Cong.</span>
                   </div>
-                  <p className="text-sm sm:text-2xl font-black text-orange-400 tracking-tight">
+                  <p className="text-xs sm:text-base font-black text-orange-400 tracking-tight">
                     {formatCurrency(localFundAport)}
                   </p>
                 </div>
