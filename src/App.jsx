@@ -30,7 +30,9 @@ import {
   PieChart,
   Settings,
   Crown,
-  WifiOff
+  WifiOff,
+  Menu,
+  Check
 } from 'lucide-react';
 import { Toaster, toast } from 'react-hot-toast';
 
@@ -47,6 +49,20 @@ export default function App() {
 
   // Estado de Navegación
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
+
+  useEffect(() => {
+    setIsMobileMoreOpen(false);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!isMobileMoreOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsMobileMoreOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileMoreOpen]);
 
   // Estado de Red y Sincronización
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -946,6 +962,7 @@ export default function App() {
     ...(userRole === 'SUPERADMIN' ? [{
       id: 'admin',
       label: 'Administración',
+      mobileLabel: 'Admin',
       icon: Crown,
       accent: 'indigo',
       activeGradient: 'from-indigo-600 to-purple-600 text-white shadow-indigo-500/30 ring-2 ring-indigo-400/50',
@@ -956,6 +973,7 @@ export default function App() {
     { 
       id: 'dashboard', 
       label: 'Inicio', 
+      mobileLabel: 'Inicio',
       icon: Home,
       accent: 'blue',
       activeGradient: 'from-blue-600 to-indigo-600 text-white shadow-blue-500/30 ring-2 ring-blue-400/50',
@@ -966,6 +984,7 @@ export default function App() {
     { 
       id: 'committees', 
       label: 'Comités', 
+      mobileLabel: 'Comités',
       icon: Users,
       accent: 'emerald',
       activeGradient: 'from-emerald-600 to-teal-600 text-white shadow-emerald-500/30 ring-2 ring-emerald-400/50',
@@ -976,6 +995,7 @@ export default function App() {
     ...(!isCommitteeUser && userRole !== 'VISITA' ? [{ 
       id: 'tithes', 
       label: 'Diezmos', 
+      mobileLabel: 'Diezmos',
       icon: Calculator,
       accent: 'indigo',
       activeGradient: 'from-indigo-600 to-purple-600 text-white shadow-indigo-500/30 ring-2 ring-indigo-400/50',
@@ -986,6 +1006,7 @@ export default function App() {
     { 
       id: 'offerings', 
       label: 'Ofrendas', 
+      mobileLabel: 'Ofrendas',
       icon: HandHeart,
       accent: 'amber',
       activeGradient: 'from-amber-500 to-orange-500 text-white shadow-amber-500/30 ring-2 ring-amber-400/50',
@@ -997,6 +1018,7 @@ export default function App() {
       { 
         id: 'projects', 
         label: 'Proyectos', 
+        mobileLabel: 'Proyectos',
         icon: Target,
         accent: 'purple',
         activeGradient: 'from-purple-600 to-pink-600 text-white shadow-purple-500/30 ring-2 ring-purple-400/50',
@@ -1007,6 +1029,7 @@ export default function App() {
       { 
         id: 'reports', 
         label: 'Reportes', 
+        mobileLabel: 'Reportes',
         icon: FileText,
         accent: 'cyan',
         activeGradient: 'from-cyan-600 to-blue-600 text-white shadow-cyan-500/30 ring-2 ring-cyan-400/50',
@@ -1017,6 +1040,7 @@ export default function App() {
       { 
         id: 'statistics', 
         label: 'Estadísticas', 
+        mobileLabel: 'Estadíst.',
         icon: PieChart,
         accent: 'rose',
         activeGradient: 'from-rose-600 to-red-600 text-white shadow-rose-500/30 ring-2 ring-rose-400/50',
@@ -1028,6 +1052,7 @@ export default function App() {
     ...(!isCommitteeUser && userRole !== 'VISITA' ? [{ 
       id: 'settings', 
       label: 'Configuración', 
+      mobileLabel: 'Ajustes',
       icon: Settings,
       accent: 'slate',
       activeGradient: 'from-slate-700 to-slate-900 text-white shadow-slate-700/30 ring-2 ring-slate-400/50',
@@ -1036,6 +1061,11 @@ export default function App() {
       hoverBorder: 'hover:border-slate-300 dark:hover:border-slate-700'
     }] : [])
   ];
+
+  const mobileHasMore = navItems.length > 6;
+  const mobilePrimaryNavItems = mobileHasMore ? navItems.slice(0, 5) : navItems;
+  const mobileOverflowNavItems = mobileHasMore ? navItems.slice(5) : [];
+  const isMobileOverflowActive = mobileOverflowNavItems.some((item) => item.id === activeTab);
 
   return (
     <div className={`min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 transition-colors duration-300 ${isLoginOpen ? 'overflow-hidden' : ''}`}>
@@ -1097,26 +1127,28 @@ export default function App() {
         onOpenCashCount={() => setIsCashCountOpen(true)}
       />
 
-      {/* Menú de Navegación por Pestañas (Estilo App Premium Vibrante y Colorido) */}
-      <nav className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-2 py-1.5 sm:px-3 sm:py-2.5 sticky top-[49px] sm:top-[61px] z-30 transition-colors shadow-sm">
-        <div className="max-w-7xl mx-auto flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2.5 overflow-x-auto scrollbar-none py-0.5">
+      {/* Menú de Navegación por Pestañas (Desktop / Tablet) */}
+      <nav aria-label="Navegación principal" className="hidden sm:block bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-3 py-2.5 sticky top-[61px] z-30 transition-colors shadow-sm">
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 overflow-x-auto scrollbar-none py-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => setActiveTab(item.id)}
-                className={`group flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 min-w-[58px] sm:min-w-[100px] py-1 px-2 sm:py-1.5 sm:px-3 rounded-xl sm:rounded-2xl transition-all duration-200 cursor-pointer ${
+                className={`group flex flex-row items-center justify-center gap-1.5 min-w-[100px] py-1.5 px-3 rounded-2xl transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? `bg-gradient-to-r ${item.activeGradient} shadow-md sm:scale-105 font-black`
-                    : `bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 text-slate-700 dark:text-slate-300 ${item.hoverBorder} hover:scale-105 hover:bg-white dark:hover:bg-slate-800/90 shadow-xs sm:shadow-sm`
+                    ? `bg-gradient-to-r ${item.activeGradient} shadow-md scale-105 font-black`
+                    : `bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 text-slate-700 dark:text-slate-300 ${item.hoverBorder} hover:scale-105 hover:bg-white dark:hover:bg-slate-800/90 shadow-sm`
                 }`}
               >
-                <div className={`p-1 sm:p-1.5 rounded-lg sm:rounded-xl transition-transform group-hover:scale-110 ${isActive ? 'bg-white/20 text-white' : `${item.iconBg} ${item.iconColor}`}`}>
-                  <Icon className={`w-3.5 h-3.5 sm:w-4.5 sm:h-4.5 ${isActive ? 'stroke-[2.5px]' : 'stroke-[2px]'}`} />
+                <div className={`p-1.5 rounded-xl transition-transform group-hover:scale-110 ${isActive ? 'bg-white/20 text-white' : `${item.iconBg} ${item.iconColor}`}`}>
+                  <Icon className={`w-4.5 h-4.5 ${isActive ? 'stroke-[2.5px]' : 'stroke-[2px]'}`} aria-hidden="true" />
                 </div>
-                <span className={`text-[9.5px] sm:text-xs tracking-tight ${isActive ? 'font-black text-white' : 'font-bold text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
+                <span className={`text-xs tracking-tight ${isActive ? 'font-black text-white' : 'font-bold text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white'}`}>
                   {item.label}
                 </span>
               </button>
@@ -1272,10 +1304,146 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 px-4 text-center text-xs text-slate-500">
+      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:py-4 px-4 text-center text-xs text-slate-500">
         <p className="font-semibold">Deborita Gestión Local - Sistema de Administración Financiera Congregacional</p>
         <p className="text-[11px] text-slate-400 mt-0.5">Soporte Offline-First con sincronización en la nube e IndexedDB local</p>
       </footer>
+
+      {/* Menú desplegable "Más" para móvil */}
+      {isMobileMoreOpen && mobileHasMore && (
+        <>
+          <div
+            className="fixed inset-0 z-30 bg-slate-900/25 backdrop-blur-[1px] sm:hidden"
+            onClick={() => setIsMobileMoreOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            id="mobile-more-nav"
+            className="fixed bottom-[calc(60px+env(safe-area-inset-bottom,0px)+8px)] inset-x-3 z-50 sm:hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-2 space-y-1 animate-fade-in"
+          >
+            <div className="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Más módulos
+              </span>
+            </div>
+            {mobileOverflowNavItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setIsMobileMoreOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-bold'
+                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium'
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Icon
+                      className={`w-5 h-5 shrink-0 ${isActive ? 'text-blue-800 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}
+                      strokeWidth={isActive ? 2.2 : 1.75}
+                      aria-hidden="true"
+                    />
+                    <span className="text-xs truncate">{item.label}</span>
+                  </span>
+                  {isActive && <Check className="w-4 h-4 text-blue-800 dark:text-blue-400 shrink-0" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {/* Barra Inferior Fija Estilo App (Solo Móvil) */}
+      <nav
+        aria-label="Navegación móvil"
+        className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.12)]"
+      >
+        <div className="flex items-stretch justify-around px-1 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))]">
+          {mobilePrimaryNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setIsMobileMoreOpen(false);
+                }}
+                className="flex-1 min-w-0 min-h-[54px] pt-2 pb-1 px-1 flex flex-col items-center justify-center relative cursor-pointer transition-colors"
+              >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full bg-blue-800 dark:bg-blue-400"
+                  />
+                )}
+                <Icon
+                  className={`w-5 h-5 transition-colors ${
+                    isActive
+                      ? 'text-blue-800 dark:text-blue-400'
+                      : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                  strokeWidth={isActive ? 2.2 : 1.75}
+                  aria-hidden="true"
+                />
+                <span
+                  className={`text-[11px] leading-tight mt-1 truncate max-w-full ${
+                    isActive
+                      ? 'font-bold text-blue-800 dark:text-blue-400'
+                      : 'font-medium text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  {item.mobileLabel || item.label}
+                </span>
+              </button>
+            );
+          })}
+
+          {mobileHasMore && (
+            <button
+              type="button"
+              aria-expanded={isMobileMoreOpen}
+              aria-controls="mobile-more-nav"
+              onClick={() => setIsMobileMoreOpen((prev) => !prev)}
+              className="flex-1 min-w-0 min-h-[54px] pt-2 pb-1 px-1 flex flex-col items-center justify-center relative cursor-pointer transition-colors"
+            >
+              {(isMobileOverflowActive || isMobileMoreOpen) && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full bg-blue-800 dark:bg-blue-400"
+                />
+              )}
+              <Menu
+                className={`w-5 h-5 transition-colors ${
+                  isMobileOverflowActive || isMobileMoreOpen
+                    ? 'text-blue-800 dark:text-blue-400'
+                    : 'text-slate-600 dark:text-slate-400'
+                }`}
+                strokeWidth={isMobileOverflowActive || isMobileMoreOpen ? 2.2 : 1.75}
+                aria-hidden="true"
+              />
+              <span
+                className={`text-[11px] leading-tight mt-1 truncate max-w-full ${
+                  isMobileOverflowActive || isMobileMoreOpen
+                    ? 'font-bold text-blue-800 dark:text-blue-400'
+                    : 'font-medium text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                Más
+              </span>
+            </button>
+          )}
+        </div>
+      </nav>
         </>
       )}
 

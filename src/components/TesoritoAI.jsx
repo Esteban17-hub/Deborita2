@@ -157,7 +157,8 @@ export default function TesoritoAI({ onAIAction }) {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white p-4 rounded-full shadow-2xl shadow-indigo-500/40 hover:scale-105 transition-all flex items-center justify-center group"
+        className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white p-3.5 sm:p-4 rounded-full shadow-2xl shadow-indigo-500/40 hover:scale-105 transition-all flex items-center justify-center group"
+        aria-label="Abrir asistente Tesorito AI"
       >
         <Bot className="w-6 h-6 group-hover:animate-bounce" />
       </button>

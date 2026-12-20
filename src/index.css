@@ -3,6 +3,16 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html {
+    scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 640px) {
+    html {
+      scroll-padding-bottom: 0px;
+    }
+  }
+
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }

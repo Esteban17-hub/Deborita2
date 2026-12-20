@@ -139,7 +139,7 @@ export default function DashboardView({
               className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs sm:text-sm shadow-md active:scale-95 transition-all"
             >
               <ArrowRightLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" />
-              <span>Movimiento</span>
+              <span>Movimiento (Comité)</span>
             </button>
             <button
               onClick={() => {
@@ -338,7 +338,7 @@ export default function DashboardView({
           <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 lg:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 my-8">
             <h3 className="text-xl font-black text-slate-900 dark:text-white mb-6 flex items-center gap-2">
               <ArrowRightLeft className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              <span>Registrar Movimiento</span>
+              <span>Registrar Movimiento (Comité)</span>
             </h3>
             <form onSubmit={handleCreateMovement} className="space-y-5">
               
