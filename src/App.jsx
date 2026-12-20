@@ -1345,11 +1345,19 @@ export default function App() {
                   }`}
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <Icon
-                      className={`w-5 h-5 shrink-0 ${isActive ? 'text-blue-800 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}
-                      strokeWidth={isActive ? 2.2 : 1.75}
-                      aria-hidden="true"
-                    />
+                    <span
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                        isActive
+                          ? 'bg-blue-700 dark:bg-blue-500 text-white shadow-xs'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      <Icon
+                        className="w-4 h-4"
+                        strokeWidth={isActive ? 2.2 : 1.75}
+                        aria-hidden="true"
+                      />
+                    </span>
                     <span className="text-xs truncate">{item.label}</span>
                   </span>
                   {isActive && <Check className="w-4 h-4 text-blue-800 dark:text-blue-400 shrink-0" aria-hidden="true" />}
@@ -1386,17 +1394,21 @@ export default function App() {
                     className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full bg-blue-800 dark:bg-blue-400"
                   />
                 )}
-                <Icon
-                  className={`w-5 h-5 transition-colors ${
-                    isActive
-                      ? 'text-blue-800 dark:text-blue-400'
-                      : 'text-slate-600 dark:text-slate-400'
-                  }`}
-                  strokeWidth={isActive ? 2.2 : 1.75}
-                  aria-hidden="true"
-                />
                 <span
-                  className={`text-[11px] leading-tight mt-1 truncate max-w-full ${
+                  className={`w-9 h-7 rounded-xl flex items-center justify-center transition-all ${
+                    isActive
+                      ? 'bg-blue-700 dark:bg-blue-500 text-white shadow-sm shadow-blue-600/30'
+                      : 'bg-transparent text-slate-600 dark:text-slate-400'
+                  }`}
+                >
+                  <Icon
+                    className="w-4.5 h-4.5"
+                    strokeWidth={isActive ? 2.2 : 1.75}
+                    aria-hidden="true"
+                  />
+                </span>
+                <span
+                  className={`text-[10.5px] leading-tight mt-0.5 truncate max-w-full ${
                     isActive
                       ? 'font-bold text-blue-800 dark:text-blue-400'
                       : 'font-medium text-slate-600 dark:text-slate-400'
@@ -1422,17 +1434,21 @@ export default function App() {
                   className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full bg-blue-800 dark:bg-blue-400"
                 />
               )}
-              <Menu
-                className={`w-5 h-5 transition-colors ${
-                  isMobileOverflowActive || isMobileMoreOpen
-                    ? 'text-blue-800 dark:text-blue-400'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-                strokeWidth={isMobileOverflowActive || isMobileMoreOpen ? 2.2 : 1.75}
-                aria-hidden="true"
-              />
               <span
-                className={`text-[11px] leading-tight mt-1 truncate max-w-full ${
+                className={`w-9 h-7 rounded-xl flex items-center justify-center transition-all ${
+                  isMobileOverflowActive || isMobileMoreOpen
+                    ? 'bg-blue-700 dark:bg-blue-500 text-white shadow-sm shadow-blue-600/30'
+                    : 'bg-transparent text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                <Menu
+                  className="w-4.5 h-4.5"
+                  strokeWidth={isMobileOverflowActive || isMobileMoreOpen ? 2.2 : 1.75}
+                  aria-hidden="true"
+                />
+              </span>
+              <span
+                className={`text-[10.5px] leading-tight mt-0.5 truncate max-w-full ${
                   isMobileOverflowActive || isMobileMoreOpen
                     ? 'font-bold text-blue-800 dark:text-blue-400'
                     : 'font-medium text-slate-600 dark:text-slate-400'
