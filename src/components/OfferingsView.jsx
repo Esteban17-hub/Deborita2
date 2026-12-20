@@ -48,17 +48,9 @@ export default function OfferingsView({
 
   // Mes actual por defecto (YYYY-MM)
   const currentRealMonth = getCurrentMonthString();
-  
-  // Si no hay ofrendas en el mes actual pero sí en meses previos, seleccionar el mes más reciente con datos
-  const initialViewingMonth = useMemo(() => {
-    const hasCurrent = safeOfferings.some(o => o?.date?.startsWith(currentRealMonth));
-    if (hasCurrent || safeOfferings.length === 0) return currentRealMonth;
-    const sortedDates = safeOfferings.map(o => o.date).filter(Boolean).sort().reverse();
-    return sortedDates[0]?.slice(0, 7) || currentRealMonth;
-  }, [safeOfferings, currentRealMonth]);
 
-  // Estado del Navegador de Mes
-  const [viewingMonth, setViewingMonth] = useState(initialViewingMonth);
+  // Estado del Navegador de Mes (siempre inicia en el mes actual)
+  const [viewingMonth, setViewingMonth] = useState(currentRealMonth);
   const monthlyChartRef = useRef(null);
 
   // Filtro de Año para el Consolidado Anual del final
@@ -118,9 +110,11 @@ export default function OfferingsView({
   const [vYear, vMonthNum] = viewingMonth.split('-').map(Number);
   const viewingMonthLabel = `${MONTH_NAMES[vMonthNum - 1] || ''} ${vYear}`;
 
-  // Ofrendas del Mes Seleccionado
+  // Ofrendas del Mes Seleccionado (ordenadas cronológicamente del día 1 al 31)
   const monthlyOfferings = useMemo(() => {
-    return safeOfferings.filter(o => o && o.date && o.date.startsWith(viewingMonth));
+    return safeOfferings
+      .filter(o => o && o.date && o.date.startsWith(viewingMonth))
+      .sort((a, b) => compareDatesAsc(a.date, b.date));
   }, [safeOfferings, viewingMonth]);
 
   const monthlyTotal = useMemo(() => {
@@ -271,6 +265,115 @@ export default function OfferingsView({
   // Sub-Pestaña Activa ('summary', 'history', 'annual')
   const [activeTab, setActiveTab] = useState('summary');
 
+  // Fila compacta reutilizable para mostrar más ofrendas por pantalla
+  const renderCompactOfferingRow = (o) => {
+    const com = safeCommittees.find(c => c.id === o.destinationCommitteeId);
+    const dayLabel = o.dayOfWeek || deduceDayOfWeek(o.date);
+    const noteText = (o.notes || o.description || '').replace(/^\[|\]$/g, '');
+
+    return (
+      <div
+        key={o.id}
+        className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 hover:bg-amber-50/50 dark:hover:bg-slate-800/40 transition-colors space-y-0.5"
+      >
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <span className="text-[9.5px] font-black text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 shrink-0">
+              {dayLabel.slice(0, 3)}
+            </span>
+            <span className="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-100 shrink-0">
+              {formatDate(o.date)}
+            </span>
+            <span className="text-[10.5px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+              · {com ? com.name : 'General'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-xs sm:text-sm font-black text-amber-900 dark:text-amber-200 tracking-tight">
+              {formatCurrency(o.amount)}
+            </span>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => shareOfferingWhatsApp(o, com?.name || 'General')}
+                className="p-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/60 cursor-pointer"
+                title="Compartir por WhatsApp"
+              >
+                <Share2 className="w-3 h-3" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  printOfficialReceipt({
+                    title: 'Comprobante de Ofrenda',
+                    subtitle: `Destino: ${com?.name || 'General'}`,
+                    congregationName,
+                    date: formatDate(o.date),
+                    details: [
+                      { label: 'Fecha de Recaudación', value: formatDate(o.date) },
+                      { label: 'Día del Culto', value: dayLabel },
+                      { label: 'Comité Destino', value: com?.name || 'General' },
+                      { label: 'Responsable de Entrega', value: o.responsible || 'Tesorero' },
+                      { label: 'Concepto / Notas', value: noteText || 'Ofrenda Ordinaria' }
+                    ],
+                    total: formatCurrency(o.amount),
+                    signatures: [
+                      { name: o.responsible || 'Responsable', role: 'Entrega' },
+                      { name: 'Tesorero(a)', role: 'Recibe en Tesorería' }
+                    ]
+                  });
+                }}
+                className="p-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                title="Imprimir Recibo"
+              >
+                <Printer className="w-3 h-3" />
+              </button>
+
+              {!isReadOnly && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEdit(o)}
+                    className="p-1 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/60 dark:border-blue-900/60 cursor-pointer"
+                    title="Editar ofrenda"
+                  >
+                    <Pencil className="w-3 h-3" />
+                  </button>
+
+                  {onDeleteOffering && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (window.confirm('¿Eliminar esta ofrenda?')) {
+                          onDeleteOffering(o);
+                        }
+                      }}
+                      className="p-1 rounded-md bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-900/60 cursor-pointer"
+                      title="Eliminar ofrenda"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {(noteText || (o.responsible && o.responsible !== 'Tesorero General')) && (
+          <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate pl-0.5">
+            {noteText ? `💬 ${noteText}` : ''}
+            {noteText && o.responsible && o.responsible !== 'Tesorero General' ? ' · ' : ''}
+            {o.responsible && o.responsible !== 'Tesorero General' ? `👤 ${o.responsible}` : ''}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-3.5 sm:space-y-6">
       
@@ -356,27 +459,27 @@ export default function OfferingsView({
 
       {/* PESTAÑA 1: RECAUDACIÓN DEL MES */}
       {activeTab === 'summary' && (
-        <div className="space-y-3.5 sm:space-y-6 animate-fade-in">
+        <div className="space-y-3 sm:space-y-5 animate-fade-in">
           {/* Barra Navegadora de Mes (Mes en Curso con Flechas Interactivas) */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 p-3 sm:p-4 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/40 shadow-sm sm:shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 p-2.5 sm:p-4 rounded-2xl sm:rounded-3xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/40 shadow-sm sm:shadow-md">
             
             <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 onClick={handlePrevMonth}
-                className="p-1.5 sm:p-2.5 rounded-xl sm:rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 font-bold transition-all hover:scale-105 active:scale-95"
+                className="p-1.5 sm:p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 font-bold transition-all active:scale-95 cursor-pointer"
                 title="Mes Anterior"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
-              <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-amber-500 text-white font-black text-xs sm:text-base shadow-sm">
+              <div className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-amber-500 text-white font-black text-xs sm:text-base shadow-sm">
                 <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>{viewingMonthLabel}</span>
               </div>
 
               <button
                 onClick={handleNextMonth}
-                className="p-1.5 sm:p-2.5 rounded-xl sm:rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 font-bold transition-all hover:scale-105 active:scale-95"
+                className="p-1.5 sm:p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800/60 font-bold transition-all active:scale-95 cursor-pointer"
                 title="Mes Siguiente"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -409,7 +512,7 @@ export default function OfferingsView({
           </div>
 
           {/* Tarjetas Estadísticas por Día del Mes en Curso */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3.5">
             {[
               { day: 'Domingo', border: 'border-t-amber-500', cardBg: 'bg-amber-50/90 dark:bg-amber-950/35 border-amber-200/80 dark:border-amber-900/50', textCol: 'text-amber-900 dark:text-amber-200', numCol: 'text-amber-900 dark:text-white', subCol: 'text-amber-700 dark:text-amber-400' },
               { day: 'Martes', border: 'border-t-blue-500', cardBg: 'bg-blue-50/90 dark:bg-blue-950/35 border-blue-200/80 dark:border-blue-900/50', textCol: 'text-blue-900 dark:text-blue-200', numCol: 'text-blue-900 dark:text-white', subCol: 'text-blue-700 dark:text-blue-400' },
@@ -421,12 +524,12 @@ export default function OfferingsView({
               const avg = count > 0 ? Math.round(totalDay / count) : 0;
 
               return (
-                <div key={item.day} className={`p-3 sm:p-5 rounded-xl sm:rounded-2xl ${item.cardBg} border-t-4 ${item.border} border-x border-b shadow-sm sm:shadow-lg shadow-slate-200/50 dark:shadow-slate-950/50 hover:scale-105 transition-all`}>
-                  <span className={`text-[10px] sm:text-[11px] font-black ${item.textCol} block uppercase tracking-wider`}>{item.day}</span>
-                  <p className={`text-base sm:text-2xl font-black ${item.numCol} mt-0.5 sm:mt-1 tracking-tight`}>
+                <div key={item.day} className={`p-2.5 sm:p-4 rounded-xl sm:rounded-2xl ${item.cardBg} border-t-4 ${item.border} border-x border-b shadow-xs sm:shadow-md transition-all`}>
+                  <span className={`text-[9.5px] sm:text-[11px] font-black ${item.textCol} block uppercase tracking-wider`}>{item.day}</span>
+                  <p className={`text-sm sm:text-xl font-black ${item.numCol} mt-0.5 tracking-tight`}>
                     {formatCurrency(totalDay)}
                   </p>
-                  <p className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 mt-1 sm:mt-2 font-medium">
+                  <p className="text-[9.5px] sm:text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 sm:mt-1 font-medium">
                     Prom: <span className={`font-black ${item.subCol}`}>{formatCurrency(avg)}</span> ({count})
                   </p>
                 </div>
@@ -434,27 +537,66 @@ export default function OfferingsView({
             })}
           </div>
 
+          {/* Lista Compacta de Ofrendas del Mes Seleccionado */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-amber-200/80 dark:border-amber-900/40 shadow-sm overflow-hidden">
+            <div className="px-3 py-2 sm:px-4 sm:py-2.5 bg-amber-50/80 dark:bg-amber-950/30 border-b border-amber-200/70 dark:border-amber-900/40 flex items-center justify-between gap-2">
+              <h3 className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
+                <HandHeart className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Ofrendas de {viewingMonthLabel} ({monthlyOfferings.length})</span>
+              </h3>
+              <span className="text-[10.5px] sm:text-xs font-black text-amber-900 dark:text-amber-200">
+                Total: {formatCurrency(monthlyTotal)}
+              </span>
+            </div>
+
+            {monthlyOfferings.length === 0 ? (
+              <div className="py-6 px-4 text-center space-y-2">
+                <p className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">
+                  No hay ofrendas registradas en {viewingMonthLabel}.
+                </p>
+                {!isReadOnly && (
+                  <button
+                    type="button"
+                    onClick={handleOpenCreate}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] shadow-xs cursor-pointer"
+                  >
+                    <PlusCircle className="w-3.5 h-3.5" />
+                    <span>Registrar Ofrenda</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="divide-y divide-amber-100/80 dark:divide-slate-800">
+                {monthlyOfferings.map((o) => renderCompactOfferingRow(o))}
+                <div className="px-3 py-2 sm:px-4 bg-amber-100/70 dark:bg-amber-950/60 flex items-center justify-between text-[11px] sm:text-xs font-black text-amber-950 dark:text-amber-100">
+                  <span>TOTAL {viewingMonthLabel.toUpperCase()} ({monthlyOfferings.length})</span>
+                  <span>{formatCurrency(monthlyTotal)}</span>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Gráfico Comparativo por Día de Semana - Solo Mes en Curso */}
-          <div className="bg-amber-50/40 dark:bg-amber-950/20 rounded-3xl p-6 border border-amber-200/70 dark:border-amber-900/40 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <h3 className="text-sm font-black text-amber-950 dark:text-amber-200 flex items-center gap-2 uppercase tracking-wide">
-                <BarChart2 className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                Comparativo de Recaudación por Día de la Semana ({viewingMonthLabel})
+          <div className="bg-amber-50/40 dark:bg-amber-950/20 rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-amber-200/70 dark:border-amber-900/40 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-4">
+              <h3 className="text-[11px] sm:text-sm font-black text-amber-950 dark:text-amber-200 flex items-center gap-1.5 uppercase tracking-wide">
+                <BarChart2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 dark:text-amber-400" />
+                Recaudación por Día ({viewingMonthLabel})
               </h3>
               
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950/60 px-3 py-1 rounded-full border border-amber-300 dark:border-amber-800">
-                  Total Mes: {formatCurrency(monthlyTotal)}
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <span className="text-[10.5px] sm:text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950/60 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-amber-300 dark:border-amber-800">
+                  Total: {formatCurrency(monthlyTotal)}
                 </span>
 
                 {/* Botón Descargar PNG */}
                 <button
                   type="button"
                   onClick={() => downloadChartImage(monthlyChartRef, `Grafico_Ofrendas_${viewingMonth}.png`)}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold border border-amber-300 dark:border-amber-800 shadow-xs hover:bg-amber-50 dark:hover:bg-slate-700 transition-all cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10.5px] sm:text-xs font-bold border border-amber-300 dark:border-amber-800 shadow-xs hover:bg-amber-50 dark:hover:bg-slate-700 transition-all cursor-pointer"
                   title="Descargar gráfico del mes como imagen PNG"
                 >
-                  <ImageIcon className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                  <ImageIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-600 dark:text-amber-400" />
                   <span>PNG</span>
                 </button>
 
@@ -478,15 +620,15 @@ export default function OfferingsView({
                       ]
                     });
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg sm:rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[10.5px] sm:text-xs font-bold shadow-xs transition-all cursor-pointer"
                   title="Imprimir reporte o guardar como PDF"
                 >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>Imprimir / PDF</span>
+                  <Printer className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                  <span>PDF</span>
                 </button>
               </div>
             </div>
-            <div className="h-56">
+            <div className="h-44 sm:h-52">
               <Bar 
                 ref={monthlyChartRef}
                 data={monthlyChartData} 
@@ -787,132 +929,18 @@ export default function OfferingsView({
                   </div>
                 ) : (
                   <>
-                    {/* 1. VISTA MÓVIL: Tarjetas compactas con botón EDITAR y ELIMINAR siempre visible (Celulares) */}
-                    <div className="block sm:hidden space-y-3">
-                      {sortedFilteredOfferings.map(o => {
-                        const com = safeCommittees.find(c => c.id === o.destinationCommitteeId);
-                        return (
-                          <div 
-                            key={o.id} 
-                            className="p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-amber-200/80 dark:border-amber-900/50 shadow-sm space-y-3"
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <span className="text-[11px] font-black text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 px-2.5 py-0.5 rounded-lg border border-amber-300 dark:border-amber-800">
-                                  {o.dayOfWeek || deduceDayOfWeek(o.date)}
-                                </span>
-                                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-1">
-                                  📅 {formatDate(o.date)}
-                                </h4>
-                                <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                                  🏛️ {com ? com.name : 'General'}
-                                </p>
-                              </div>
+                    {/* 1. VISTA MÓVIL: Lista compacta para ver más ofrendas por pantalla */}
+                    <div className="block sm:hidden rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-white dark:bg-slate-900 overflow-hidden divide-y divide-amber-100/80 dark:divide-slate-800">
+                      {sortedFilteredOfferings.map(o => renderCompactOfferingRow(o))}
 
-                              <div className="text-right">
-                                <span className="text-[10px] font-extrabold uppercase text-slate-500 dark:text-slate-400 block">
-                                  Valor Ofrendado
-                                </span>
-                                <span className="text-lg font-black text-amber-900 dark:text-amber-200 tracking-tight">
-                                  {formatCurrency(o.amount)}
-                                </span>
-                              </div>
-                            </div>
-
-                            {(o.responsible || o.notes || o.description) && (
-                              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] space-y-1">
-                                {o.responsible && (
-                                  <p className="text-slate-600 dark:text-slate-400">
-                                    👤 <strong>Resp:</strong> {o.responsible}
-                                  </p>
-                                )}
-                                {(o.notes || o.description) && (
-                                  <p className="text-amber-900 dark:text-amber-300 font-semibold bg-amber-50 dark:bg-amber-950/40 p-1.5 rounded-lg border border-amber-200/60 dark:border-amber-900/40">
-                                    💬 {(o.notes || o.description).replace(/^\[|\]$/g, '')}
-                                  </p>
-                                )}
-                              </div>
-                            )}
-
-                            {/* Botones de Acción Móvil */}
-                            <div className="flex items-center gap-2 pt-2 border-t border-amber-100 dark:border-slate-800 flex-wrap">
-                              <button
-                                onClick={() => shareOfferingWhatsApp(o, com?.name || 'General')}
-                                className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer"
-                                title="Compartir por WhatsApp"
-                              >
-                                <Share2 className="w-3.5 h-3.5" />
-                                <span>WhatsApp</span>
-                              </button>
-
-                              <button
-                                onClick={() => {
-                                  printOfficialReceipt({
-                                    title: 'Comprobante de Ofrenda',
-                                    subtitle: `Destino: ${com?.name || 'General'}`,
-                                    congregationName,
-                                    date: formatDate(o.date),
-                                    details: [
-                                      { label: 'Fecha de Recaudación', value: formatDate(o.date) },
-                                      { label: 'Día del Culto', value: o.dayOfWeek || deduceDayOfWeek(o.date) },
-                                      { label: 'Comité Destino', value: com?.name || 'General' },
-                                      { label: 'Responsable de Entrega', value: o.responsible || 'Tesorero' },
-                                      { label: 'Concepto / Notas', value: (o.notes || o.description || 'Ofrenda Ordinaria').replace(/^\[|\]$/g, '') }
-                                    ],
-                                    total: formatCurrency(o.amount),
-                                    signatures: [
-                                      { name: o.responsible || 'Responsable', role: 'Entrega' },
-                                      { name: 'Tesorero(a)', role: 'Recibe en Tesorería' }
-                                    ]
-                                  });
-                                }}
-                                className="flex items-center justify-center p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 active:scale-95 transition-all cursor-pointer"
-                                title="Imprimir Recibo"
-                              >
-                                <Printer className="w-3.5 h-3.5" />
-                              </button>
-
-                              {!isReadOnly && (
-                                <>
-                                  <button
-                                    onClick={() => handleOpenEdit(o)}
-                                    className="flex items-center justify-center p-2 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md shadow-blue-500/20 active:scale-95 transition-all cursor-pointer"
-                                    title="Editar"
-                                  >
-                                    <Pencil className="w-3.5 h-3.5" />
-                                  </button>
-
-                                  {onDeleteOffering && (
-                                    <button
-                                      onClick={() => {
-                                        if(window.confirm('¿Eliminar esta ofrenda?')) {
-                                          onDeleteOffering(o);
-                                        }
-                                      }}
-                                      className="flex items-center justify-center p-2 rounded-xl bg-rose-100 dark:bg-rose-950/80 text-rose-700 dark:text-rose-300 font-bold border border-rose-300 dark:border-rose-800 active:scale-95 transition-all cursor-pointer"
-                                      title="Eliminar"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-
-                      {/* Tarjeta de Suma Total en Vista Móvil */}
-                      <div className="p-4 rounded-2xl bg-amber-100/90 dark:bg-amber-950/80 border-2 border-amber-300 dark:border-amber-700 shadow-md flex items-center justify-between">
+                      {/* Pie de Suma Total en Vista Móvil */}
+                      <div className="px-3 py-2 bg-amber-100/90 dark:bg-amber-950/80 flex items-center justify-between gap-2">
                         <div>
-                          <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 block">
-                            {tableMonthFilter !== 'ALL' ? `Suma Total Mes (${monthsList.find(m => m.code === tableMonthFilter)?.name})` : 'Suma Total Ofrendas'}
-                          </span>
-                          <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                            {sortedFilteredOfferings.length} {sortedFilteredOfferings.length === 1 ? 'registro' : 'registros'}
+                          <span className="text-[10px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 block">
+                            {tableMonthFilter !== 'ALL' ? `TOTAL (${monthsList.find(m => m.code === tableMonthFilter)?.name})` : `TOTAL (${sortedFilteredOfferings.length})`}
                           </span>
                         </div>
-                        <span className="text-xl font-black text-amber-950 dark:text-amber-100">
+                        <span className="text-sm font-black text-amber-950 dark:text-amber-100">
                           {formatCurrency(filteredTotal)}
                         </span>
                       </div>

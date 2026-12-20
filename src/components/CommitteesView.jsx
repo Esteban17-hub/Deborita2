@@ -516,8 +516,8 @@ export default function CommitteesView({
             )}
           </div>
 
-          {/* Grid de Tarjetas de Comités */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+          {/* Grid de Tarjetas de Comités (Compacto 2 columnas en móvil) */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
             {sortedCommittees.map((c, index) => {
               const commBalance = c.balance || 0;
               const themeStyle = getCommitteeTheme(c, index);
@@ -526,52 +526,49 @@ export default function CommitteesView({
                 <div
                   key={c.id}
                   onClick={() => handleSelectCommittee(c.id)}
-                  className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 transition-all duration-300 ease-out cursor-pointer flex flex-col gap-3 sm:gap-5 border-2 ${themeStyle.cardBorder} ${themeStyle.cardBg} ${themeStyle.cardHoverBg} ${themeStyle.cardHoverBorder} ${themeStyle.cardHoverRing} ${themeStyle.cardHoverShadow} hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] shadow-sm sm:shadow-md`}
+                  className={`group relative overflow-hidden rounded-xl sm:rounded-2xl p-2.5 sm:p-4 transition-all duration-200 ease-out cursor-pointer flex flex-col gap-1.5 sm:gap-2.5 border sm:border-2 ${themeStyle.cardBorder} ${themeStyle.cardBg} ${themeStyle.cardHoverBg} ${themeStyle.cardHoverBorder} ${themeStyle.cardHoverRing} ${themeStyle.cardHoverShadow} hover:-translate-y-1 active:scale-[0.98] shadow-xs sm:shadow-md`}
                 >
                   {/* Barra superior decorativa del color temático */}
-                  <div className={`absolute top-0 left-0 right-0 h-2 sm:h-2.5 ${themeStyle.topBar} transition-all duration-300 group-hover:h-3.5`} />
+                  <div className={`absolute top-0 left-0 right-0 h-1 sm:h-1.5 ${themeStyle.topBar} transition-all duration-200 group-hover:h-2`} />
 
-                  <div className="flex justify-between items-start relative z-10 pt-0.5 sm:pt-1">
-                    <div className={`w-10 h-10 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-gradient-to-br ${themeStyle.bg} text-white flex items-center justify-center shadow-sm sm:shadow-md ${themeStyle.shadow} group-hover:scale-115 group-hover:rotate-3 transition-transform duration-300 font-black text-lg sm:text-xl`}>
-                       <span>{c.name.charAt(0)}</span>
+                  <div className="flex items-center justify-between gap-1.5 relative z-10 pt-0.5">
+                    <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+                      <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-gradient-to-br ${themeStyle.bg} text-white flex items-center justify-center shadow-xs ${themeStyle.shadow} font-black text-xs sm:text-sm shrink-0`}>
+                        <span>{c.name.charAt(0)}</span>
+                      </div>
+                      <h3 className="font-black text-xs sm:text-base text-slate-900 dark:text-white leading-tight truncate group-hover:text-slate-950 dark:group-hover:text-white transition-colors">
+                        {c.name}
+                      </h3>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      {!isReadOnly && canManageCommittees && (
-                        <button
-                          onClick={(e) => handleOpenEditCommittee(c, e)}
-                          className="p-1.5 sm:p-2 rounded-xl bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 hover:scale-115 shadow-xs transition-all cursor-pointer"
-                          title="Editar nombre, tesorero y color del comité"
-                        >
-                          <Pencil className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                        </button>
-                      )}
-                      <span className={`text-[10px] font-black ${themeStyle.badge} ${themeStyle.badgeHover} px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border transition-all duration-200 shadow-xs flex items-center gap-1`}>
-                        <span>Detalles</span>
-                        <span className="group-hover:translate-x-1 transition-transform">→</span>
-                      </span>
-                    </div>
+                    {!isReadOnly && canManageCommittees && (
+                      <button
+                        onClick={(e) => handleOpenEditCommittee(c, e)}
+                        className="p-1 sm:p-1.5 rounded-lg bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 shadow-xs transition-all cursor-pointer shrink-0"
+                        title="Editar nombre, tesorero y color del comité"
+                      >
+                        <Pencil className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400" />
+                      </button>
+                    )}
                   </div>
                   
                   <div className="relative z-10">
-                    <h3 className="font-black text-base sm:text-xl text-slate-900 dark:text-white leading-tight mb-1 sm:mb-2 group-hover:text-slate-950 dark:group-hover:text-white transition-colors">
-                      {c.name}
-                    </h3>
-                    <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-0.5 sm:mb-1">
+                    <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                       Saldo Disponible
                     </span>
-                    <span className={`text-2xl sm:text-4xl font-black tracking-tight ${
+                    <span className={`text-base sm:text-2xl font-black tracking-tight truncate block ${
                       commBalance < 0 ? 'text-rose-600 dark:text-rose-400' : themeStyle.balanceColor || 'text-slate-900 dark:text-white'
-                    } group-hover:scale-105 inline-block transition-transform origin-left`}>
+                    }`}>
                       {formatCurrency(commBalance)}
                     </span>
                   </div>
 
-                  <div className="pt-2.5 sm:pt-4 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-between items-center mt-auto relative z-10">
-                    <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 font-medium truncate max-w-[190px]">
-                      Tesorero: <span className="text-slate-900 dark:text-slate-200 font-black">{c.treasurer || 'Sin asignar'}</span>
+                  <div className="pt-1.5 sm:pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-between items-center gap-1 mt-auto relative z-10">
+                    <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 font-medium truncate">
+                      <span className="hidden sm:inline">Tesorero: </span>
+                      <span className="text-slate-900 dark:text-slate-200 font-bold">{c.treasurer || 'Sin asignar'}</span>
                     </p>
-                    <span className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300 ${themeStyle.arrowHoverBg} group-hover:text-white group-hover:scale-115 group-hover:border-transparent transition-all duration-200 font-bold text-xs shadow-xs`}>
+                    <span className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300 ${themeStyle.arrowHoverBg} group-hover:text-white group-hover:border-transparent transition-all duration-200 font-bold text-[10px] shrink-0`}>
                       →
                     </span>
                   </div>

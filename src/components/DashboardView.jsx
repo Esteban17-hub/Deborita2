@@ -272,15 +272,15 @@ export default function DashboardView({
       </div>
 
       {/* Lista Deslizable de Resumen por Comité */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-4 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-md sm:shadow-xl shadow-slate-200/50 dark:shadow-slate-950/50">
-        <div className="flex items-center justify-between mb-3.5 sm:mb-6">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center font-black">
-              <Users className="w-4 h-4 sm:w-5 sm:h-5" />
+      <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm sm:shadow-xl shadow-slate-200/50 dark:shadow-slate-950/50">
+        <div className="flex items-center justify-between mb-2.5 sm:mb-4">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center font-black">
+              <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white">Resumen por Comités</h3>
-              <p className="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Distribución de saldos activos por departamento</p>
+              <h3 className="text-xs sm:text-base font-black text-slate-900 dark:text-white">Resumen por Comités</h3>
+              <p className="text-[11px] text-slate-500 hidden sm:block">Distribución de saldos activos por departamento</p>
             </div>
           </div>
           <button
@@ -291,7 +291,7 @@ export default function DashboardView({
           </button>
         </div>
 
-        <div className="flex gap-3 sm:gap-4 overflow-x-auto pb-2 sm:pb-4 scrollbar-none">
+        <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-1.5 sm:pb-2 scrollbar-none">
           {sortedCommittees.map((com) => {
             const theme = UNIFIED_BLUE_THEME;
 
@@ -299,30 +299,30 @@ export default function DashboardView({
               <div
                 key={com.id}
                 onClick={() => onSelectTab('committees')}
-                className={`group min-w-[185px] sm:min-w-[230px] p-3.5 sm:p-5 rounded-2xl ${theme.cardBg} ${theme.cardHoverBg} border-2 ${theme.cardBorder} ${theme.cardHoverBorder} ${theme.cardHoverRing} ${theme.cardHoverShadow} cursor-pointer hover:shadow-xl hover:-translate-y-1.5 hover:scale-[1.03] transition-all duration-300 relative overflow-hidden`}
+                className={`group min-w-[148px] sm:min-w-[190px] p-2.5 sm:p-4 rounded-xl sm:rounded-2xl ${theme.cardBg} ${theme.cardHoverBg} border ${theme.cardBorder} ${theme.cardHoverBorder} ${theme.cardHoverRing} ${theme.cardHoverShadow} cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-200 relative overflow-hidden`}
               >
                 {/* Barra superior decorativa */}
-                <div className={`absolute top-0 left-0 right-0 h-1.5 ${theme.topBar} transition-all duration-300 group-hover:h-2.5`} />
+                <div className={`absolute top-0 left-0 right-0 h-1 ${theme.topBar} transition-all duration-200 group-hover:h-1.5`} />
 
-                <div className="flex items-center gap-2.5 sm:gap-3 mb-2 sm:mb-3 pt-0.5">
-                  <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br ${theme.bg} text-white flex items-center justify-center font-black text-xs sm:text-sm shadow-sm group-hover:scale-115 group-hover:rotate-3 transition-transform duration-300`}>
+                <div className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2 pt-0.5">
+                  <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-br ${theme.bg} text-white flex items-center justify-center font-black text-[11px] sm:text-xs shadow-xs shrink-0`}>
                     {com.name.charAt(0)}
                   </div>
-                  <span className="text-xs font-black text-slate-900 dark:text-slate-100 truncate flex-1 group-hover:text-slate-950 dark:group-hover:text-white transition-colors">
+                  <span className="text-[11px] sm:text-xs font-black text-slate-900 dark:text-slate-100 truncate flex-1 group-hover:text-slate-950 dark:group-hover:text-white transition-colors">
                     {com.name}
                   </span>
                 </div>
-                <span className="text-[9.5px] sm:text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
-                  Saldo Disponible
+                <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                  Saldo
                 </span>
-                <p className={`text-lg sm:text-2xl font-black mt-0.5 tracking-tight ${com.balance < 0 ? 'text-rose-600 dark:text-rose-400' : theme.balanceColor || 'text-slate-900 dark:text-white'} group-hover:scale-105 inline-block transition-transform origin-left`}>
+                <p className={`text-sm sm:text-xl font-black tracking-tight ${com.balance < 0 ? 'text-rose-600 dark:text-rose-400' : theme.balanceColor || 'text-slate-900 dark:text-white'}`}>
                   {formatCurrency(com.balance)}
                 </p>
-                <div className="pt-2 mt-2 sm:pt-2.5 sm:mt-2.5 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between">
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate max-w-[125px] sm:max-w-[140px]">
-                    Tesorero: <span className="text-slate-800 dark:text-slate-200 font-bold">{com.treasurer || 'Sin asignar'}</span>
+                <div className="pt-1.5 mt-1.5 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-1">
+                  <p className="text-[9.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate">
+                    <span className="text-slate-800 dark:text-slate-200 font-bold">{com.treasurer || 'Sin asignar'}</span>
                   </p>
-                  <span className={`w-5 h-5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 ${theme.arrowHoverBg} group-hover:text-white group-hover:scale-115 group-hover:border-transparent transition-all duration-200 font-bold text-[10px]`}>
+                  <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 ${theme.arrowHoverBg} group-hover:text-white group-hover:border-transparent transition-all duration-200 font-bold text-[9px] shrink-0`}>
                     →
                   </span>
                 </div>
