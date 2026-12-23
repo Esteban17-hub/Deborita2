@@ -544,7 +544,7 @@ export function printFilteredTithesReport({
       </head>
       <body>
         <div class="header" style="display:flex;align-items:center;justify-content:center;gap:12px;">
-          <img src="${typeof window !== 'undefined' ? window.location.origin : ''}/logo.png?v=3" alt="Deborita" style="width:42px;height:42px;border-radius:10px;object-fit:cover;" onerror="this.style.display='none'" />
+          <img src="${typeof window !== 'undefined' ? window.location.origin : ''}/logo.png?v=4" alt="Deborita" style="width:44px;height:44px;object-fit:contain;" onerror="this.style.display='none'" />
           <div style="text-align:left;">
             <h1 class="title">INFORME DE LIQUIDACIÓN DE DIEZMOS</h1>
             <p class="sub">${congregationName} | Período: ${period} | Pastor Titular: ${pastorName}</p>
@@ -966,7 +966,7 @@ export function printOfficialReceipt({ title, subtitle, congregationName, date, 
       </head>
       <body>
         <div class="header" style="display:flex;align-items:center;justify-content:center;gap:12px;">
-          <img src="${typeof window !== 'undefined' ? window.location.origin : ''}/logo.png?v=3" alt="Deborita" style="width:40px;height:40px;border-radius:10px;object-fit:cover;" onerror="this.style.display='none'" />
+          <img src="${typeof window !== 'undefined' ? window.location.origin : ''}/logo.png?v=4" alt="Deborita" style="width:42px;height:42px;object-fit:contain;" onerror="this.style.display='none'" />
           <div style="text-align:left;">
             <h1 class="title">${title}</h1>
             <p class="sub">${congregationName || 'Gestión Financiera Eclesiástica'} - ${subtitle || ''}</p>
@@ -1371,7 +1371,7 @@ export function printFilteredCommitteeReport({ committeeName, treasurerName = ''
       </head>
       <body>
         <div class="header" style="display:flex;align-items:center;justify-content:center;gap:12px;">
-          <img src="${typeof window !== 'undefined' ? window.location.origin : ''}/logo.png?v=3" alt="Deborita" style="width:42px;height:42px;border-radius:10px;object-fit:cover;" onerror="this.style.display='none'" />
+          <img src="${typeof window !== 'undefined' ? window.location.origin : ''}/logo.png?v=4" alt="Deborita" style="width:44px;height:44px;object-fit:contain;" onerror="this.style.display='none'" />
           <div style="text-align:left;">
             <h1 class="title">ESTADO DE CUENTA - ${committeeName}</h1>
             <p class="sub">${congregationName || 'Deborita Gestión Local'} | Período: ${monthName || 'Histórico Completo'}</p>
@@ -1817,7 +1817,7 @@ export function printFilteredOfferingsReport({ monthName = '', offerings = [], t
       </head>
       <body>
         <div class="header" style="display:flex;align-items:center;justify-content:center;gap:12px;">
-          <img src="${typeof window !== 'undefined' ? window.location.origin : ''}/logo.png?v=3" alt="Deborita" style="width:42px;height:42px;border-radius:10px;object-fit:cover;" onerror="this.style.display='none'" />
+          <img src="${typeof window !== 'undefined' ? window.location.origin : ''}/logo.png?v=4" alt="Deborita" style="width:44px;height:44px;object-fit:contain;" onerror="this.style.display='none'" />
           <div style="text-align:left;">
             <h1 class="title">REPORTE OFICIAL DE OFRENDAS</h1>
             <p class="sub">${congregationName || 'Deborita Gestión Local'} | Período: ${monthName || 'Histórico Completo'}</p>

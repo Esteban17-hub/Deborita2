@@ -104,9 +104,7 @@ export default function LoginModal({
               <Crown className="w-6 h-6 text-amber-300 animate-pulse" />
             </div>
           ) : (
-            <div className="w-12 h-12 rounded-2xl overflow-hidden bg-white border border-slate-200 dark:border-slate-700 shadow-md shrink-0">
-              <img src="/logo.png?v=3" alt="Logo Deborita" className="w-full h-full object-contain" />
-            </div>
+            <img src="/logo.png?v=4" alt="Logo Deborita" className="w-13 h-13 object-contain shrink-0 drop-shadow-sm" />
           )}
           <div>
             <h2 className="text-xl font-black text-slate-900 dark:text-white">
