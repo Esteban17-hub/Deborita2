@@ -131,7 +131,7 @@ export default function Navbar({
 
           {/* Pop-up Menu */}
           {isMenuOpen && (
-            <div className="absolute right-0 top-12 mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[80dvh] overflow-y-auto bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 transform origin-top-right transition-all z-50" ref={menuRef}>
+            <div className="absolute right-0 top-12 mt-2 w-[min(17rem,calc(100vw-1.5rem))] max-h-[80dvh] overflow-y-auto bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 transform origin-top-right transition-all z-50" ref={menuRef}>
               <div className="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
@@ -144,7 +144,7 @@ export default function Navbar({
                 </div>
               </div>
 
-              {/* Control de Zoom Global */}
+              {/* Control de Zoom Global (50% - 200%) */}
               {setZoomLevel && (
                 <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-700/80 space-y-2">
                   <div className="flex items-center justify-between gap-2">
@@ -152,12 +152,12 @@ export default function Navbar({
                       <Search className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
                       <span>Zoom</span>
                     </span>
-                    {zoomLevel !== 100 && (
+                    {zoomLevel !== 115 && (
                       <button
                         type="button"
-                        onClick={() => setZoomLevel(100)}
+                        onClick={() => setZoomLevel(115)}
                         className="text-[0.6875rem] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
-                        title="Restablecer zoom al 100%"
+                        title="Restablecer zoom recomendado (115%)"
                       >
                         Restablecer
                       </button>
@@ -166,32 +166,48 @@ export default function Navbar({
                   <div className="flex items-center justify-between gap-1.5 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
                     <button
                       type="button"
-                      onClick={() => setZoomLevel((z) => Math.max(75, z - 5))}
-                      disabled={zoomLevel <= 75}
+                      onClick={() => setZoomLevel((z) => Math.max(50, z - 10))}
+                      disabled={zoomLevel <= 50}
                       aria-label="Alejar zoom"
                       className="flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-700 disabled:opacity-40 flex items-center justify-center shadow-xs transition-all cursor-pointer"
-                      title="Alejar (ver más pequeño)"
+                      title="Alejar (hasta 50%)"
                     >
                       <ZoomOut className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => setZoomLevel(100)}
+                      onClick={() => setZoomLevel(115)}
                       className="px-2.5 py-1 rounded-lg text-xs font-black text-slate-900 dark:text-white hover:bg-white/70 dark:hover:bg-slate-800 transition-colors cursor-pointer min-w-[3.25rem] text-center"
-                      title="Restablecer a 100%"
+                      title="Restablecer a 115%"
                     >
                       {zoomLevel}%
                     </button>
                     <button
                       type="button"
-                      onClick={() => setZoomLevel((z) => Math.min(140, z + 5))}
-                      disabled={zoomLevel >= 140}
+                      onClick={() => setZoomLevel((z) => Math.min(200, z + 10))}
+                      disabled={zoomLevel >= 200}
                       aria-label="Acercar zoom"
                       className="flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-700 disabled:opacity-40 flex items-center justify-center shadow-xs transition-all cursor-pointer"
-                      title="Acercar (ver más grande)"
+                      title="Acercar (hasta 200%)"
                     >
                       <ZoomIn className="w-4 h-4" />
                     </button>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1">
+                    {[70, 100, 115, 150].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setZoomLevel(preset)}
+                        className={`py-1 rounded-lg text-[0.65625rem] font-bold transition-colors cursor-pointer ${
+                          zoomLevel === preset
+                            ? 'bg-blue-600 text-white shadow-xs'
+                            : 'bg-slate-100 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        {preset}%
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}

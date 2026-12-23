@@ -74,20 +74,20 @@ export default function App() {
     return saved || 'modern-light';
   });
   const [zoomLevel, setZoomLevel] = useState(() => {
-    const saved = Number(localStorage.getItem('deborita_zoom'));
-    return Number.isFinite(saved) && saved >= 75 && saved <= 140 ? saved : 100;
+    const saved = Number(localStorage.getItem('deborita_zoom_v2'));
+    return Number.isFinite(saved) && saved >= 50 && saved <= 200 ? saved : 115;
   });
   const isMobile = useMediaQuery('(max-width: 768px)');
 
   useEffect(() => {
-    // Aplicar Zoom global basado en raíz rem para reacomodar todo el diseño responsivamente
+    // Aplicar Zoom global basado en raíz rem para reacomodar todo el diseño responsivamente (50% - 200%)
     const root = document.documentElement;
     if (zoomLevel === 100) {
       root.style.fontSize = '';
     } else {
       root.style.fontSize = `${zoomLevel}%`;
     }
-    localStorage.setItem('deborita_zoom', String(zoomLevel));
+    localStorage.setItem('deborita_zoom_v2', String(zoomLevel));
   }, [zoomLevel]);
 
   useEffect(() => {
