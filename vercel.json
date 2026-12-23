@@ -72,7 +72,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|logo\\.png|manifest\\.json|pwa-.*\\.png|favicon\\.ico).*)",
+      "source": "/((?!api/|assets/|logo\\.png|manifest\\.json|pwa-.*\\.png|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ]

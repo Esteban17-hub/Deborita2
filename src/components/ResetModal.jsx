@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { RotateCcw, AlertTriangle, Lock, CheckCircle2 } from 'lucide-react';
-import { supabase } from '../services/supabaseClient';
-import { hashPin } from '../utils/security';
+import { apiDb } from '../services/apiClient';
 import { toast } from 'react-hot-toast';
 
 export default function ResetModal({
@@ -50,55 +49,14 @@ export default function ResetModal({
       return;
     }
 
-    // Validar PIN maestro de fábrica (987654321) o PIN de usuario
-    const inputTrimmed = pin.trim();
-    const validHashedPins = [
-      hashPin('987654321'),
-      hashPin('1234'),
-      ...users.filter(u => u.congregationId === congregationId).map(u => u.pin)
-    ];
-
-    const inputHashed = hashPin(inputTrimmed);
-    const isValid = inputTrimmed === '987654321' || validHashedPins.includes(inputHashed);
-
-    if (!isValid) {
-      setError('PIN incorrecto. Ingrese el PIN maestro de fábrica para autorizar.');
-      return;
-    }
-
     setIsProcessing(true);
 
     try {
-      if (!supabase) throw new Error('No hay conexión con la base de datos');
-
-      // 1. Restablecer Comités y Movimientos
-      if (selectedModules.committees) {
-        // Eliminar movimientos de la congregación
-        await supabase.from('movements').delete().eq('congregationId', congregationId);
-        
-        // Poner saldos en cero de todos los comités
-        await supabase.from('committees').update({ balance: 0, updatedAt: Date.now() }).eq('congregationId', congregationId);
-      }
-
-      // 2. Restablecer Diezmos
-      if (selectedModules.tithes) {
-        await supabase.from('tithes').delete().eq('congregationId', congregationId);
-      }
-
-      // 3. Restablecer Ofrendas
-      if (selectedModules.offerings) {
-        await supabase.from('offerings').delete().eq('congregationId', congregationId);
-      }
-
-      // 4. Restablecer Proyectos y Votos
-      if (selectedModules.projects) {
-        const { data: projs } = await supabase.from('projects').select('id').eq('congregationId', congregationId);
-        if (projs && projs.length > 0) {
-          const projIds = projs.map(p => p.id);
-          await supabase.from('votes').delete().in('projectId', projIds);
-        }
-        await supabase.from('projects').delete().eq('congregationId', congregationId);
-      }
+      await apiDb(
+        'resetCongregationData',
+        { pin: pin.trim(), selectedModules },
+        { congregationId }
+      );
 
       if (onResetComplete) {
         await onResetComplete();
@@ -109,7 +67,7 @@ export default function ResetModal({
       onClose();
     } catch (err) {
       console.error('Error durante el restablecimiento:', err);
-      setError(`Error: ${err.message || 'Fallo de conexión'}`);
+      setError(err.message || 'Fallo de conexión');
     } finally {
       setIsProcessing(false);
     }

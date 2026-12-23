@@ -1,4 +1,4 @@
-import { supabase } from '../services/supabaseClient';
+import { apiDb, getAuthToken } from '../services/apiClient';
 
 /**
  * Registra una acción en el log de auditoría
@@ -23,10 +23,11 @@ export async function logAuditAction({
       createdAt: Date.now()
     };
 
-    // Intentar insertar en Supabase
-    await supabase.from('audit_logs').insert(newLog);
+    if (getAuthToken()) {
+      await apiDb('logAudit', newLog);
+    }
 
-    // Guardar también copia local en sessionStorage/localStorage para redundancia
+    // Guardar también copia local en localStorage para redundancia
     try {
       const stored = JSON.parse(localStorage.getItem('deborita_local_audit') || '[]');
       stored.unshift(newLog);

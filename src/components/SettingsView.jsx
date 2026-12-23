@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Building2, User, KeyRound, Save, ShieldAlert, CheckCircle2, Users, PlusCircle, Trash2, Pencil, ShieldCheck, Lock } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { hashPin, verifyPin } from '../utils/security';
+import { hashPin } from '../utils/security';
 
 export default function SettingsView({
   congregationId,
@@ -16,7 +16,8 @@ export default function SettingsView({
   onUpdateUsers,
   onCreateUser,
   onDeleteUser,
-  onResetPin
+  onResetPin,
+  onChangeOwnPin
 }) {
   const isAdmin = userRole === 'ADMIN';
 
@@ -125,16 +126,11 @@ export default function SettingsView({
     setIsCommUserModalOpen(false);
   };
 
-  const handleChangePin = (e) => {
+  const handleChangePin = async (e) => {
     e.preventDefault();
     setPinError('');
     setPinSuccess('');
 
-    // Validaciones
-    if (!verifyPin(currentPin, currentUser?.pin)) {
-      setPinError('El PIN actual es incorrecto.');
-      return;
-    }
     if (newPin.length < 4 || newPin.length > 6) {
       setPinError('El nuevo PIN debe tener entre 4 y 6 dígitos.');
       return;
@@ -148,12 +144,19 @@ export default function SettingsView({
       return;
     }
 
-    // Actualizar PIN del usuario logueado con hash
-    onUpdateUsers([{ ...currentUser, pin: hashPin(newPin) }]);
-    setPinSuccess('PIN actualizado de forma segura. Use su nuevo PIN en el próximo inicio de sesión.');
-    setCurrentPin('');
-    setNewPin('');
-    setConfirmPin('');
+    try {
+      if (onChangeOwnPin) {
+        await onChangeOwnPin(currentPin, newPin);
+      } else {
+        await onUpdateUsers([{ ...currentUser, pin: hashPin(newPin) }]);
+      }
+      setPinSuccess('PIN actualizado de forma segura. Use su nuevo PIN en el próximo inicio de sesión.');
+      setCurrentPin('');
+      setNewPin('');
+      setConfirmPin('');
+    } catch (err) {
+      setPinError(err.message || 'El PIN actual es incorrecto.');
+    }
   };
 
   if (userRole === 'VISITA') {

@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Building2, User, ShieldCheck, KeyRound, Crown, Lock, ShieldAlert } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { verifyPin } from '../utils/security';
+import { loginWithServer, saveAuthSession } from '../services/apiClient';
 
 export default function LoginModal({ 
   isOpen, 
@@ -33,6 +33,7 @@ export default function LoginModal({
   
   const [error, setError] = useState('');
   const [remember, setRemember] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Sincronizar select cuando cargan las congregaciones
   React.useEffect(() => {
@@ -59,80 +60,37 @@ export default function LoginModal({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setIsSubmitting(true);
 
-    // --- ACCESO SUPERADMIN ---
-    if (loginMode === 'superadmin') {
-      const superUser = safeUsers.find(u => u.role === 'SUPERADMIN');
-      if (!superUser) {
-        setError('El usuario SuperAdmin aún no se ha inicializado en la base de datos.');
-        return;
-      }
+    try {
+      const pinToSend = loginMode === 'superadmin' ? superAdminPin : pin;
+      const { token, user } = await loginWithServer({
+        loginMode,
+        congregationId,
+        role,
+        selectedUserId,
+        pin: pinToSend
+      });
 
-      if (!verifyPin(superAdminPin, superUser.pin)) {
-        setError('PIN de SuperAdmin incorrecto.');
-        return;
-      }
+      saveAuthSession({ token, user, remember });
 
       onLogin({
-        congregation: 'Panel General',
-        congregationId: safeCongregations[0]?.id || 'global',
-        username: superUser.name || 'SuperAdmin',
-        role: 'SUPERADMIN',
-        committeeId: null,
-        remember: remember
+        congregation: user.congregation,
+        congregationId: user.congregationId,
+        username: user.username,
+        role: user.role,
+        committeeId: user.committeeId || null,
+        remember
       });
+
       setSuperAdminPin('');
+      setPin('');
       onClose();
-      return;
+    } catch (err) {
+      setError(err.message || 'No se pudo iniciar sesión.');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    // --- ACCESO CONGREGACIONAL REGULAR ---
-    let user;
-    if (role === 'COMITE') {
-      user = committeeUsers.find(u => u.id === selectedUserId) || committeeUsers[0];
-      if (!user) {
-        setError('No hay un usuario de comité creado para esta congregación.');
-        return;
-      }
-    } else {
-      user = safeUsers.find(u => u.congregationId === congregationId && u.role === role);
-    }
-    
-    if (!user) {
-      setError('No se encontró un usuario con este rol para la congregación seleccionada.');
-      return;
-    }
-    
-    if (!verifyPin(pin, user.pin)) {
-      setError('PIN incorrecto. Intente nuevamente.');
-      return;
-    }
-
-    let commId = user.committeeId || user.committee_id || null;
-    if (role === 'COMITE' && !commId && safeCommittees.length > 0) {
-      const uName = (user.name || '').toLowerCase().trim();
-      const matchedCom = safeCommittees.find(c => 
-        c.congregationId === congregationId && (
-          uName.includes(c.name.toLowerCase().trim()) || 
-          c.name.toLowerCase().trim().includes(uName) ||
-          (c.treasurer && c.treasurer.toLowerCase().trim() === uName)
-        )
-      );
-      commId = matchedCom ? matchedCom.id : safeCommittees[0].id;
-    }
-
-    const selectedCongregation = safeCongregations.find(c => c.id === congregationId);
-    
-    onLogin({ 
-      congregation: selectedCongregation ? selectedCongregation.name : 'Mi Congregación',
-      congregationId: congregationId, 
-      username: user.name, 
-      role: user.role,
-      committeeId: commId,
-      remember: remember
-    });
-    setPin('');
-    onClose();
   };
 
   return (
@@ -248,9 +206,10 @@ export default function LoginModal({
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-sm shadow-xl shadow-indigo-500/25 transition-all cursor-pointer mt-2"
+                disabled={isSubmitting}
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-60 text-white font-black text-sm shadow-xl shadow-indigo-500/25 transition-all cursor-pointer mt-2"
               >
-                Entrar al Panel de Administración
+                {isSubmitting ? 'Verificando...' : 'Entrar al Panel de Administración'}
               </button>
             </div>
           ) : (

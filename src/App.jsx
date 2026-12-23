@@ -15,8 +15,7 @@ import AdminView from './components/AdminView';
 import TesoritoAI from './components/TesoritoAI';
 import useMediaQuery from './hooks/useMediaQuery';
 
-import { supabase } from './services/supabaseClient';
-import { hashPin } from './utils/security';
+import { apiDb, fetchLoginOptions, verifyServerSession, clearAuthSession, getAuthToken } from './services/apiClient';
 import { logAuditAction } from './utils/auditLogger';
 import { getTodayDateString } from './utils/formatters';
 
@@ -91,6 +90,8 @@ export default function App() {
   // Entidades principales de la Base de Datos
   const [users, setUsers] = useState([]);
   const [congregations, setCongregations] = useState([]);
+  const [loginCongregations, setLoginCongregations] = useState([]);
+  const [loginCommitteeUsers, setLoginCommitteeUsers] = useState([]);
   const [committees, setCommittees] = useState([]);
   const [movements, setMovements] = useState([]);
   const [tithes, setTithes] = useState([]);
@@ -98,117 +99,76 @@ export default function App() {
   const [projects, setProjects] = useState([]);
   const [votes, setVotes] = useState([]);
 
-  const loadAllData = async () => {
+  const loadLoginOptions = async () => {
     if (!isOnline) return;
     try {
-      const [
-        { data: usrs },
-        { data: congs },
-        { data: coms },
-        { data: movs },
-        { data: tiths },
-        { data: offs },
-        { data: projs },
-        { data: vts }
-      ] = await Promise.all([
-        supabase.from('users').select('*'),
-        supabase.from('congregations').select('*'),
-        supabase.from('committees').select('*'),
-        supabase.from('movements').select('*'),
-        supabase.from('tithes').select('*'),
-        supabase.from('offerings').select('*'),
-        supabase.from('projects').select('*'),
-        supabase.from('votes').select('*')
-      ]);
-
-      // Migración de seguridad: Hashear PINs en texto plano (longitud < 64)
-      let usersToUpdate = usrs || [];
-      let migrationNeeded = false;
-      
-      let migratedUsers = usersToUpdate.map(u => {
-        if (u.pin && u.pin.length < 64) {
-          migrationNeeded = true;
-          return { ...u, pin: hashPin(u.pin) };
-        }
-        return u;
-      });
-
-      // Garantizar que exista el usuario SuperAdmin Maestro
-      let superUser = migratedUsers.find(u => u.role === 'SUPERADMIN');
-      if (!superUser) {
-        superUser = {
-          id: 'u-superadmin-master',
-          congregationId: 'global',
-          name: 'SuperAdmin',
-          role: 'SUPERADMIN',
-          pin: hashPin('54321'),
-          createdAt: Date.now()
-        };
-        await supabase.from('users').upsert(superUser);
-        migratedUsers = [...migratedUsers, superUser];
-      }
-
-      if (migrationNeeded) {
-        console.log('Realizando migración de seguridad de PINs en la nube...');
-        for (const mu of migratedUsers) {
-          await supabase.from('users').upsert(mu);
-        }
-        setUsers(migratedUsers);
-      } else {
-        setUsers(migratedUsers);
-      }
-
-      setCongregations(congs || []);
-      setCommittees(coms || []);
-      setMovements(movs || []);
-      setTithes(tiths || []);
-      setOfferings(offs || []);
-      setProjects(projs || []);
-      setVotes(vts || []);
-
-      return { usrs: migratedUsers, congs, coms, movs, tiths, offs, projs, vts };
+      const { congregations: congs, committeeUsers } = await fetchLoginOptions();
+      setLoginCongregations(congs || []);
+      setLoginCommitteeUsers(committeeUsers || []);
     } catch (err) {
-      console.error('Error cargando datos desde Supabase:', err);
-      toast.error('Error al descargar datos de la nube');
+      console.error('Error cargando sedes de acceso:', err);
+      if (err.code === 'MISSING_SERVER_ENV') {
+        toast.error(err.message, { duration: 7000 });
+      }
+    }
+  };
+
+  const loadAllData = async () => {
+    if (!isOnline || !getAuthToken()) return {};
+    try {
+      const data = await apiDb('loadAll');
+      setUsers(data.users || []);
+      setCongregations(data.congregations || []);
+      setCommittees(data.committees || []);
+      setMovements(data.movements || []);
+      setTithes(data.tithes || []);
+      setOfferings(data.offerings || []);
+      setProjects(data.projects || []);
+      setVotes(data.votes || []);
+      return data;
+    } catch (err) {
+      console.error('Error cargando datos desde el servidor:', err);
+      if (err.status === 401) {
+        setIsLoginOpen(true);
+      } else {
+        toast.error(err.message || 'Error al descargar datos de la nube');
+      }
       return {};
     }
   };
 
-  // Cargar datos iniciales y suscribir a eventos
+  // Cargar opciones de acceso, validar sesión en servidor y sincronizar periódicamente
   useEffect(() => {
     async function initApp() {
-      const loadedData = await loadAllData();
-      
-      // Restaurar y VALIDAR sesión guardada
-      const savedSession = localStorage.getItem('deborita_session');
-      if (savedSession && loadedData?.usrs) {
-        try {
-          const parsed = JSON.parse(savedSession);
-          // Validación estricta de sesión
-          const validUser = loadedData.usrs.find(
-            u => (u.role === 'SUPERADMIN' && parsed.role === 'SUPERADMIN') ||
-                 (u.congregationId === parsed.congregationId && u.role === parsed.role && u.name === parsed.username)
-          );
+      await loadLoginOptions();
 
-          if (validUser) {
-            setCongregationId(parsed.congregationId || (loadedData?.congs?.[0]?.id || 'global'));
-            setCongregationName(parsed.congregation || 'Panel General');
-            setUserName(parsed.username);
-            setUserRole(parsed.role);
-            setUserCommitteeId(validUser.committeeId || parsed.committeeId || null);
-            if (parsed.role === 'SUPERADMIN') {
-              setActiveTab('admin');
-            }
-            setIsLoginOpen(false);
-          } else {
-            console.warn('Sesión local inválida o manipulada. Forzando re-autenticación.');
-            localStorage.removeItem('deborita_session');
-            setIsLoginOpen(true);
+      if (!getAuthToken()) {
+        setIsLoginOpen(true);
+        return;
+      }
+
+      try {
+        const verification = await verifyServerSession();
+        if (verification?.valid && verification.user) {
+          const u = verification.user;
+          setCongregationId(u.congregationId || 'global');
+          setCongregationName(u.congregation || 'Panel General');
+          setUserName(u.username);
+          setUserRole(u.role);
+          setUserCommitteeId(u.committeeId || null);
+          if (u.role === 'SUPERADMIN') {
+            setActiveTab('admin');
           }
-        } catch (_) {
-          localStorage.removeItem('deborita_session');
+          setIsLoginOpen(false);
+          await loadAllData();
+        } else {
+          clearAuthSession();
           setIsLoginOpen(true);
         }
+      } catch (err) {
+        console.warn('No se pudo verificar la sesión:', err.message);
+        clearAuthSession();
+        setIsLoginOpen(true);
       }
     }
     
@@ -229,18 +189,17 @@ export default function App() {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    // Supabase Realtime (Cualquier cambio en la BD refresca los datos)
-    const channel = supabase.channel('schema-db-changes')
-      .on('postgres_changes', { event: '*', schema: 'public' }, (payload) => {
-        console.log('Cambio detectado en Supabase:', payload);
+    // Sincronización periódica segura (mientras la pestaña esté visible y autenticada)
+    const syncTimer = setInterval(() => {
+      if (navigator.onLine && !document.hidden && getAuthToken()) {
         loadAllData();
-      })
-      .subscribe();
+      }
+    }, 25000);
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      supabase.removeChannel(channel);
+      clearInterval(syncTimer);
     };
   }, [isOnline]);
 
@@ -314,153 +273,79 @@ export default function App() {
   const activeProjectIds = new Set(activeProjects.map(p => p.id));
   const activeVotes = votes.filter(v => activeProjectIds.has(v.projectId));
 
-  // --- HANDLERS DE OPERACIONES DE NEGOCIO (OFFLINE-FIRST) ---
+  // --- HANDLERS DE OPERACIONES DE NEGOCIO (API SEGURA) ---
 
   const handleCreateCongregation = async (name, pastorName, treasurerName) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const id = `cong-${Date.now()}`;
-    const newCong = { id, name, city: '' };
-    
-    const { error: congError } = await supabase.from('congregations').insert(newCong);
-    if (congError) throw new Error(congError.message);
-
-    const defaultUsers = [
-      { id: `u-1-${id}`, congregationId: id, name: pastorName || 'Pastor', role: 'ADMIN', pin: hashPin('1234'), createdAt: Date.now() },
-      { id: `u-2-${id}`, congregationId: id, name: treasurerName || 'Tesorero', role: 'TESORERO', pin: hashPin('1234'), createdAt: Date.now() },
-      { id: `u-3-${id}`, congregationId: id, name: 'Visita', role: 'VISITA', pin: hashPin('1234'), createdAt: Date.now() }
-    ];
-    const { error: usrError } = await supabase.from('users').insert(defaultUsers);
-    if (usrError) throw new Error(usrError.message);
-
-    // Comités Base
-    const baseCommittees = [
-      'Alabanza', 'Escuela Dominical', 'Familia', 'Intercesión', 
-      'Obra Social', 'Misiones', 'Damas Dorcas', 'Decom', 'Jóvenes', 'Ujieres'
-    ];
-    const comsToInsert = baseCommittees.map((name, i) => ({
-      id: `com-${id}-${i}-${Date.now()}`,
-      congregationId: id,
-      name,
-      treasurer: '',
-      balance: 0,
-      isOfferingOnly: false,
-      updatedAt: Date.now()
-    }));
-    comsToInsert.push({
-      id: `com-${id}-junta-${Date.now()}`,
-      congregationId: id,
-      name: 'Junta Local',
-      treasurer: '',
-      balance: 0,
-      isOfferingOnly: true,
-      updatedAt: Date.now()
-    });
-    
-    const { error: comError } = await supabase.from('committees').insert(comsToInsert);
-    if (comError) throw new Error(comError.message);
-
-    // No need to loadAllData, Realtime will handle it, but we can call it to be safe
-    // However, for immediate feedback before Realtime triggers:
+    const { id } = await apiDb('createCongregation', { name, pastorName, treasurerName });
     await loadAllData();
+    await loadLoginOptions();
     return id;
   };
 
   const handleCreateCommittee = async (committeeData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const newCommittee = {
-      id: `com-${Date.now()}`,
-      congregationId: congregationId,
-      name: committeeData.name,
-      treasurer: committeeData.treasurer || '',
-      balance: 0,
-      isOfferingOnly: !!committeeData.isOfferingOnly,
-      updatedAt: Date.now()
-    };
-    const { error } = await supabase.from('committees').insert(newCommittee);
-    if (error) {
-      toast.error('Error al crear comité: ' + error.message);
-    } else {
+    try {
+      await apiDb('createCommittee', committeeData, { congregationId });
       toast.success('Comité creado con éxito');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al crear comité: ' + error.message);
     }
   };
 
   const handleUpdateCommittee = async (id, data) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const { error } = await supabase.from('committees').update({
-      name: data.name,
-      treasurer: data.treasurer || '',
-      updatedAt: Date.now()
-    }).eq('id', id);
-    if (error) {
-      toast.error('Error al actualizar comité: ' + error.message);
-    } else {
+    try {
+      await apiDb('updateCommittee', { id, name: data.name, treasurer: data.treasurer || '' }, { congregationId });
       toast.success('Comité actualizado correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al actualizar comité: ' + error.message);
     }
   };
 
   const handleDeleteCommittee = async (id) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const { error } = await supabase.from('committees').delete().eq('id', id);
-    if (error) {
-      toast.error('Error al eliminar comité: ' + error.message);
-    } else {
+    try {
+      await apiDb('deleteCommittee', { id }, { congregationId });
       toast.success('Comité eliminado');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al eliminar comité: ' + error.message);
     }
   };
 
   const handleAddMovement = async (movementData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const newMovement = {
-      id: `mov-${Date.now()}`,
-      congregationId: congregationId,
-      committeeId: movementData.committeeId,
-      type: movementData.type, // 'INGRESO' | 'EGRESO'
-      amount: movementData.amount,
-      description: movementData.description,
-      date: movementData.date,
-      annulled: false,
-      annulReason: '',
-      createdAt: Date.now()
-    };
-
-    const { error } = await supabase.from('movements').insert(newMovement);
-    if (error) {
-      toast.error('Error al guardar movimiento: ' + error.message);
-    } else {
+    try {
+      await apiDb('addMovement', movementData, { congregationId });
       toast.success('Movimiento registrado con éxito');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al guardar movimiento: ' + error.message);
     }
   };
 
   const handleUpdateMovement = async (movData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const updatedMov = {
-      type: movData.type,
-      amount: movData.amount,
-      description: movData.description || 'Sin descripción',
-      date: movData.date
-    };
-
-    const { error } = await supabase.from('movements').update(updatedMov).eq('id', movData.id);
-    if (error) {
-      toast.error('Error al actualizar movimiento: ' + error.message);
-    } else {
+    try {
+      await apiDb('updateMovement', movData, { congregationId });
       toast.success('Movimiento actualizado correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al actualizar movimiento: ' + error.message);
     }
   };
 
   const handleAnnulMovement = async (movementId, reason) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const { error } = await supabase.from('movements').update({ annulled: true, annulReason: reason }).eq('id', movementId);
-    if (error) {
-      toast.error('Error al anular movimiento: ' + error.message);
-    } else {
+    try {
+      await apiDb('annulMovement', { movementId, reason }, { congregationId });
       toast.success('Movimiento anulado correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al anular movimiento: ' + error.message);
     }
   };
 
@@ -483,22 +368,22 @@ export default function App() {
       correctedPoint: Number(titheData.correctedPoint) || 0,
       pastorAllocation: Number(titheData.pastorAllocation) || 0,
       balanceGroup: titheData.pastorName || 'Pastor',
-      archived: false,
-      createdAt: Date.now()
+      archived: false
     };
 
-    const { error } = await supabase.from('tithes').insert(newTithe);
-    if (error) {
-      toast.error('Error al guardar diezmo: ' + error.message);
-    } else {
+    try {
+      await apiDb('saveTithe', newTithe, { congregationId });
       toast.success('Liquidación de diezmo guardada correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al guardar diezmo: ' + error.message);
     }
   };
 
   const handleUpdateTithe = async (titheId, titheData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     const updated = {
+      id: titheId,
       date: titheData.date || getTodayDateString(),
       month: titheData.month || String(new Date().getMonth() + 1).padStart(2, '0'),
       year: String(titheData.year || new Date().getFullYear()),
@@ -515,12 +400,12 @@ export default function App() {
       balanceGroup: titheData.pastorName || 'Pastor'
     };
 
-    const { error } = await supabase.from('tithes').update(updated).eq('id', titheId);
-    if (error) {
-      toast.error('Error al actualizar diezmo: ' + error.message);
-    } else {
+    try {
+      await apiDb('updateTithe', updated, { congregationId });
       toast.success('Liquidación de diezmo actualizada correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al actualizar diezmo: ' + error.message);
     }
   };
 
@@ -543,16 +428,15 @@ export default function App() {
       responsible: offeringData.responsible || 'Tesorero',
       description: `${responsibleStr}${descriptionStr}`.trim(),
       notes: descriptionStr,
-      type: offeringData.type || 'OFRENDA',
-      createdAt: Date.now()
+      type: offeringData.type || 'OFRENDA'
     };
 
-    const { error } = await supabase.from('offerings').insert(newOffering);
-    if (error) {
-      toast.error('Error al guardar ofrenda: ' + error.message);
-    } else {
+    try {
+      await apiDb('addOffering', newOffering, { congregationId });
       toast.success('Ofrenda guardada correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al guardar ofrenda: ' + error.message);
     }
   };
 
@@ -566,6 +450,7 @@ export default function App() {
     const calculatedDayOfWeek = dayNames[jsDate.getUTCDay()];
 
     const updatedOffering = {
+      id: offeringData.id,
       date: offeringData.date,
       dayOfWeek: offeringData.dayOfWeek || calculatedDayOfWeek,
       destinationCommitteeId: offeringData.destinationCommitteeId,
@@ -576,34 +461,34 @@ export default function App() {
       type: offeringData.type || 'OFRENDA'
     };
 
-    const { error } = await supabase.from('offerings').update(updatedOffering).eq('id', offeringData.id);
-    if (error) {
-      toast.error('Error al actualizar ofrenda: ' + error.message);
-    } else {
+    try {
+      await apiDb('updateOffering', updatedOffering, { congregationId });
       toast.success('Ofrenda actualizada correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al actualizar ofrenda: ' + error.message);
     }
   };
 
   const handleDeleteOffering = async (offering) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const { error } = await supabase.from('offerings').delete().eq('id', offering.id);
-    if (error) {
-      toast.error('Error al eliminar ofrenda: ' + error.message);
-    } else {
+    try {
+      await apiDb('deleteOffering', { id: offering.id }, { congregationId });
       toast.success('Ofrenda eliminada correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al eliminar ofrenda: ' + error.message);
     }
   };
 
   const handleDeleteTithe = async (tithe) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const { error } = await supabase.from('tithes').delete().eq('id', tithe.id);
-    if (error) {
-      toast.error('Error al eliminar diezmo: ' + error.message);
-    } else {
+    try {
+      await apiDb('deleteTithe', { id: tithe.id }, { congregationId });
       toast.success('Diezmo eliminado correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al eliminar diezmo: ' + error.message);
     }
   };
 
@@ -619,22 +504,22 @@ export default function App() {
       totalRaised: 0,
       startDate: projectData.startDate || getTodayDateString(),
       endDate: projectData.endDate ? projectData.endDate : '',
-      status: projectData.status || 'ACTIVO',
-      createdAt: Date.now()
+      status: projectData.status || 'ACTIVO'
     };
 
-    const { error } = await supabase.from('projects').insert(newProject);
-    if (error) {
-      toast.error('Error al crear proyecto: ' + error.message);
-    } else {
+    try {
+      await apiDb('createProject', newProject, { congregationId });
       toast.success('Proyecto creado correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al crear proyecto: ' + error.message);
     }
   };
 
   const handleUpdateProject = async (projectId, projectData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     const updated = {
+      id: projectId,
       name: projectData.name,
       description: projectData.description || '',
       financialGoal: Number(projectData.financialGoal ?? projectData.targetAmount) || 0,
@@ -644,32 +529,29 @@ export default function App() {
       status: projectData.status || 'ACTIVO'
     };
 
-    const { error } = await supabase.from('projects').update(updated).eq('id', projectId);
-    if (error) {
-      toast.error('Error al actualizar proyecto: ' + error.message);
-    } else {
+    try {
+      await apiDb('updateProject', updated, { congregationId });
       toast.success('Proyecto actualizado correctamente');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al actualizar proyecto: ' + error.message);
     }
   };
 
   const handleDeleteProject = async (projectId) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    // Primero eliminar votos asociados
-    await supabase.from('votes').delete().eq('projectId', projectId);
-    const { error } = await supabase.from('projects').delete().eq('id', projectId);
-    if (error) {
-      toast.error('Error al eliminar proyecto: ' + error.message);
-    } else {
+    try {
+      await apiDb('deleteProject', { projectId }, { congregationId });
       toast.success('Proyecto y votos eliminados');
       loadAllData();
+    } catch (error) {
+      toast.error('Error al eliminar proyecto: ' + error.message);
     }
   };
 
   const handleAddVote = async (voteData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     
-    // Validar y asegurar projectId válido
     const targetProjId = voteData.projectId || projects.find(p => p.congregationId === congregationId)?.id;
     if (!targetProjId) {
       toast.error('Debes seleccionar o crear un proyecto primero');
@@ -677,34 +559,7 @@ export default function App() {
     }
 
     const newVote = {
-      id: `v-${Date.now()}`,
       projectId: targetProjId,
-      memberName: voteData.memberName || voteData.voterName || 'Anónimo',
-      voterName: voteData.memberName || voteData.voterName || 'Anónimo',
-      amount: Number(voteData.amount) || 0,
-      notes: voteData.notes || '',
-      date: voteData.date || getTodayDateString(),
-      createdAt: Date.now()
-    };
-
-    const { error } = await supabase.from('votes').insert(newVote);
-    if (error) {
-      toast.error('Error al añadir voto: ' + error.message);
-      return;
-    }
-
-    // Recalcular total recaudado del proyecto
-    const { data: allProjVotes } = await supabase.from('votes').select('amount').eq('projectId', targetProjId);
-    const newTotal = (allProjVotes || []).reduce((acc, v) => acc + (v.amount || 0), 0);
-    await supabase.from('projects').update({ totalRaised: newTotal }).eq('id', targetProjId);
-
-    toast.success('Voto registrado correctamente');
-    loadAllData();
-  };
-
-  const handleUpdateVote = async (voteData) => {
-    if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const updatedVote = {
       memberName: voteData.memberName || voteData.voterName || 'Anónimo',
       voterName: voteData.memberName || voteData.voterName || 'Anónimo',
       amount: Number(voteData.amount) || 0,
@@ -712,86 +567,95 @@ export default function App() {
       date: voteData.date || getTodayDateString()
     };
 
-    const { error } = await supabase.from('votes').update(updatedVote).eq('id', voteData.id);
-    if (error) {
+    try {
+      await apiDb('addVote', newVote, { congregationId });
+      toast.success('Voto registrado correctamente');
+      loadAllData();
+    } catch (error) {
+      toast.error('Error al añadir voto: ' + error.message);
+    }
+  };
+
+  const handleUpdateVote = async (voteData) => {
+    if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
+    const updatedVote = {
+      id: voteData.id,
+      projectId: voteData.projectId,
+      memberName: voteData.memberName || voteData.voterName || 'Anónimo',
+      voterName: voteData.memberName || voteData.voterName || 'Anónimo',
+      amount: Number(voteData.amount) || 0,
+      notes: voteData.notes || '',
+      date: voteData.date || getTodayDateString()
+    };
+
+    try {
+      await apiDb('updateVote', updatedVote, { congregationId });
+      toast.success('Voto actualizado correctamente');
+      loadAllData();
+    } catch (error) {
       toast.error('Error al actualizar voto: ' + error.message);
-      return;
     }
-
-    // Recalcular total recaudado del proyecto
-    if (voteData.projectId) {
-      const { data: allProjVotes } = await supabase.from('votes').select('amount').eq('projectId', voteData.projectId);
-      const newTotal = (allProjVotes || []).reduce((acc, v) => acc + (v.amount || 0), 0);
-      await supabase.from('projects').update({ totalRaised: newTotal }).eq('id', voteData.projectId);
-    }
-
-    toast.success('Voto actualizado correctamente');
-    loadAllData();
   };
 
   const handleDeleteVote = async (vote) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const { error } = await supabase.from('votes').delete().eq('id', vote.id);
-    if (error) {
+    try {
+      await apiDb('deleteVote', { id: vote.id }, { congregationId });
+      toast.success('Voto eliminado correctamente');
+      loadAllData();
+    } catch (error) {
       toast.error('Error al eliminar voto: ' + error.message);
-      return;
     }
-
-    // Recalcular total recaudado del proyecto
-    if (vote.projectId) {
-      const { data: allProjVotes } = await supabase.from('votes').select('amount').eq('projectId', vote.projectId);
-      const newTotal = (allProjVotes || []).reduce((acc, v) => acc + (v.amount || 0), 0);
-      await supabase.from('projects').update({ totalRaised: newTotal }).eq('id', vote.projectId);
-    }
-
-    toast.success('Voto eliminado correctamente');
-    loadAllData();
   };
 
   const handleUpdateCongregationSettings = async (congData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    const cong = congregations.find(c => c.id === congregationId);
-    if (cong) {
-      const { error } = await supabase.from('congregations').update({ name: congData.name, city: congData.city }).eq('id', congregationId);
-      if (error) {
-        toast.error('Error al actualizar congregación: ' + error.message);
-      } else {
-        setCongregationName(congData.name);
-      }
+    try {
+      await apiDb('updateCongregationSettings', { name: congData.name, city: congData.city }, { congregationId });
+      setCongregationName(congData.name);
+      loadAllData();
+    } catch (error) {
+      toast.error('Error al actualizar congregación: ' + error.message);
     }
   };
 
   const handleUpdateUsersSettings = async (updatedUsers) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
-    for (const u of updatedUsers) {
-      await supabase.from('users').upsert(u);
+    try {
+      await apiDb('updateUsersSettings', { users: updatedUsers }, { congregationId });
+
+      const currentUserUpdate = updatedUsers.find(
+        u => u.congregationId === congregationId && u.role === userRole
+      );
+      if (currentUserUpdate) {
+        setUserName(currentUserUpdate.name);
+        const saved = localStorage.getItem('deborita_session');
+        if (saved) {
+          localStorage.setItem('deborita_session', JSON.stringify({
+            congregationId: currentUserUpdate.congregationId,
+            congregation: congregationName,
+            username: currentUserUpdate.name,
+            role: currentUserUpdate.role
+          }));
+        }
+      }
+      loadAllData();
+    } catch (error) {
+      toast.error('Error al actualizar usuarios: ' + error.message);
     }
-    
-    // Si el usuario actual cambió su nombre o PIN, actualizar sesión
-    const currentUserUpdate = updatedUsers.find(
-      u => u.congregationId === congregationId && u.role === userRole
-    );
-    if (currentUserUpdate) {
-      setUserName(currentUserUpdate.name);
-      const session = {
-        congregationId: currentUserUpdate.congregationId,
-        congregation: congregationName,
-        username: currentUserUpdate.name,
-        role: currentUserUpdate.role
-      };
-      localStorage.setItem('deborita_session', JSON.stringify(session));
-    }
+  };
+
+  const handleChangeOwnPin = async (currentPin, newPin) => {
+    if (!isOnline) { throw new Error('Sin conexión a Internet'); }
+    await apiDb('changeOwnPin', { currentPin, newPin }, { congregationId });
+    loadAllData();
   };
 
   // --- HANDLERS SUPERADMIN DE GESTIÓN GLOBAL ---
   const handleUpdateCongregationByAdmin = async (congId, congData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     try {
-      const { error } = await supabase.from('congregations').update({
-        name: congData.name,
-        city: congData.city
-      }).eq('id', congId);
-      if (error) throw error;
+      await apiDb('updateCongregationByAdmin', { congId, name: congData.name, city: congData.city });
       toast.success('Congregación actualizada con éxito');
       loadAllData();
     } catch (err) {
@@ -802,14 +666,7 @@ export default function App() {
   const handleDeleteCongregation = async (congId) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     try {
-      await supabase.from('users').delete().eq('congregationId', congId);
-      await supabase.from('committees').delete().eq('congregationId', congId);
-      await supabase.from('movements').delete().eq('congregationId', congId);
-      await supabase.from('tithes').delete().eq('congregationId', congId);
-      await supabase.from('offerings').delete().eq('congregationId', congId);
-      await supabase.from('projects').delete().eq('congregationId', congId);
-      const { error } = await supabase.from('congregations').delete().eq('id', congId);
-      if (error) throw error;
+      await apiDb('deleteCongregation', { congId });
       toast.success('Congregación y todos sus datos eliminados');
       loadAllData();
     } catch (err) {
@@ -820,17 +677,7 @@ export default function App() {
   const handleCreateUser = async (userData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     try {
-      const newUser = {
-        id: `u-${Date.now()}`,
-        congregationId: userData.congregationId,
-        name: userData.name,
-        role: userData.role,
-        pin: userData.pin,
-        committeeId: userData.committeeId || null,
-        createdAt: Date.now()
-      };
-      const { error } = await supabase.from('users').insert(newUser);
-      if (error) throw error;
+      await apiDb('createUser', userData, { congregationId });
       toast.success('Usuario creado con éxito');
       loadAllData();
     } catch (err) {
@@ -841,13 +688,7 @@ export default function App() {
   const handleUpdateUser = async (userId, userData) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     try {
-      const { error } = await supabase.from('users').update({
-        name: userData.name,
-        role: userData.role,
-        congregationId: userData.congregationId,
-        committeeId: userData.committeeId || null
-      }).eq('id', userId);
-      if (error) throw error;
+      await apiDb('updateUser', { userId, ...userData });
       toast.success('Usuario actualizado con éxito');
       loadAllData();
     } catch (err) {
@@ -858,8 +699,7 @@ export default function App() {
   const handleResetPin = async (userId, newPinHashed) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     try {
-      const { error } = await supabase.from('users').update({ pin: newPinHashed }).eq('id', userId);
-      if (error) throw error;
+      await apiDb('resetPin', { userId, newPinHashed });
       loadAllData();
     } catch (err) {
       toast.error('Error al restablecer PIN: ' + err.message);
@@ -869,8 +709,7 @@ export default function App() {
   const handleDeleteUser = async (userId) => {
     if (!isOnline) { toast.error('Sin conexión a Internet'); return; }
     try {
-      const { error } = await supabase.from('users').delete().eq('id', userId);
-      if (error) throw error;
+      await apiDb('deleteUser', { userId }, { congregationId });
       toast.success('Usuario eliminado');
       loadAllData();
     } catch (err) {
@@ -1119,7 +958,15 @@ export default function App() {
         setTheme={setTheme}
         isMobile={isMobile}
         onLogout={() => {
-          localStorage.removeItem('deborita_session');
+          clearAuthSession();
+          setUsers([]);
+          setCommittees([]);
+          setMovements([]);
+          setTithes([]);
+          setOfferings([]);
+          setProjects([]);
+          setVotes([]);
+          loadLoginOptions();
           setIsLoginOpen(true);
         }}
         onOpenDiagnostics={() => {}}
@@ -1299,6 +1146,7 @@ export default function App() {
             onCreateUser={handleCreateUser}
             onDeleteUser={handleDeleteUser}
             onResetPin={handleResetPin}
+            onChangeOwnPin={handleChangeOwnPin}
           />
         )}
       </main>
@@ -1469,10 +1317,10 @@ export default function App() {
         onClose={() => setIsLoginOpen(false)}
         currentCongregation={congregationName}
         currentRole={userRole}
-        congregations={congregations}
-        users={users}
+        congregations={congregations.length > 0 ? congregations : loginCongregations}
+        users={users.length > 0 ? users : loginCommitteeUsers.map(u => ({ ...u, role: 'COMITE' }))}
         committees={committees}
-        onLogin={({ congregation, congregationId: cId, username, role, committeeId, remember }) => {
+        onLogin={async ({ congregation, congregationId: cId, username, role, committeeId }) => {
           setCongregationName(congregation);
           setCongregationId(cId);
           setUserName(username);
@@ -1485,13 +1333,11 @@ export default function App() {
             setActiveTab('dashboard');
           }
 
-          if (remember) {
-            localStorage.setItem('deborita_session', JSON.stringify({ congregation, congregationId: cId, username, role, committeeId }));
-          }
-
           if (role === 'VISITA' && activeTab === 'tithes') {
             setActiveTab('dashboard');
           }
+
+          await loadAllData();
         }}
       />
 
