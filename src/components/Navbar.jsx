@@ -51,8 +51,8 @@ export default function Navbar({
         
         {/* Brand & Congregation Name */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-slate-900 border border-slate-200/80 dark:border-slate-700 overflow-hidden flex items-center justify-center shadow-sm sm:shadow-md shrink-0">
-            <img src="/logo.png?v=2" alt="Logo Deborita" className="w-full h-full object-cover" />
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white border border-slate-200 dark:border-slate-700 overflow-hidden flex items-center justify-center shadow-sm sm:shadow-md shrink-0">
+            <img src="/logo.png?v=3" alt="Logo Deborita" className="w-full h-full object-contain" />
           </div>
           <div>
             <h1 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">

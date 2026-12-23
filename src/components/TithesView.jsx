@@ -778,6 +778,7 @@ export default function TithesView({
                     </label>
                     <input
                       type="number"
+                      inputMode="numeric"
                       value={year}
                       onChange={(e) => setYear(e.target.value)}
                       required
@@ -812,6 +813,7 @@ export default function TithesView({
                     <div className="relative flex items-center">
                       <input
                         type="text"
+                        inputMode="numeric"
                         value={formatCurrency(smlv)}
                         onChange={(e) => {
                           const num = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0;
@@ -831,6 +833,7 @@ export default function TithesView({
                     <div className="relative flex items-center">
                       <input
                         type="number"
+                        inputMode="decimal"
                         step="0.5"
                         min="0"
                         max="100"
@@ -849,38 +852,39 @@ export default function TithesView({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 items-stretch">
               
               {/* Tarjeta Destacada: Diezmo Bruto Recaudado (Izquierda Arriba en Desktop, Primero en Móvil) */}
-              <div className="order-1 lg:col-span-5 p-3 sm:p-4 rounded-2xl bg-[#0f295c] dark:bg-slate-900 border border-blue-900/50 text-white shadow-md flex flex-col justify-between gap-2.5">
+              <div className="order-1 lg:col-span-5 p-3 sm:p-4 rounded-2xl bg-blue-700 dark:bg-blue-900 border border-blue-600/60 text-white shadow-md flex flex-col justify-between gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Coins className="w-4 h-4 text-sky-300 shrink-0" />
+                    <Coins className="w-4 h-4 text-blue-100 shrink-0" />
                     <h4 className="text-xs sm:text-sm font-black tracking-tight truncate">
                       Diezmo Bruto Recaudado
                     </h4>
                   </div>
-                  <span className="text-[10px] font-bold bg-indigo-500/80 text-white px-2.5 py-0.5 rounded-full shrink-0">
+                  <span className="text-[10px] font-bold bg-blue-600/90 text-white px-2.5 py-0.5 rounded-full shrink-0 border border-blue-400/30">
                     100% Base
                   </span>
                 </div>
 
                 <input
                   type="text"
+                  inputMode="numeric"
                   value={grossTithe ? formatCurrency(grossTithe) : ''}
                   onChange={(e) => {
                     const num = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0;
                     setGrossTithe(num);
                   }}
                   placeholder="$ 0"
-                  className="w-full px-3.5 py-2 sm:py-2.5 rounded-xl bg-white text-slate-950 font-black text-lg sm:text-2xl tracking-tight focus:ring-2 focus:ring-sky-400 outline-none shadow-inner"
+                  className="w-full px-3.5 py-2 sm:py-2.5 rounded-xl bg-white text-slate-950 font-black text-lg sm:text-2xl tracking-tight focus:ring-2 focus:ring-blue-300 outline-none shadow-inner"
                 />
               </div>
 
               {/* Lista Estructurada de 4 Conceptos Calculados (Derecha en Desktop, Segundo en Móvil) */}
               <div className="order-2 lg:col-span-7 lg:row-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs divide-y divide-slate-100 dark:divide-slate-800 flex flex-col justify-between overflow-hidden">
                 
-                {/* Fila 1: Envío Tesorería Nacional */}
+                {/* Fila 1: Envío Tesorería Nacional (mismo color azul que Bruto) */}
                 <div className="px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
                       <Building2 className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
@@ -892,7 +896,7 @@ export default function TithesView({
                       </p>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 font-black text-xs sm:text-sm shrink-0">
+                  <span className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200/80 dark:border-blue-900/60 font-black text-xs sm:text-sm shrink-0">
                     {formatCurrency(nationalTreasury)}
                   </span>
                 </div>
@@ -900,24 +904,21 @@ export default function TithesView({
                 {/* Fila 2: Neto */}
                 <div className="px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-400 flex items-center justify-center shrink-0">
                       <Coins className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                         Neto
                       </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                        Bruto - Tesorería Nacional
-                      </p>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200/80 dark:border-blue-900/60 font-black text-xs sm:text-sm shrink-0">
+                  <span className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-900/60 font-black text-xs sm:text-sm shrink-0">
                     {formatCurrency(netIncome)}
                   </span>
                 </div>
 
-                {/* Fila 3: Puntos (%) */}
+                {/* Fila 3: Punto Porcentual */}
                 <div className="px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black text-xs shrink-0">
@@ -926,7 +927,7 @@ export default function TithesView({
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
-                          Puntos (%)
+                          Punto Porcentual
                         </p>
                         {isPointManuallyEdited && (
                           <button
@@ -951,6 +952,7 @@ export default function TithesView({
                   <div className="flex items-center bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl px-2 py-1 shrink-0">
                     <input
                       type="number"
+                      inputMode="decimal"
                       step="0.001"
                       value={isPointManuallyEdited ? correctedPointInput : (calculatedPoint ? calculatedPoint.toFixed(3) : '0')}
                       onChange={(e) => {
@@ -961,7 +963,7 @@ export default function TithesView({
                       placeholder={calculatedPoint.toFixed(3)}
                     />
                     <span className="font-mono font-bold text-[10px] sm:text-xs text-amber-800 dark:text-amber-300 ml-1">
-                      pts
+                      %
                     </span>
                   </div>
                 </div>
@@ -1031,12 +1033,12 @@ export default function TithesView({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 flex-1 sm:text-right">
                 <div>
-                  <span className="text-[9.5px] font-bold text-indigo-200 block">Bruto</span>
-                  <span className="text-xs sm:text-sm font-black text-white">{formatCurrency(grossTithe)}</span>
+                  <span className="text-[9.5px] font-bold text-blue-200 block">Bruto</span>
+                  <span className="text-xs sm:text-sm font-black text-sky-300">{formatCurrency(grossTithe)}</span>
                 </div>
                 <div>
-                  <span className="text-[9.5px] font-bold text-indigo-200 block">Envío {nationalPercentage}%</span>
-                  <span className="text-xs sm:text-sm font-black text-rose-400">{formatCurrency(nationalTreasury)}</span>
+                  <span className="text-[9.5px] font-bold text-blue-200 block">Envío {nationalPercentage}%</span>
+                  <span className="text-xs sm:text-sm font-black text-sky-300">{formatCurrency(nationalTreasury)}</span>
                 </div>
                 <div>
                   <span className="text-[9.5px] font-bold text-indigo-200 block">Aporte Fondo Local</span>
