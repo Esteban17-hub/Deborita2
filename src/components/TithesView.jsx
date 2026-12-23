@@ -881,10 +881,10 @@ export default function TithesView({
               {/* Lista Estructurada de 4 Conceptos Calculados (Derecha en Desktop, Segundo en Móvil) */}
               <div className="order-2 lg:col-span-7 lg:row-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs divide-y divide-slate-100 dark:divide-slate-800 flex flex-col justify-between overflow-hidden">
                 
-                {/* Fila 1: Envío Tesorería Nacional (mismo color azul que Bruto) */}
+                {/* Fila 1: Envío Tesorería Nacional (color morado en todo el sistema) */}
                 <div className="px-3 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-400 flex items-center justify-center shrink-0">
                       <Building2 className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
@@ -896,7 +896,7 @@ export default function TithesView({
                       </p>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200/80 dark:border-blue-900/60 font-black text-xs sm:text-sm shrink-0">
+                  <span className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-800 dark:text-purple-300 border border-purple-200/80 dark:border-purple-900/60 font-black text-xs sm:text-sm shrink-0">
                     {formatCurrency(nationalTreasury)}
                   </span>
                 </div>
@@ -1033,12 +1033,12 @@ export default function TithesView({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 flex-1 sm:text-right">
                 <div>
-                  <span className="text-[9.5px] font-bold text-blue-200 block">Bruto</span>
-                  <span className="text-xs sm:text-sm font-black text-sky-300">{formatCurrency(grossTithe)}</span>
+                  <span className="text-[9.5px] font-bold text-purple-200 block">Bruto</span>
+                  <span className="text-xs sm:text-sm font-black text-purple-200">{formatCurrency(grossTithe)}</span>
                 </div>
                 <div>
-                  <span className="text-[9.5px] font-bold text-blue-200 block">Envío {nationalPercentage}%</span>
-                  <span className="text-xs sm:text-sm font-black text-sky-300">{formatCurrency(nationalTreasury)}</span>
+                  <span className="text-[9.5px] font-bold text-purple-200 block">Envío {nationalPercentage}%</span>
+                  <span className="text-xs sm:text-sm font-black text-purple-300">{formatCurrency(nationalTreasury)}</span>
                 </div>
                 <div>
                   <span className="text-[9.5px] font-bold text-indigo-200 block">Aporte Fondo Local</span>
@@ -1089,7 +1089,7 @@ export default function TithesView({
                       details: [
                         { label: 'Pastor Titular', value: pastorName || 'Pastor' },
                         { label: 'Diezmo Bruto Recaudado', value: formatCurrency(grossTithe) },
-                        { label: `Fondo Nacional (${nationalPercentage}%)`, value: formatCurrency(nationalTreasury), color: '#dc2626' },
+                        { label: `Fondo Nacional (${nationalPercentage}%)`, value: formatCurrency(nationalTreasury), color: '#7c3aed' },
                         { label: 'Neto', value: formatCurrency(netIncome), color: '#1e3a8a' },
                         { label: 'Aporte del Pastor al Fondo Local', value: formatCurrency(localFundAport), color: '#ea580c' },
                         { label: 'Porcentaje Aporte Fondo Local', value: `${activeCorrectedPoint}%` }
@@ -1180,7 +1180,7 @@ export default function TithesView({
                         details: [
                           { label: 'Pastor Titular', value: latestTithe.pastorName || pastorName || 'Pastor' },
                           { label: 'Diezmo Bruto Recaudado', value: formatCurrency(latestTithe.grossTithe ?? latestTithe.grossIncome ?? 0) },
-                          { label: `Fondo Nacional (${latestTithe.nationalPercentage || 21}%)`, value: formatCurrency(latestTithe.nationalTreasury ?? latestTithe.nationalShare ?? 0), color: '#dc2626' },
+                          { label: `Fondo Nacional (${latestTithe.nationalPercentage || 21}%)`, value: formatCurrency(latestTithe.nationalTreasury ?? latestTithe.nationalShare ?? 0), color: '#7c3aed' },
                           { label: 'Neto', value: formatCurrency(latestTithe.netIncome || 0), color: '#1e3a8a' },
                           { label: 'Aporte del Pastor al Fondo Local', value: formatCurrency(latestTithe.localFundAport || 0), color: '#ea580c' },
                           { label: 'Porcentaje Aporte Fondo Local', value: `${latestTithe.correctedPoint ?? latestTithe.pastorAllocationPercentage ?? 0}%` }
@@ -1219,11 +1219,11 @@ export default function TithesView({
                     {formatCurrency(latestTithe.grossTithe ?? latestTithe.grossIncome ?? 0)}
                   </span>
                 </div>
-                <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-rose-200/80 dark:border-rose-800/60">
-                  <span className="text-[9.5px] font-bold uppercase text-rose-700 dark:text-rose-300 block">
+                <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-purple-200/80 dark:border-purple-800/60">
+                  <span className="text-[9.5px] font-bold uppercase text-purple-700 dark:text-purple-300 block">
                     Tesorería Nac. ({latestTithe.nationalPercentage || 21}%)
                   </span>
-                  <span className="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-400">
+                  <span className="text-xs sm:text-sm font-black text-purple-700 dark:text-purple-300">
                     {formatCurrency(latestTithe.nationalTreasury ?? latestTithe.nationalShare ?? 0)}
                   </span>
                 </div>
@@ -1272,17 +1272,17 @@ export default function TithesView({
             </div>
 
             {/* 2. Tesorería Nacional */}
-            <div className="px-2.5 py-2 rounded-xl bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/70 flex flex-col justify-between">
+            <div className="px-2.5 py-2 rounded-xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/70 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-rose-800 dark:text-rose-200 uppercase tracking-tight flex items-center gap-1 truncate">
-                  <Building2 className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
+                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-purple-800 dark:text-purple-200 uppercase tracking-tight flex items-center gap-1 truncate">
+                  <Building2 className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
                   Tesor. Nac.
                 </span>
-                <span className="text-[11px] sm:text-xs font-black text-rose-600 dark:text-rose-400 shrink-0">
+                <span className="text-[11px] sm:text-xs font-black text-purple-700 dark:text-purple-300 shrink-0">
                   {formatCurrency(totalFilteredNational)}
                 </span>
               </div>
-              <div className="pt-1 mt-1 border-t border-rose-200/60 dark:border-rose-800/50 flex justify-between items-center text-[9px] font-bold text-rose-700 dark:text-rose-300">
+              <div className="pt-1 mt-1 border-t border-purple-200/60 dark:border-purple-800/50 flex justify-between items-center text-[9px] font-bold text-purple-700 dark:text-purple-300">
                 <span>Prom/mes:</span>
                 <span>{formatCurrency(avgFilteredNational)}</span>
               </div>
@@ -1623,7 +1623,7 @@ export default function TithesView({
                         </td>
                         <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 font-bold text-slate-800 dark:text-slate-200">{t.pastorName || t.balanceGroup || pastorName || 'Pastor'}</td>
                         <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-black text-slate-900 dark:text-white">{formatCurrency(t.grossTithe ?? t.grossIncome ?? 0)}</td>
-                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-bold text-rose-600 dark:text-rose-400">{formatCurrency(t.nationalTreasury ?? t.nationalShare ?? 0)}</td>
+                        <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-bold text-purple-700 dark:text-purple-400">{formatCurrency(t.nationalTreasury ?? t.nationalShare ?? 0)}</td>
                         <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-black text-indigo-950 dark:text-white">{formatCurrency(t.netIncome || 0)}</td>
                         <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-center">
                           <span className="inline-block px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-mono font-black text-[10px]">
@@ -1653,7 +1653,7 @@ export default function TithesView({
                                   details: [
                                     { label: 'Pastor Titular', value: t.pastorName || pastorName || 'Pastor' },
                                     { label: 'Diezmo Bruto Recaudado', value: formatCurrency(t.grossTithe ?? t.grossIncome ?? 0) },
-                                    { label: `Fondo Nacional (${t.nationalPercentage || 21}%)`, value: formatCurrency(t.nationalTreasury ?? t.nationalShare ?? 0), color: '#dc2626' },
+                                    { label: `Fondo Nacional (${t.nationalPercentage || 21}%)`, value: formatCurrency(t.nationalTreasury ?? t.nationalShare ?? 0), color: '#7c3aed' },
                                     { label: 'Neto', value: formatCurrency(t.netIncome || 0), color: '#1e3a8a' },
                                     { label: 'Aporte del Pastor al Fondo Local', value: formatCurrency(t.localFundAport || 0), color: '#ea580c' },
                                     { label: 'Porcentaje Aporte Fondo Local', value: `${t.correctedPoint ?? t.pastorAllocationPercentage ?? 0}%` }
@@ -1708,7 +1708,7 @@ export default function TithesView({
                       </td>
                       <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 font-bold text-slate-400 dark:text-slate-500 text-center">-</td>
                       <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-slate-950 dark:text-white">{formatCurrency(totalFilteredGross)}</td>
-                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-rose-600 dark:text-rose-400">{formatCurrency(totalFilteredNational)}</td>
+                      <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-purple-700 dark:text-purple-300">{formatCurrency(totalFilteredNational)}</td>
                       <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-indigo-950 dark:text-white">{formatCurrency(totalFilteredNet)}</td>
                       <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-center font-bold text-slate-400 dark:text-slate-500">-</td>
                       <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 text-right font-black text-slate-800 dark:text-slate-200">{formatCurrency(totalFilteredLocalFund)}</td>
@@ -1724,7 +1724,7 @@ export default function TithesView({
                       </td>
                       <td className="py-1.5 px-2 sm:px-3.5 font-bold text-slate-400 dark:text-slate-500 text-center">-</td>
                       <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-indigo-950 dark:text-indigo-100">{formatCurrency(avgFilteredGross)}</td>
-                      <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-rose-700 dark:text-rose-300">{formatCurrency(avgFilteredNational)}</td>
+                      <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-purple-700 dark:text-purple-300">{formatCurrency(avgFilteredNational)}</td>
                       <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-indigo-950 dark:text-indigo-100">{formatCurrency(avgFilteredNet)}</td>
                       <td className="py-1.5 px-2 sm:px-3.5 text-center font-bold text-slate-400 dark:text-slate-500">-</td>
                       <td className="py-1.5 px-2 sm:px-3.5 text-right font-bold text-slate-800 dark:text-slate-200">{formatCurrency(avgFilteredLocalFund)}</td>
@@ -1835,7 +1835,7 @@ export default function TithesView({
                       { label: 'Diezmo Bruto Promedio', value: `${formatCurrency(avgGrossIncome)}/mes`, color: '#6366f1' },
                       { label: 'Total Donación Pastor', value: formatCurrency(chartTotPastor), color: '#059669' },
                       { label: 'Donación Pastor Promedio', value: `${formatCurrency(avgPastorAllocation)}/mes`, color: '#10b981' },
-                      { label: 'Total Tesorería Nac. (21%)', value: formatCurrency(chartTotNational), color: '#e11d48' },
+                      { label: 'Total Tesorería Nac. (21%)', value: formatCurrency(chartTotNational), color: '#7c3aed' },
                       { label: 'Total Aporte Fondo Local', value: formatCurrency(chartTotLocal), color: '#334155' },
                       { label: 'Mes con Mayor Recaudo', value: maxGrossMonth ? `${getMonthName(maxGrossMonth.month)}/${maxGrossMonth.year} (${formatCurrency(maxGrossAmount)})` : '-', color: '#d97706' },
                       { label: 'Mes con Menor Recaudo', value: minGrossMonth ? `${getMonthName(minGrossMonth.month)}/${minGrossMonth.year} (${formatCurrency(minGrossAmount)})` : '-', color: '#64748b' }
@@ -2038,15 +2038,15 @@ export default function TithesView({
               </div>
 
               {/* 3. Tesorería Nacional */}
-              <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-rose-50/90 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-800 shadow-xs flex flex-col justify-between">
-                <span className="text-[9.5px] sm:text-[11px] font-black text-rose-950 dark:text-rose-200 uppercase tracking-tight flex items-center gap-1">
-                  <Building2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+              <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-purple-50/90 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 shadow-xs flex flex-col justify-between">
+                <span className="text-[9.5px] sm:text-[11px] font-black text-purple-950 dark:text-purple-200 uppercase tracking-tight flex items-center gap-1">
+                  <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
                   Tesor. Nac. (21%)
                 </span>
-                <p className="text-sm sm:text-xl lg:text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">
+                <p className="text-sm sm:text-xl lg:text-2xl font-black text-purple-700 dark:text-purple-300 mt-1">
                   {formatCurrency(chartTotNational)}
                 </p>
-                <div className="pt-1.5 mt-1.5 border-t border-rose-200 dark:border-rose-800/80 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-rose-800 dark:text-rose-300">
+                <div className="pt-1.5 mt-1.5 border-t border-purple-200 dark:border-purple-800/80 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-purple-800 dark:text-purple-300">
                   <span>Prom:</span>
                   <span>{formatCurrency(avgNationalAllocation)}</span>
                 </div>

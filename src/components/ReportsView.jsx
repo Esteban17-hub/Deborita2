@@ -491,14 +491,14 @@ export default function ReportsView({
             </div>
           </div>
 
-          <div className="p-5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 shadow-sm flex flex-col justify-between">
-            <span className="text-[11px] font-black text-rose-900 dark:text-rose-200 uppercase tracking-wider flex items-center gap-1.5">
-              <Building2 className="w-4 h-4 text-rose-600 dark:text-rose-400" /> Total Tesorería Nac.
+          <div className="p-5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-900/60 shadow-sm flex flex-col justify-between">
+            <span className="text-[11px] font-black text-purple-900 dark:text-purple-200 uppercase tracking-wider flex items-center gap-1.5">
+              <Building2 className="w-4 h-4 text-purple-600 dark:text-purple-400" /> Total Tesorería Nac.
             </span>
-            <p className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-2">
+            <p className="text-2xl font-black text-purple-700 dark:text-purple-300 mt-2">
               {formatCurrency(totals.nationalShare || 0)}
             </p>
-            <div className="pt-2 mt-2 border-t border-rose-100 dark:border-rose-900/60 flex justify-between items-center text-[10px] font-bold text-rose-700 dark:text-rose-300">
+            <div className="pt-2 mt-2 border-t border-purple-100 dark:border-purple-900/60 flex justify-between items-center text-[10px] font-bold text-purple-700 dark:text-purple-300">
               <span>Promedio: {formatCurrency(averages.nationalShare || 0)}</span>
               <span>Aporte Nac.</span>
             </div>
@@ -621,7 +621,7 @@ export default function ReportsView({
 
                       if (col.isCurrency) {
                         return (
-                          <td key={colIdx} className="py-3.5 px-4 text-right font-black text-slate-900 dark:text-white text-sm">
+                          <td key={colIdx} className={`py-3.5 px-4 text-right font-black text-sm ${col.key === 'nationalShare' ? 'text-purple-700 dark:text-purple-400' : 'text-slate-900 dark:text-white'}`}>
                             {formatCurrency(val)}
                           </td>
                         );
@@ -646,7 +646,7 @@ export default function ReportsView({
                     }
                     if (col.isCurrency && totals[col.key] !== undefined) {
                       return (
-                        <td key={colIdx} className="py-4 px-4 text-right text-sm font-black">
+                        <td key={colIdx} className={`py-4 px-4 text-right text-sm font-black ${col.key === 'nationalShare' ? 'text-purple-700 dark:text-purple-300' : ''}`}>
                           {formatCurrency(totals[col.key])}
                         </td>
                       );
