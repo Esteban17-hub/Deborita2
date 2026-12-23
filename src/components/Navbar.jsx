@@ -51,12 +51,12 @@ export default function Navbar({
         
         {/* Brand & Congregation Name */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-blue-50 dark:bg-slate-900 border border-blue-100 dark:border-white/5 flex items-center justify-center shadow-sm sm:shadow-md">
-            <img src="/logo.png" alt="Logo" className="w-5 h-5 sm:w-7 sm:h-7 object-contain" onError={(e) => { e.target.style.display = 'none'; }} />
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-slate-900 border border-slate-200/80 dark:border-slate-700 overflow-hidden flex items-center justify-center shadow-sm sm:shadow-md shrink-0">
+            <img src="/logo.png?v=2" alt="Logo Deborita" className="w-full h-full object-cover" />
           </div>
           <div>
             <h1 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
-              Gestión de Comités
+              Deborita
             </h1>
             <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>

@@ -99,20 +99,18 @@ export default function LoginModal({
         
         {/* Encabezado */}
         <div className="flex items-center gap-3">
-          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-md ${
-            loginMode === 'superadmin'
-              ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white shadow-indigo-500/25'
-              : 'bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-blue-500/25'
-          }`}>
-            {loginMode === 'superadmin' ? (
+          {loginMode === 'superadmin' ? (
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md bg-gradient-to-br from-indigo-600 to-purple-700 text-white shadow-indigo-500/25 shrink-0">
               <Crown className="w-6 h-6 text-amber-300 animate-pulse" />
-            ) : (
-              <Building2 className="w-6 h-6 text-white" />
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="w-12 h-12 rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-md shrink-0">
+              <img src="/logo.png?v=2" alt="Logo Deborita" className="w-full h-full object-cover" />
+            </div>
+          )}
           <div>
             <h2 className="text-xl font-black text-slate-900 dark:text-white">
-              {loginMode === 'superadmin' ? 'Acceso SuperAdmin' : 'Acceso al Sistema'}
+              {loginMode === 'superadmin' ? 'Acceso SuperAdmin' : 'Deborita'}
             </h2>
             <p className="text-xs text-slate-500 font-medium">
               {loginMode === 'superadmin' ? 'Panel de Control Maestro' : 'Gestión Contable Congregacional'}
