@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { MoreVertical, Bell, LogOut, Activity, RotateCcw, Cloud, CloudOff, RefreshCw, User, Users, Palette, Check, Banknote } from 'lucide-react';
+import { MoreVertical, Bell, LogOut, Activity, RotateCcw, RefreshCw, User, Users, Palette, Check, Banknote, Search, ZoomIn, ZoomOut } from 'lucide-react';
 
 export default function Navbar({
   congregationName,
@@ -9,12 +9,14 @@ export default function Navbar({
   connectedUsers,
   theme,
   setTheme,
+  zoomLevel = 100,
+  setZoomLevel,
   onLogout,
   onOpenDiagnostics,
   onOpenReset,
   onOpenCashCount
 }) {
-  const { isOnline, isSyncing, pendingCount } = networkStatus;
+  const { isOnline: _isOnline, isSyncing: _isSyncing, pendingCount: _pendingCount } = networkStatus;
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isThemeOpen, setIsThemeOpen] = useState(false);
   const menuRef = useRef(null);
@@ -58,7 +60,7 @@ export default function Navbar({
             <h1 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">
               Deborita
             </h1>
-            <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
+            <p className="text-[0.65625rem] sm:text-xs text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
               {congregationName || 'Congregación Central'}
             </p>
@@ -129,18 +131,70 @@ export default function Navbar({
 
           {/* Pop-up Menu */}
           {isMenuOpen && (
-            <div className="absolute right-0 top-12 mt-2 w-64 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden transform origin-top-right transition-all z-50" ref={menuRef}>
+            <div className="absolute right-0 top-12 mt-2 w-64 max-w-[calc(100vw-1.5rem)] max-h-[80dvh] overflow-y-auto bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 transform origin-top-right transition-all z-50" ref={menuRef}>
               <div className="p-4 border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                     <User className="w-5 h-5" />
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">{userName}</p>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{getRoleLabel()}</p>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{userName}</p>
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">{getRoleLabel()}</p>
                   </div>
                 </div>
               </div>
+
+              {/* Control de Zoom Global */}
+              {setZoomLevel && (
+                <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-700/80 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-2.5 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                      <Search className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                      <span>Zoom</span>
+                    </span>
+                    {zoomLevel !== 100 && (
+                      <button
+                        type="button"
+                        onClick={() => setZoomLevel(100)}
+                        className="text-[0.6875rem] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                        title="Restablecer zoom al 100%"
+                      >
+                        Restablecer
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-1.5 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                    <button
+                      type="button"
+                      onClick={() => setZoomLevel((z) => Math.max(75, z - 5))}
+                      disabled={zoomLevel <= 75}
+                      aria-label="Alejar zoom"
+                      className="flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-700 disabled:opacity-40 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                      title="Alejar (ver más pequeño)"
+                    >
+                      <ZoomOut className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoomLevel(100)}
+                      className="px-2.5 py-1 rounded-lg text-xs font-black text-slate-900 dark:text-white hover:bg-white/70 dark:hover:bg-slate-800 transition-colors cursor-pointer min-w-[3.25rem] text-center"
+                      title="Restablecer a 100%"
+                    >
+                      {zoomLevel}%
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setZoomLevel((z) => Math.min(140, z + 5))}
+                      disabled={zoomLevel >= 140}
+                      aria-label="Acercar zoom"
+                      className="flex-1 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-700 disabled:opacity-40 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+                      title="Acercar (ver más grande)"
+                    >
+                      <ZoomIn className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="py-2">
                 <div className="px-4 py-2.5 flex items-center gap-3 text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">

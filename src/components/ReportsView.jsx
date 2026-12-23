@@ -345,7 +345,7 @@ export default function ReportsView({
           
           {/* Tipo de Reporte */}
           <div className="lg:col-span-2">
-            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Tipo de Reporte</label>
+            <label className="block text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Tipo de Reporte</label>
             <select
               value={reportType}
               onChange={(e) => setReportType(e.target.value)}
@@ -359,7 +359,7 @@ export default function ReportsView({
 
           {/* Año */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Año</label>
+            <label className="block text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Año</label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
@@ -374,7 +374,7 @@ export default function ReportsView({
 
           {/* Mes */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Mes</label>
+            <label className="block text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Mes</label>
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
@@ -398,7 +398,7 @@ export default function ReportsView({
 
           {/* Desde Fecha */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Desde Fecha</label>
+            <label className="block text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Desde Fecha</label>
             <input
               type="date"
               value={dateFrom}
@@ -409,7 +409,7 @@ export default function ReportsView({
 
           {/* Hasta Fecha */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Hasta Fecha</label>
+            <label className="block text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Hasta Fecha</label>
             <input
               type="date"
               value={dateTo}
@@ -421,7 +421,7 @@ export default function ReportsView({
           {/* Comité (solo si no es diezmos) */}
           {reportType !== 'TITHES' && (
             <div className={reportType === 'COMMITTEES' ? 'lg:col-span-3' : 'lg:col-span-3'}>
-              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Comité</label>
+              <label className="block text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Comité</label>
               <select
                 value={selectedCommittee}
                 onChange={(e) => setSelectedCommittee(e.target.value)}
@@ -438,7 +438,7 @@ export default function ReportsView({
           {/* Estado de Transacciones (solo en Comités para ver/auditar anulados en pantalla) */}
           {reportType === 'COMMITTEES' && (
             <div className="lg:col-span-3">
-              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+              <label className="block text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                 Estado Transacciones (Pantalla)
               </label>
               <select
@@ -456,7 +456,7 @@ export default function ReportsView({
           {/* Día de Semana (solo si es ofrendas) */}
           {reportType === 'OFFERINGS' && (
             <div className="lg:col-span-3">
-              <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Día de Semana</label>
+              <label className="block text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Día de Semana</label>
               <select
                 value={selectedDay}
                 onChange={(e) => setSelectedDay(e.target.value)}
@@ -479,52 +479,52 @@ export default function ReportsView({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in">
           
           <div className="p-5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 shadow-sm flex flex-col justify-between">
-            <span className="text-[11px] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[0.6875rem] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
               <Coins className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Total Diezmo Bruto
             </span>
             <p className="text-2xl font-black text-indigo-950 dark:text-white mt-2">
               {formatCurrency(totals.grossIncome || 0)}
             </p>
-            <div className="pt-2 mt-2 border-t border-indigo-100 dark:border-indigo-900/60 flex justify-between items-center text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+            <div className="pt-2 mt-2 border-t border-indigo-100 dark:border-indigo-900/60 flex justify-between items-center text-[0.625rem] font-bold text-indigo-700 dark:text-indigo-300">
               <span>Promedio: {formatCurrency(averages.grossIncome || 0)}</span>
               <span>{filteredData.length} meses</span>
             </div>
           </div>
 
           <div className="p-5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-900/60 shadow-sm flex flex-col justify-between">
-            <span className="text-[11px] font-black text-purple-900 dark:text-purple-200 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[0.6875rem] font-black text-purple-900 dark:text-purple-200 uppercase tracking-wider flex items-center gap-1.5">
               <Building2 className="w-4 h-4 text-purple-600 dark:text-purple-400" /> Total Tesorería Nac.
             </span>
             <p className="text-2xl font-black text-purple-700 dark:text-purple-300 mt-2">
               {formatCurrency(totals.nationalShare || 0)}
             </p>
-            <div className="pt-2 mt-2 border-t border-purple-100 dark:border-purple-900/60 flex justify-between items-center text-[10px] font-bold text-purple-700 dark:text-purple-300">
+            <div className="pt-2 mt-2 border-t border-purple-100 dark:border-purple-900/60 flex justify-between items-center text-[0.625rem] font-bold text-purple-700 dark:text-purple-300">
               <span>Promedio: {formatCurrency(averages.nationalShare || 0)}</span>
               <span>Aporte Nac.</span>
             </div>
           </div>
 
           <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
-            <span className="text-[11px] font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[0.6875rem] font-black text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
               🏛️ Total Neto
             </span>
             <p className="text-2xl font-black text-slate-900 dark:text-white mt-2">
               {formatCurrency(totals.netIncome || 0)}
             </p>
-            <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-[10px] font-bold text-slate-600 dark:text-slate-400">
+            <div className="pt-2 mt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-[0.625rem] font-bold text-slate-600 dark:text-slate-400">
               <span>Promedio: {formatCurrency(averages.netIncome || 0)}</span>
               <span>Neto</span>
             </div>
           </div>
 
           <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-100/90 via-indigo-50 to-blue-50 dark:from-indigo-950/60 dark:via-indigo-900/40 dark:to-slate-900 border-2 border-indigo-300 dark:border-indigo-700 shadow-md flex flex-col justify-between">
-            <span className="text-[11px] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-[0.6875rem] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
               <UserCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Total Donación Pastor
             </span>
             <p className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-2">
               {formatCurrency(totals.pastorAllocation || 0)}
             </p>
-            <div className="pt-2 mt-2 border-t border-indigo-200 dark:border-indigo-800 flex justify-between items-center text-[10px] font-bold text-indigo-800 dark:text-indigo-300">
+            <div className="pt-2 mt-2 border-t border-indigo-200 dark:border-indigo-800 flex justify-between items-center text-[0.625rem] font-bold text-indigo-800 dark:text-indigo-300">
               <span>Promedio: {formatCurrency(averages.pastorAllocation || 0)}</span>
               <span>Donación Pastor</span>
             </div>
@@ -544,7 +544,7 @@ export default function ReportsView({
         <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
           <table className="w-full text-left text-xs whitespace-nowrap">
             <thead>
-              <tr className="bg-slate-100 dark:bg-slate-800/90 border-b-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-black uppercase text-[11px] tracking-wider">
+              <tr className="bg-slate-100 dark:bg-slate-800/90 border-b-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-black uppercase text-[0.6875rem] tracking-wider">
                 {columns.map((col, idx) => (
                   <th key={idx} className={`py-3.5 px-4 ${col.isCurrency ? 'text-right' : col.key === 'status' || col.key === 'type' || col.key === 'points' ? 'text-center' : ''}`}>
                     {col.header}
@@ -569,11 +569,11 @@ export default function ReportsView({
                         return (
                           <td key={colIdx} className="py-3.5 px-4 text-center">
                             {val === 'Anulado' ? (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-black bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[0.6875rem] font-black bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800">
                                 Anulado
                               </span>
                             ) : (
-                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-black bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
+                              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[0.6875rem] font-black bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-300 dark:border-blue-800">
                                 Activo
                               </span>
                             )}
@@ -584,7 +584,7 @@ export default function ReportsView({
                       if (col.key === 'type') {
                         return (
                           <td key={colIdx} className="py-3.5 px-4 text-center">
-                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-black ${
+                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[0.6875rem] font-black ${
                               val === 'INGRESO'
                                 ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
                                 : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
@@ -598,7 +598,7 @@ export default function ReportsView({
                       if (col.key === 'points') {
                         return (
                           <td key={colIdx} className="py-3.5 px-4 text-center">
-                            <span className="inline-block px-2 py-1 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-mono font-black text-[11px]">
+                            <span className="inline-block px-2 py-1 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-mono font-black text-[0.6875rem]">
                               {val}
                             </span>
                           </td>
@@ -609,7 +609,7 @@ export default function ReportsView({
                         return (
                           <td key={colIdx} className="py-3.5 px-4">
                             {val && val !== '-' ? (
-                              <span className="inline-block px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-black text-[11px]">
+                              <span className="inline-block px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-black text-[0.6875rem]">
                                 {val}
                               </span>
                             ) : (

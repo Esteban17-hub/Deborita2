@@ -313,7 +313,7 @@ export default function SettingsView({
               <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-left text-xs whitespace-nowrap">
                   <thead>
-                    <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black uppercase text-[11px]">
+                    <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black uppercase text-[0.6875rem]">
                       <th className="py-3 px-4">Usuario</th>
                       <th className="py-3 px-4">Comité Asignado</th>
                       <th className="py-3 px-4 text-right">Acciones</th>
@@ -328,7 +328,7 @@ export default function SettingsView({
                             👤 {u.name}
                           </td>
                           <td className="py-3 px-4">
-                            <span className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-300">
+                            <span className="px-2.5 py-1 rounded-lg text-[0.625rem] font-black uppercase tracking-wider bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-300">
                               🏛️ {comm ? comm.name : 'Sin comité'}
                             </span>
                           </td>
@@ -483,7 +483,7 @@ export default function SettingsView({
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
-                <p className="text-[10px] text-blue-600 dark:text-blue-400 font-medium mt-1">
+                <p className="text-[0.625rem] text-blue-600 dark:text-blue-400 font-medium mt-1">
                   Este usuario solo podrá ver e ingresar movimientos de este comité específico.
                 </p>
               </div>

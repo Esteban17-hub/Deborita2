@@ -236,7 +236,7 @@ export default function AdminView({
       >
         <div className="absolute -bottom-16 -right-16 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
         <div className="relative z-10">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-indigo-200 bg-white/15 px-3 py-1 rounded-full inline-block mb-2 backdrop-blur-sm">
+          <span className="text-[0.6875rem] font-extrabold uppercase tracking-widest text-indigo-200 bg-white/15 px-3 py-1 rounded-full inline-block mb-2 backdrop-blur-sm">
             👑 Panel Maestro de Administración
           </span>
           <h2 className={`${isMobile ? 'text-2xl' : 'text-3xl'} font-black text-white mb-1 tracking-tight`}>
@@ -272,7 +272,7 @@ export default function AdminView({
         {/* Congregaciones */}
         <div className="p-5 rounded-3xl bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/40 dark:to-slate-900 border-2 border-indigo-200 dark:border-indigo-900/50 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/60 px-2.5 py-1 rounded-lg">
+            <span className="text-[0.625rem] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-100 dark:bg-indigo-900/60 px-2.5 py-1 rounded-lg">
               Sedes
             </span>
             <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -288,7 +288,7 @@ export default function AdminView({
         {/* Usuarios Registrados */}
         <div className="p-5 rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-slate-900 border-2 border-emerald-200 dark:border-emerald-900/50 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2.5 py-1 rounded-lg">
+            <span className="text-[0.625rem] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2.5 py-1 rounded-lg">
               Usuarios
             </span>
             <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
@@ -304,7 +304,7 @@ export default function AdminView({
         {/* Comités Totales */}
         <div className="p-5 rounded-3xl bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/40 dark:to-slate-900 border-2 border-purple-200 dark:border-purple-900/50 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2.5 py-1 rounded-lg">
+            <span className="text-[0.625rem] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2.5 py-1 rounded-lg">
               Comités
             </span>
             <Layers className="w-5 h-5 text-purple-600 dark:text-purple-400" />
@@ -320,7 +320,7 @@ export default function AdminView({
         {/* Recaudo Consolidado General */}
         <div className="p-5 rounded-3xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-slate-900 border-2 border-amber-200 dark:border-amber-900/50 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/60 px-2.5 py-1 rounded-lg">
+            <span className="text-[0.625rem] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/60 px-2.5 py-1 rounded-lg">
               Recaudo
             </span>
             <TrendingUp className="w-5 h-5 text-amber-600 dark:text-amber-400" />
@@ -429,7 +429,7 @@ export default function AdminView({
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2 mb-2">
-                      <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-lg ${
+                      <span className={`text-[0.625rem] font-black uppercase px-2.5 py-1 rounded-lg ${
                         isCurrent 
                           ? 'bg-indigo-600 text-white' 
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -472,15 +472,15 @@ export default function AdminView({
 
                     <div className="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-slate-100 dark:border-slate-800 text-center">
                       <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold">Usuarios</span>
+                        <span className="text-[0.625rem] text-slate-500 dark:text-slate-400 block font-bold">Usuarios</span>
                         <span className="text-sm font-black text-slate-800 dark:text-white">{congUsers.length}</span>
                       </div>
                       <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold">Comités</span>
+                        <span className="text-[0.625rem] text-slate-500 dark:text-slate-400 block font-bold">Comités</span>
                         <span className="text-sm font-black text-slate-800 dark:text-white">{congCommittees.length}</span>
                       </div>
                       <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold">Movs</span>
+                        <span className="text-[0.625rem] text-slate-500 dark:text-slate-400 block font-bold">Movs</span>
                         <span className="text-sm font-black text-slate-800 dark:text-white">{congMovements.length}</span>
                       </div>
                     </div>
@@ -543,7 +543,7 @@ export default function AdminView({
           <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
             <table className="w-full text-left text-xs whitespace-nowrap">
               <thead>
-                <tr className="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-black uppercase text-[11px] tracking-wider">
+                <tr className="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-black uppercase text-[0.6875rem] tracking-wider">
                   <th className="py-3.5 px-4">Usuario</th>
                   <th className="py-3.5 px-4">Rol Asignado</th>
                   <th className="py-3.5 px-4">Congregación</th>
@@ -562,13 +562,13 @@ export default function AdminView({
                           </div>
                           <div>
                             <span className="font-bold text-slate-900 dark:text-white block">{u.name}</span>
-                            <span className="text-[10px] text-slate-400">ID: {u.id}</span>
+                            <span className="text-[0.625rem] text-slate-400">ID: {u.id}</span>
                           </div>
                         </div>
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${
+                        <span className={`px-2.5 py-1 rounded-lg text-[0.625rem] font-black uppercase tracking-wider ${
                           u.role === 'ADMIN' 
                             ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300 border border-purple-300' 
                             : u.role === 'TESORERO'
@@ -651,7 +651,7 @@ export default function AdminView({
             <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
               <table className="w-full text-left text-xs whitespace-nowrap">
                 <thead>
-                  <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black uppercase text-[11px]">
+                  <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black uppercase text-[0.6875rem]">
                     <th className="py-3 px-4">Congregación</th>
                     <th className="py-3 px-4 text-right">Ingresos Comités</th>
                     <th className="py-3 px-4 text-right">Egresos Comités</th>
@@ -758,7 +758,7 @@ export default function AdminView({
                 <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
                   <table className="w-full text-left text-xs whitespace-nowrap">
                     <thead>
-                      <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black uppercase text-[11px]">
+                      <tr className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black uppercase text-[0.6875rem]">
                         <th className="py-3 px-4">Fecha y Hora</th>
                         <th className="py-3 px-4">Usuario</th>
                         <th className="py-3 px-4">Rol</th>
@@ -770,19 +770,19 @@ export default function AdminView({
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {logs.map((l, idx) => (
                         <tr key={l.id || idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 font-medium">
-                          <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                          <td className="py-3 px-4 font-mono text-[0.6875rem] text-slate-600 dark:text-slate-400">
                             {new Date(l.createdAt || Date.now()).toLocaleString('es-CO')}
                           </td>
                           <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">
                             👤 {l.userName}
                           </td>
                           <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300">
+                            <span className="px-2 py-0.5 rounded text-[0.625rem] font-black uppercase bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300">
                               {l.userRole}
                             </span>
                           </td>
                           <td className="py-3 px-4 font-black">
-                            <span className={`px-2 py-0.5 rounded text-[10px] uppercase ${
+                            <span className={`px-2 py-0.5 rounded text-[0.625rem] uppercase ${
                               l.action === 'ELIMINAR' || l.action === 'ANULAR'
                                 ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/80 dark:text-rose-300'
                                 : l.action === 'CREAR'
@@ -873,7 +873,7 @@ export default function AdminView({
                       placeholder="Nombre del tesorero(a)"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-medium text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
                     />
-                    <p className="text-[10px] text-slate-500 mt-1">
+                    <p className="text-[0.625rem] text-slate-500 mt-1">
                       Se inicializarán los 11 comités reglamentarios y los usuarios Pastor, Tesorero y Visita con PIN 1234.
                     </p>
                   </div>
@@ -992,7 +992,7 @@ export default function AdminView({
                       ))
                     )}
                   </select>
-                  <p className="text-[10px] text-blue-700 dark:text-blue-300 font-medium">
+                  <p className="text-[0.625rem] text-blue-700 dark:text-blue-300 font-medium">
                     Este usuario solo podrá ver y registrar movimientos de este comité en específico y ver ofrendas.
                   </p>
                 </div>

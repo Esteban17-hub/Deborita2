@@ -187,7 +187,7 @@ export default function StatisticsView({
           <PieChart className="w-5 h-5 sm:w-7 sm:h-7 text-purple-600" />
           Estadísticas Generales ({currentYear})
         </h2>
-        <p className="text-[11px] sm:text-xs text-slate-500">Métricas consolidadas de rendimiento financiero congregacional</p>
+        <p className="text-[0.6875rem] sm:text-xs text-slate-500">Métricas consolidadas de rendimiento financiero congregacional</p>
       </div>
 
       {/* Tarjetas Acumuladas Anuales con Fondos Suaves Tintados */}
@@ -195,36 +195,36 @@ export default function StatisticsView({
         
         {userRole !== 'VISITA' && (
           <div className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-indigo-50/80 dark:bg-indigo-950/30 border-t-4 border-t-indigo-500 border-x border-b border-indigo-200/80 dark:border-indigo-900/50 shadow-sm sm:shadow-lg shadow-indigo-500/10">
-            <span className="text-[10px] sm:text-xs font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider">Diezmos Acumulados</span>
+            <span className="text-[0.625rem] sm:text-xs font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider">Diezmos Acumulados</span>
             <p className="text-base sm:text-2xl font-black text-indigo-900 dark:text-white mt-0.5 sm:mt-1 tracking-tight">
               {formatCurrency(annualTithes)}
             </p>
-            <span className="text-[10px] sm:text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mt-0.5 sm:mt-1 block">Año {currentYear}</span>
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold text-indigo-600 dark:text-indigo-400 mt-0.5 sm:mt-1 block">Año {currentYear}</span>
           </div>
         )}
 
         <div className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-amber-50/80 dark:bg-amber-950/30 border-t-4 border-t-amber-500 border-x border-b border-amber-200/80 dark:border-amber-900/50 shadow-sm sm:shadow-lg shadow-amber-500/10">
-          <span className="text-[10px] sm:text-xs font-black text-amber-900 dark:text-amber-200 uppercase tracking-wider">Ofrendas Acumuladas</span>
+          <span className="text-[0.625rem] sm:text-xs font-black text-amber-900 dark:text-amber-200 uppercase tracking-wider">Ofrendas Acumuladas</span>
           <p className="text-base sm:text-2xl font-black text-amber-900 dark:text-white mt-0.5 sm:mt-1 tracking-tight">
             {formatCurrency(annualOfferings)}
           </p>
-          <span className="text-[10px] sm:text-[11px] font-bold text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1 block">Año {currentYear}</span>
+          <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1 block">Año {currentYear}</span>
         </div>
 
         <div className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-emerald-50/80 dark:bg-emerald-950/30 border-t-4 border-t-emerald-500 border-x border-b border-emerald-200/80 dark:border-emerald-900/50 shadow-sm sm:shadow-lg shadow-emerald-500/10">
-          <span className="text-[10px] sm:text-xs font-black text-emerald-900 dark:text-emerald-200 uppercase tracking-wider">Ingresos Comités</span>
+          <span className="text-[0.625rem] sm:text-xs font-black text-emerald-900 dark:text-emerald-200 uppercase tracking-wider">Ingresos Comités</span>
           <p className="text-base sm:text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-0.5 sm:mt-1 tracking-tight">
             {formatCurrency(annualIncomes)}
           </p>
-          <span className="text-[10px] sm:text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 sm:mt-1 block">Entradas globales</span>
+          <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 sm:mt-1 block">Entradas globales</span>
         </div>
 
         <div className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-rose-50/80 dark:bg-rose-950/30 border-t-4 border-t-rose-500 border-x border-b border-rose-200/80 dark:border-rose-900/50 shadow-sm sm:shadow-lg shadow-rose-500/10">
-          <span className="text-[10px] sm:text-xs font-black text-rose-900 dark:text-rose-200 uppercase tracking-wider">Egresos Comités</span>
+          <span className="text-[0.625rem] sm:text-xs font-black text-rose-900 dark:text-rose-200 uppercase tracking-wider">Egresos Comités</span>
           <p className="text-base sm:text-2xl font-black text-rose-700 dark:text-rose-300 mt-0.5 sm:mt-1 tracking-tight">
             {formatCurrency(annualExpenses)}
           </p>
-          <span className="text-[10px] sm:text-[11px] font-bold text-rose-600 dark:text-rose-400 mt-0.5 sm:mt-1 block">Salidas ejecutadas</span>
+          <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold text-rose-600 dark:text-rose-400 mt-0.5 sm:mt-1 block">Salidas ejecutadas</span>
         </div>
 
       </div>

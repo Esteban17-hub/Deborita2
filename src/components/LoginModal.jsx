@@ -157,7 +157,7 @@ export default function LoginModal({
                   <ShieldAlert className="w-4 h-4 text-indigo-600" />
                   <span>Usuario Maestro: <strong>SuperAdmin</strong></span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                <p className="text-[0.6875rem] text-slate-600 dark:text-slate-400">
                   Acceso con privilegios de creación, autorización de sedes y gestión de usuarios.
                 </p>
               </div>

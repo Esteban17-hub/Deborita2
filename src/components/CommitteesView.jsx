@@ -496,11 +496,11 @@ export default function CommitteesView({
           >
             <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
             <div className="relative z-10">
-              <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-blue-200 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1 sm:mb-2 backdrop-blur-sm">
+              <span className="text-[0.625rem] sm:text-[0.6875rem] font-extrabold uppercase tracking-widest text-blue-200 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1 sm:mb-2 backdrop-blur-sm">
                 Fondos Internos
               </span>
               <h2 className="text-xl sm:text-3xl font-black text-white mb-0.5 sm:mb-1 tracking-tight">Comités</h2>
-              <p className="text-[11px] sm:text-sm text-blue-100 font-medium opacity-90">Gestión de tesorerías y balances en vivo</p>
+              <p className="text-[0.6875rem] sm:text-sm text-blue-100 font-medium opacity-90">Gestión de tesorerías y balances en vivo</p>
             </div>
 
             {!isReadOnly && canManageCommittees && (
@@ -553,7 +553,7 @@ export default function CommitteesView({
                   </div>
                   
                   <div className="relative z-10">
-                    <span className="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                    <span className="text-[0.5625rem] sm:text-[0.625rem] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                       Saldo Disponible
                     </span>
                     <span className={`text-base sm:text-2xl font-black tracking-tight truncate block ${
@@ -564,11 +564,11 @@ export default function CommitteesView({
                   </div>
 
                   <div className="pt-1.5 sm:pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex justify-between items-center gap-1 mt-auto relative z-10">
-                    <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 font-medium truncate">
+                    <p className="text-[0.625rem] sm:text-[0.6875rem] text-slate-600 dark:text-slate-400 font-medium truncate">
                       <span className="hidden sm:inline">Tesorero: </span>
                       <span className="text-slate-900 dark:text-slate-200 font-bold">{c.treasurer || 'Sin asignar'}</span>
                     </p>
-                    <span className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300 ${themeStyle.arrowHoverBg} group-hover:text-white group-hover:border-transparent transition-all duration-200 font-bold text-[10px] shrink-0`}>
+                    <span className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-300 ${themeStyle.arrowHoverBg} group-hover:text-white group-hover:border-transparent transition-all duration-200 font-bold text-[0.625rem] shrink-0`}>
                       →
                     </span>
                   </div>
@@ -588,7 +588,7 @@ export default function CommitteesView({
             
             <button
               onClick={() => setViewMode('list')}
-              className="text-[11px] sm:text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline transition-colors flex items-center gap-1.5"
+              className="text-[0.6875rem] sm:text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline transition-colors flex items-center gap-1.5"
             >
               ← Volver al listado de comités
             </button>
@@ -626,19 +626,19 @@ export default function CommitteesView({
                     </div>
                   )}
                 </div>
-                <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 font-medium mt-1 sm:mt-2">
+                <p className="text-[0.6875rem] sm:text-xs text-slate-600 dark:text-slate-400 font-medium mt-1 sm:mt-2">
                   Tesorero: <span className="font-extrabold text-slate-900 dark:text-slate-200">{activeCommittee.treasurer || 'Sin asignar'}</span>
                 </p>
               </div>
 
               <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 flex-wrap w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/70 dark:border-slate-700/60">
                 <div className="text-left sm:text-right">
-                  <span className="text-[9px] sm:text-[10px] font-black text-slate-500 dark:text-slate-400 block uppercase tracking-wider sm:mb-1">Saldo Disponible</span>
+                  <span className="text-[0.5625rem] sm:text-[0.625rem] font-black text-slate-500 dark:text-slate-400 block uppercase tracking-wider sm:mb-1">Saldo Disponible</span>
                   <p className={`text-xl sm:text-3xl lg:text-4xl font-black tracking-tight ${activeBalance < 0 ? 'text-rose-600 dark:text-rose-400 animate-pulse' : 'text-slate-900 dark:text-white'}`}>
                     {formatCurrency(activeBalance)}
                   </p>
                   {activeBalance < 0 && (
-                    <span className="text-[9px] sm:text-[10px] font-bold text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-500/10 px-2 py-0.5 rounded-full inline-block mt-0.5">
+                    <span className="text-[0.5625rem] sm:text-[0.625rem] font-bold text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-500/10 px-2 py-0.5 rounded-full inline-block mt-0.5">
                       ⚠️ Saldo Negativo Permitido
                     </span>
                   )}
@@ -647,7 +647,7 @@ export default function CommitteesView({
                 {!isReadOnly && (
                   <button
                     onClick={handleOpenCreateMovement}
-                    className={`flex items-center justify-center gap-1.5 px-3.5 py-2 sm:px-6 sm:py-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r ${activeTheme.btnGradient} font-black text-[11px] sm:text-xs shadow-md sm:shadow-lg transition-all active:scale-95`}
+                    className={`flex items-center justify-center gap-1.5 px-3.5 py-2 sm:px-6 sm:py-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r ${activeTheme.btnGradient} font-black text-[0.6875rem] sm:text-xs shadow-md sm:shadow-lg transition-all active:scale-95`}
                   >
                     <ArrowRightLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     <span>Nuevo Movimiento</span>
@@ -725,20 +725,20 @@ export default function CommitteesView({
                         <span className="truncate">Movimientos ({sortedMovements.length}/{committeeMovements.length})</span>
                       </h3>
                       {movSelectedMonth !== 'ALL' && (
-                        <p className="text-[10px] sm:text-xs text-blue-700 dark:text-blue-300 font-bold mt-0.5 truncate">
+                        <p className="text-[0.625rem] sm:text-xs text-blue-700 dark:text-blue-300 font-bold mt-0.5 truncate">
                           🗓️ <strong className="uppercase">{monthsList.find(m => m.code === movSelectedMonth)?.name}</strong> (1 al 31)
                         </p>
                       )}
                     </div>
 
                     <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
-                      <span className="px-2 py-1 sm:px-3.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-950 dark:text-emerald-200 font-black text-[10px] sm:text-xs border border-emerald-300 dark:border-emerald-800 text-center truncate">
+                      <span className="px-2 py-1 sm:px-3.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-950 dark:text-emerald-200 font-black text-[0.625rem] sm:text-xs border border-emerald-300 dark:border-emerald-800 text-center truncate">
                         <span className="hidden sm:inline">💰 Ingresos: </span>+{formatCurrency(filteredIngresos)}
                       </span>
-                      <span className="px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 font-bold text-[10px] sm:text-xs border border-rose-200 dark:border-rose-800 text-center truncate">
+                      <span className="px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 font-bold text-[0.625rem] sm:text-xs border border-rose-200 dark:border-rose-800 text-center truncate">
                         <span className="hidden sm:inline">Egresos: </span>-{formatCurrency(filteredEgresos)}
                       </span>
-                      <span className="px-2 py-1 sm:px-3.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-950 dark:text-blue-200 font-black text-[10px] sm:text-xs border border-blue-300 dark:border-blue-800 text-center truncate">
+                      <span className="px-2 py-1 sm:px-3.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-950 dark:text-blue-200 font-black text-[0.625rem] sm:text-xs border border-blue-300 dark:border-blue-800 text-center truncate">
                         <span className="hidden sm:inline">Neto: </span>{formatCurrency(filteredNeto)}
                       </span>
                     </div>
@@ -747,7 +747,7 @@ export default function CommitteesView({
                   {/* BARRA DESTACADA DE EXPORTACIÓN Y COMPARTIR */}
                   <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-slate-800/90 dark:to-blue-950/40 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-blue-200/90 dark:border-blue-900/50 shadow-xs">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] sm:text-xs font-black uppercase text-blue-950 dark:text-blue-200 flex items-center gap-1">
+                      <span className="text-[0.625rem] sm:text-xs font-black uppercase text-blue-950 dark:text-blue-200 flex items-center gap-1">
                         📤 Exportar (1-31):
                       </span>
                     </div>
@@ -765,7 +765,7 @@ export default function CommitteesView({
                           }));
                           exportToExcel(exportData, `Reporte_${activeCommittee.name.replace(/\s+/g, '_')}`);
                         }}
-                        className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] sm:text-xs shadow-sm transition-all cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[0.625rem] sm:text-xs shadow-sm transition-all cursor-pointer"
                         title="Descargar reporte en Excel (.csv)"
                       >
                         <FileSpreadsheet className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -786,7 +786,7 @@ export default function CommitteesView({
                             totals: { income: filteredIngresos, expense: filteredEgresos, net: filteredNeto }
                           });
                         }}
-                        className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-black text-[10px] sm:text-xs shadow-sm transition-all cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white font-black text-[0.625rem] sm:text-xs shadow-sm transition-all cursor-pointer"
                         title="Imprimir reporte membretado / Guardar en PDF"
                       >
                         <Printer className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -807,7 +807,7 @@ export default function CommitteesView({
                             totals: { income: filteredIngresos, expense: filteredEgresos, net: filteredNeto }
                           });
                         }}
-                        className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[10px] sm:text-xs shadow-sm transition-all cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[0.625rem] sm:text-xs shadow-sm transition-all cursor-pointer"
                         title="Compartir reporte por WhatsApp"
                       >
                         <Share2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -828,7 +828,7 @@ export default function CommitteesView({
                             totals: { income: filteredIngresos, expense: filteredEgresos, net: filteredNeto }
                           });
                         }}
-                        className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[10px] sm:text-xs shadow-sm transition-all cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-[0.625rem] sm:text-xs shadow-sm transition-all cursor-pointer"
                         title="Copiar resumen en texto al portapapeles"
                       >
                         <Copy className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -844,7 +844,7 @@ export default function CommitteesView({
                             setMovSelectedType('ALL');
                             setMovSelectedStatus('ALL');
                           }}
-                          className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 hover:bg-rose-200 font-bold text-[10px] sm:text-xs border border-rose-300 dark:border-rose-800 transition-all cursor-pointer"
+                          className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 hover:bg-rose-200 font-bold text-[0.625rem] sm:text-xs border border-rose-300 dark:border-rose-800 transition-all cursor-pointer"
                         >
                           <X className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                           <span className="hidden sm:inline">Limpiar Filtros</span>
@@ -864,7 +864,7 @@ export default function CommitteesView({
                         placeholder="Buscar concepto o valor..."
                         value={movSearchQuery}
                         onChange={(e) => setMovSearchQuery(e.target.value)}
-                        className="w-full pl-8 sm:pl-9 pr-2.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold text-[11px] sm:text-xs placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full pl-8 sm:pl-9 pr-2.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold text-[0.6875rem] sm:text-xs placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500 outline-none"
                       />
                     </div>
 
@@ -873,7 +873,7 @@ export default function CommitteesView({
                       <select
                         value={movSelectedMonth}
                         onChange={(e) => setMovSelectedMonth(e.target.value)}
-                        className="w-full pl-8 sm:pl-9 pr-2.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-[11px] sm:text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full pl-8 sm:pl-9 pr-2.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-[0.6875rem] sm:text-xs focus:ring-2 focus:ring-blue-500 outline-none"
                       >
                         <option value="ALL">📅 Todos los Meses</option>
                         {monthsList.map(m => (
@@ -886,7 +886,7 @@ export default function CommitteesView({
                       <select
                         value={movSelectedType}
                         onChange={(e) => setMovSelectedType(e.target.value)}
-                        className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-[11px] sm:text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-[0.6875rem] sm:text-xs focus:ring-2 focus:ring-blue-500 outline-none"
                       >
                         <option value="ALL">⚖️ Todos Tipos</option>
                         <option value="INGRESO">🟢 Ingresos (+)</option>
@@ -898,7 +898,7 @@ export default function CommitteesView({
                       <select
                         value={movSelectedStatus}
                         onChange={(e) => setMovSelectedStatus(e.target.value)}
-                        className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-[11px] sm:text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-[0.6875rem] sm:text-xs focus:ring-2 focus:ring-blue-500 outline-none"
                       >
                         <option value="ALL">🛡️ Todos Estados</option>
                         <option value="ACTIVE">✅ Activos</option>
@@ -910,7 +910,7 @@ export default function CommitteesView({
 
                   {/* Tabla / Lista Móvil Compacta de Movimientos */}
                   {filteredMovements.length === 0 ? (
-                    <div className="text-center py-6 sm:py-10 text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs font-bold bg-slate-50 dark:bg-slate-800/50 rounded-xl sm:rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                    <div className="text-center py-6 sm:py-10 text-slate-500 dark:text-slate-400 text-[0.6875rem] sm:text-xs font-bold bg-slate-50 dark:bg-slate-800/50 rounded-xl sm:rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
                       No se encontraron movimientos con los filtros aplicados.
                     </div>
                   ) : (
@@ -921,10 +921,10 @@ export default function CommitteesView({
                           <div key={mov.id} className={`px-2.5 py-2 space-y-0.5 ${mov.annulled ? 'opacity-60 bg-slate-50/70 dark:bg-slate-800/30' : ''}`}>
                             <div className="flex items-center justify-between gap-1.5">
                               <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 shrink-0">
+                                <span className="text-[0.625rem] font-bold text-slate-600 dark:text-slate-300 shrink-0">
                                   {formatDate(mov.date)}
                                 </span>
-                                <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-black shrink-0 ${
+                                <span className={`px-1.5 py-0.5 rounded-full text-[0.5625rem] font-black shrink-0 ${
                                   mov.type === 'INGRESO'
                                     ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
                                     : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
@@ -932,7 +932,7 @@ export default function CommitteesView({
                                   {mov.type === 'INGRESO' ? 'ING' : 'EGR'}
                                 </span>
                                 {mov.annulled && (
-                                  <span className="inline-flex items-center gap-0.5 text-[9px] font-black text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 px-1.5 py-0.5 rounded-full shrink-0">
+                                  <span className="inline-flex items-center gap-0.5 text-[0.5625rem] font-black text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 px-1.5 py-0.5 rounded-full shrink-0">
                                     Anulado
                                   </span>
                                 )}
@@ -968,11 +968,11 @@ export default function CommitteesView({
                               </div>
                             </div>
 
-                            <p className={`text-[11px] font-semibold text-slate-800 dark:text-slate-100 leading-snug break-words ${mov.annulled ? 'line-through text-slate-400' : ''}`}>
+                            <p className={`text-[0.6875rem] font-semibold text-slate-800 dark:text-slate-100 leading-snug break-words ${mov.annulled ? 'line-through text-slate-400' : ''}`}>
                               {mov.description || 'Sin descripción'}
                             </p>
                             {mov.annulled && (
-                              <p className="text-[9px] text-rose-600 dark:text-rose-400 font-bold italic">
+                              <p className="text-[0.5625rem] text-rose-600 dark:text-rose-400 font-bold italic">
                                 Motivo: {mov.annulReason}
                               </p>
                             )}
@@ -980,12 +980,12 @@ export default function CommitteesView({
                         ))}
 
                         {/* Pie de Totales Móvil Compacto */}
-                        <div className="bg-slate-100/90 dark:bg-slate-800/90 px-2.5 py-2 flex items-center justify-between gap-2 text-[10px]">
+                        <div className="bg-slate-100/90 dark:bg-slate-800/90 px-2.5 py-2 flex items-center justify-between gap-2 text-[0.625rem]">
                           <div>
                             <span className="font-black uppercase text-slate-700 dark:text-slate-200 block">
                               TOTAL ({sortedMovements.length})
                             </span>
-                            <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">
+                            <span className="text-[0.5625rem] font-semibold text-slate-500 dark:text-slate-400">
                               Ing +{formatCurrency(filteredIngresos)} / Egr -{formatCurrency(filteredEgresos)}
                             </span>
                           </div>
@@ -999,7 +999,7 @@ export default function CommitteesView({
                       <div className="hidden sm:block overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
                         <table className="w-full text-left text-xs whitespace-nowrap">
                           <thead>
-                            <tr className="bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-black uppercase tracking-wider text-[11px]">
+                            <tr className="bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-black uppercase tracking-wider text-[0.6875rem]">
                               <th className="py-2.5 px-3">Fecha</th>
                               <th className="py-2.5 px-3">Tipo</th>
                               <th className="py-2.5 px-3">Descripción</th>
@@ -1015,7 +1015,7 @@ export default function CommitteesView({
                                   {formatDate(mov.date)}
                                 </td>
                                 <td className="py-2.5 px-3 font-extrabold">
-                                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] tracking-wide font-black ${
+                                  <span className={`px-2.5 py-0.5 rounded-full text-[0.625rem] tracking-wide font-black ${
                                     mov.type === 'INGRESO'
                                       ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
                                       : 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800'
@@ -1028,7 +1028,7 @@ export default function CommitteesView({
                                     {mov.description || 'Sin descripción'}
                                   </span>
                                   {mov.annulled && (
-                                    <p className="text-[10px] text-rose-600 dark:text-rose-400 font-bold italic mt-0.5">
+                                    <p className="text-[0.625rem] text-rose-600 dark:text-rose-400 font-bold italic mt-0.5">
                                       Motivo anulación: {mov.annulReason}
                                     </p>
                                   )}
@@ -1042,11 +1042,11 @@ export default function CommitteesView({
                                 </td>
                                 <td className="py-2.5 px-3 text-center">
                                   {mov.annulled ? (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-black text-rose-800 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 px-2 py-0.5 rounded-full">
+                                    <span className="inline-flex items-center gap-1 text-[0.625rem] font-black text-rose-800 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 px-2 py-0.5 rounded-full">
                                       <Ban className="w-3 h-3 text-rose-600" /> Anulado
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-black text-blue-800 dark:text-blue-300 bg-blue-100 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-800 px-2 py-0.5 rounded-full">
+                                    <span className="inline-flex items-center gap-1 text-[0.625rem] font-black text-blue-800 dark:text-blue-300 bg-blue-100 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-800 px-2 py-0.5 rounded-full">
                                       <CheckCircle className="w-3 h-3 text-blue-600" /> Activo
                                     </span>
                                   )}
@@ -1088,7 +1088,7 @@ export default function CommitteesView({
                               </td>
                               <td className={`py-2.5 px-3 text-right font-black text-sm ${filteredNeto >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
                                 {formatCurrency(filteredNeto)}
-                                <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                                <div className="text-[0.625rem] font-bold text-slate-500 dark:text-slate-400">
                                   (Ing: +{formatCurrency(filteredIngresos)} / Egr: -{formatCurrency(filteredEgresos)})
                                 </div>
                               </td>
@@ -1129,7 +1129,7 @@ export default function CommitteesView({
 
             <form onSubmit={handleSaveCommittee} className="space-y-3 sm:space-y-4">
               <div>
-                <label className="block text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-[0.6875rem] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   Nombre del Comité *
                 </label>
                 <input
@@ -1143,7 +1143,7 @@ export default function CommitteesView({
               </div>
 
               <div>
-                <label className="block text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                <label className="block text-[0.6875rem] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
                   Tesorero(a) o Responsable a Cargo
                 </label>
                 <input
@@ -1225,7 +1225,7 @@ export default function CommitteesView({
               />
 
               <div>
-                <label className="block text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Descripción / Concepto *</label>
+                <label className="block text-[0.6875rem] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Descripción / Concepto *</label>
                 <input
                   type="text"
                   value={movementDescription}
@@ -1237,7 +1237,7 @@ export default function CommitteesView({
               </div>
 
               <div>
-                <label className="block text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Fecha</label>
+                <label className="block text-[0.6875rem] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Fecha</label>
                 <input
                   type="date"
                   value={movementDate}
@@ -1275,11 +1275,11 @@ export default function CommitteesView({
               <ShieldAlert className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
               <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Anular Movimiento Contable</h3>
             </div>
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-[0.6875rem] sm:text-xs text-slate-500 dark:text-slate-400">
               Esta acción no borra el registro, pero descontará el saldo del comité y marcará el movimiento como anulado para mantener la trazabilidad.
             </p>
             <div>
-              <label className="block text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Motivo de Anulación *</label>
+              <label className="block text-[0.6875rem] sm:text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Motivo de Anulación *</label>
               <textarea
                 value={annulModalState.reason}
                 onChange={(e) => setAnnulModalState({ ...annulModalState, reason: e.target.value })}

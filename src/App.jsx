@@ -67,13 +67,28 @@ export default function App() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [connectedUsers, setConnectedUsers] = useState(1);
 
-  // Estado de Tema y Responsive
+  // Estado de Tema, Zoom y Responsive
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('deborita_theme');
     if (saved && saved.includes('dark')) return 'modern-light'; // Forzar migración a claro
     return saved || 'modern-light';
   });
+  const [zoomLevel, setZoomLevel] = useState(() => {
+    const saved = Number(localStorage.getItem('deborita_zoom'));
+    return Number.isFinite(saved) && saved >= 75 && saved <= 140 ? saved : 100;
+  });
   const isMobile = useMediaQuery('(max-width: 768px)');
+
+  useEffect(() => {
+    // Aplicar Zoom global basado en raíz rem para reacomodar todo el diseño responsivamente
+    const root = document.documentElement;
+    if (zoomLevel === 100) {
+      root.style.fontSize = '';
+    } else {
+      root.style.fontSize = `${zoomLevel}%`;
+    }
+    localStorage.setItem('deborita_zoom', String(zoomLevel));
+  }, [zoomLevel]);
 
   useEffect(() => {
     // Aplicar Tema al DOM
@@ -956,6 +971,8 @@ export default function App() {
         connectedUsers={connectedUsers}
         theme={theme}
         setTheme={setTheme}
+        zoomLevel={zoomLevel}
+        setZoomLevel={setZoomLevel}
         isMobile={isMobile}
         onLogout={() => {
           clearAuthSession();
@@ -975,7 +992,7 @@ export default function App() {
       />
 
       {/* Menú de Navegación por Pestañas (Desktop / Tablet) */}
-      <nav aria-label="Navegación principal" className="hidden sm:block bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-3 py-2.5 sticky top-[61px] z-30 transition-colors shadow-sm">
+      <nav aria-label="Navegación principal" className="hidden sm:block bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-3 py-2.5 sticky top-[3.875rem] z-30 transition-colors shadow-sm">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 overflow-x-auto scrollbar-none py-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -1154,7 +1171,7 @@ export default function App() {
       {/* Footer */}
       <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pt-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:py-4 px-4 text-center text-xs text-slate-500">
         <p className="font-semibold">Deborita Gestión Local - Sistema de Administración Financiera Congregacional</p>
-        <p className="text-[11px] text-slate-400 mt-0.5">Soporte Offline-First con sincronización en la nube e IndexedDB local</p>
+        <p className="text-[0.6875rem] text-slate-400 mt-0.5">Soporte Offline-First con sincronización en la nube e IndexedDB local</p>
       </footer>
 
       {/* Menú desplegable "Más" para móvil */}
@@ -1170,7 +1187,7 @@ export default function App() {
             className="fixed bottom-[calc(60px+env(safe-area-inset-bottom,0px)+8px)] inset-x-3 z-50 sm:hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl p-2 space-y-1 animate-fade-in"
           >
             <div className="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Más módulos
               </span>
             </div>
@@ -1256,7 +1273,7 @@ export default function App() {
                   />
                 </span>
                 <span
-                  className={`text-[10.5px] leading-tight mt-0.5 truncate max-w-full ${
+                  className={`text-[0.65625rem] leading-tight mt-0.5 truncate max-w-full ${
                     isActive
                       ? 'font-bold text-blue-800 dark:text-blue-400'
                       : 'font-medium text-slate-600 dark:text-slate-400'
@@ -1296,7 +1313,7 @@ export default function App() {
                 />
               </span>
               <span
-                className={`text-[10.5px] leading-tight mt-0.5 truncate max-w-full ${
+                className={`text-[0.65625rem] leading-tight mt-0.5 truncate max-w-full ${
                   isMobileOverflowActive || isMobileMoreOpen
                     ? 'font-bold text-blue-800 dark:text-blue-400'
                     : 'font-medium text-slate-600 dark:text-slate-400'

@@ -123,11 +123,11 @@ export default function DashboardView({
           {/* Subtle background tech glow */}
           <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
           <div className="relative z-10">
-            <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-blue-200 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1 sm:mb-2 backdrop-blur-sm">
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-extrabold uppercase tracking-widest text-blue-200 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1 sm:mb-2 backdrop-blur-sm">
               Panel Administrativo
             </span>
             <h2 className="text-lg sm:text-3xl font-black text-white tracking-tight mb-0.5 sm:mb-1">¡Bienvenido a {congregationName}!</h2>
-            <p className="text-[11px] sm:text-sm text-blue-100 font-medium opacity-90">Gestión financiera centralizada en tiempo real</p>
+            <p className="text-[0.6875rem] sm:text-sm text-blue-100 font-medium opacity-90">Gestión financiera centralizada en tiempo real</p>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 relative z-10 w-full sm:w-auto">
             <button
@@ -168,7 +168,7 @@ export default function DashboardView({
           title="Ver Módulo de Comités"
         >
           <div className="flex items-center justify-between mb-2 sm:mb-4">
-            <span className="text-[10px] sm:text-[11px] font-extrabold text-blue-900 dark:text-blue-200 uppercase tracking-wider">
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-extrabold text-blue-900 dark:text-blue-200 uppercase tracking-wider">
               Saldo Comités
             </span>
             <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-sm sm:shadow-md shadow-blue-500/30 group-hover:scale-110 transition-transform">
@@ -179,10 +179,10 @@ export default function DashboardView({
             {formatCurrency(totalBalance)}
           </p>
           <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-blue-200/60 dark:border-blue-900/40 flex items-center justify-between">
-            <span className="text-[10px] sm:text-[11px] font-bold text-blue-700 dark:text-blue-400 hidden sm:flex items-center gap-1">
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold text-blue-700 dark:text-blue-400 hidden sm:flex items-center gap-1">
               Consolidado actual
             </span>
-            <span className="text-[10.5px] sm:text-xs font-black text-blue-700 dark:text-blue-400 group-hover:translate-x-1 transition-transform">
+            <span className="text-[0.65625rem] sm:text-xs font-black text-blue-700 dark:text-blue-400 group-hover:translate-x-1 transition-transform">
               Ver detalles →
             </span>
           </div>
@@ -195,7 +195,7 @@ export default function DashboardView({
           title="Ver Módulo de Ofrendas"
         >
           <div className="flex items-center justify-between mb-2 sm:mb-4">
-            <span className="text-[10px] sm:text-[11px] font-extrabold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-extrabold text-amber-900 dark:text-amber-200 uppercase tracking-wider">
               Ofrendas mes
             </span>
             <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-sm sm:shadow-md shadow-amber-500/30 group-hover:scale-110 transition-transform">
@@ -206,10 +206,10 @@ export default function DashboardView({
             {formatCurrency(currentMonthOfferings)}
           </p>
           <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-amber-200/60 dark:border-amber-900/40 flex items-center justify-between">
-            <span className="text-[10px] sm:text-[11px] font-bold text-amber-700 dark:text-amber-400 hidden sm:flex items-center gap-1">
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold text-amber-700 dark:text-amber-400 hidden sm:flex items-center gap-1">
               Recaudado este mes
             </span>
-            <span className="text-[10.5px] sm:text-xs font-black text-amber-700 dark:text-amber-400 group-hover:translate-x-1 transition-transform">
+            <span className="text-[0.65625rem] sm:text-xs font-black text-amber-700 dark:text-amber-400 group-hover:translate-x-1 transition-transform">
               Ver detalles →
             </span>
           </div>
@@ -222,7 +222,7 @@ export default function DashboardView({
           title="Ver Módulo de Comités"
         >
           <div className="flex items-center justify-between mb-2 sm:mb-4">
-            <span className="text-[10px] sm:text-[11px] font-extrabold text-emerald-900 dark:text-emerald-200 uppercase tracking-wider">
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-extrabold text-emerald-900 dark:text-emerald-200 uppercase tracking-wider">
               Ingresos
             </span>
             <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm sm:shadow-md shadow-emerald-500/30 group-hover:scale-110 transition-transform">
@@ -233,10 +233,10 @@ export default function DashboardView({
             {formatCurrency(currentMonthIncomes)}
           </p>
           <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-emerald-200/60 dark:border-emerald-900/40 flex items-center justify-between">
-            <span className="text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hidden sm:flex items-center gap-1">
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold text-emerald-700 dark:text-emerald-400 hidden sm:flex items-center gap-1">
               Entradas del mes
             </span>
-            <span className="text-[10.5px] sm:text-xs font-black text-emerald-700 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">
+            <span className="text-[0.65625rem] sm:text-xs font-black text-emerald-700 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">
               Ver detalles →
             </span>
           </div>
@@ -249,7 +249,7 @@ export default function DashboardView({
           title="Ver Módulo de Comités"
         >
           <div className="flex items-center justify-between mb-2 sm:mb-4">
-            <span className="text-[10px] sm:text-[11px] font-extrabold text-rose-900 dark:text-rose-200 uppercase tracking-wider">
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-extrabold text-rose-900 dark:text-rose-200 uppercase tracking-wider">
               Egresos
             </span>
             <div className="w-8 h-8 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-sm sm:shadow-md shadow-rose-500/30 group-hover:scale-110 transition-transform">
@@ -260,10 +260,10 @@ export default function DashboardView({
             {formatCurrency(currentMonthExpenses)}
           </p>
           <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-rose-200/60 dark:border-rose-900/40 flex items-center justify-between">
-            <span className="text-[10px] sm:text-[11px] font-bold text-rose-700 dark:text-rose-400 hidden sm:flex items-center gap-1">
+            <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold text-rose-700 dark:text-rose-400 hidden sm:flex items-center gap-1">
               Salidas del mes
             </span>
-            <span className="text-[10.5px] sm:text-xs font-black text-rose-700 dark:text-rose-400 group-hover:translate-x-1 transition-transform">
+            <span className="text-[0.65625rem] sm:text-xs font-black text-rose-700 dark:text-rose-400 group-hover:translate-x-1 transition-transform">
               Ver detalles →
             </span>
           </div>
@@ -280,12 +280,12 @@ export default function DashboardView({
             </div>
             <div>
               <h3 className="text-xs sm:text-base font-black text-slate-900 dark:text-white">Resumen por Comités</h3>
-              <p className="text-[11px] text-slate-500 hidden sm:block">Distribución de saldos activos por departamento</p>
+              <p className="text-[0.6875rem] text-slate-500 hidden sm:block">Distribución de saldos activos por departamento</p>
             </div>
           </div>
           <button
             onClick={() => onSelectTab('committees')}
-            className="text-[11px] sm:text-xs font-black text-blue-600 dark:text-blue-400 hover:underline transition-colors flex items-center gap-1"
+            className="text-[0.6875rem] sm:text-xs font-black text-blue-600 dark:text-blue-400 hover:underline transition-colors flex items-center gap-1"
           >
             Ver todos →
           </button>
@@ -305,24 +305,24 @@ export default function DashboardView({
                 <div className={`absolute top-0 left-0 right-0 h-1 ${theme.topBar} transition-all duration-200 group-hover:h-1.5`} />
 
                 <div className="flex items-center gap-1.5 sm:gap-2 mb-1.5 sm:mb-2 pt-0.5">
-                  <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-br ${theme.bg} text-white flex items-center justify-center font-black text-[11px] sm:text-xs shadow-xs shrink-0`}>
+                  <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-br ${theme.bg} text-white flex items-center justify-center font-black text-[0.6875rem] sm:text-xs shadow-xs shrink-0`}>
                     {com.name.charAt(0)}
                   </div>
-                  <span className="text-[11px] sm:text-xs font-black text-slate-900 dark:text-slate-100 truncate flex-1 group-hover:text-slate-950 dark:group-hover:text-white transition-colors">
+                  <span className="text-[0.6875rem] sm:text-xs font-black text-slate-900 dark:text-slate-100 truncate flex-1 group-hover:text-slate-950 dark:group-hover:text-white transition-colors">
                     {com.name}
                   </span>
                 </div>
-                <span className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
+                <span className="text-[0.5625rem] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block">
                   Saldo
                 </span>
                 <p className={`text-sm sm:text-xl font-black tracking-tight ${com.balance < 0 ? 'text-rose-600 dark:text-rose-400' : theme.balanceColor || 'text-slate-900 dark:text-white'}`}>
                   {formatCurrency(com.balance)}
                 </p>
                 <div className="pt-1.5 mt-1.5 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-1">
-                  <p className="text-[9.5px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate">
+                  <p className="text-[0.59375rem] sm:text-[0.625rem] text-slate-500 dark:text-slate-400 font-medium truncate">
                     <span className="text-slate-800 dark:text-slate-200 font-bold">{com.treasurer || 'Sin asignar'}</span>
                   </p>
-                  <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 ${theme.arrowHoverBg} group-hover:text-white group-hover:border-transparent transition-all duration-200 font-bold text-[9px] shrink-0`}>
+                  <span className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 ${theme.arrowHoverBg} group-hover:text-white group-hover:border-transparent transition-all duration-200 font-bold text-[0.5625rem] shrink-0`}>
                     →
                   </span>
                 </div>

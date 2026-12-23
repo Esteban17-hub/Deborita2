@@ -293,7 +293,7 @@ export default function ProjectsView({
       >
         <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
         <div className="relative z-10">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-indigo-200 bg-white/15 px-3 py-1 rounded-full inline-block mb-2 backdrop-blur-sm">
+          <span className="text-[0.6875rem] font-extrabold uppercase tracking-widest text-indigo-200 bg-white/15 px-3 py-1 rounded-full inline-block mb-2 backdrop-blur-sm">
             Recaudación y Metas
           </span>
           <h2 className={`${isMobile ? 'text-2xl' : 'text-3xl'} font-black text-white mb-1 tracking-tight`}>Proyectos en Curso</h2>
@@ -383,7 +383,7 @@ export default function ProjectsView({
                 ) : (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="font-extrabold text-slate-900 dark:text-white">Desde {formatDate(activeProject.startDate)}</span>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] ${activeTheme.headerBadge} font-black uppercase tracking-wider`}>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[0.625rem] ${activeTheme.headerBadge} font-black uppercase tracking-wider`}>
                       🔓 Abierto / Continuo
                     </span>
                   </span>
@@ -407,14 +407,14 @@ export default function ProjectsView({
             
             {/* Meta Económica */}
             <div className={`md:col-span-3 p-5 rounded-2xl ${activeTheme.metaBg} flex flex-col justify-center shadow-sm`}>
-              <span className={`text-[11px] font-black ${activeTheme.metaText} uppercase tracking-wider block`}>
+              <span className={`text-[0.6875rem] font-black ${activeTheme.metaText} uppercase tracking-wider block`}>
                 🎯 Meta Económica
               </span>
               <p className={`text-xl sm:text-2xl font-black ${activeTheme.metaNum} mt-2`}>
                 {goal > 0 ? formatCurrency(goal) : 'Recaudación Libre'}
               </p>
               {goal <= 0 && (
-                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                <span className="text-[0.625rem] font-bold text-slate-500 dark:text-slate-400 mt-0.5">
                   Sin límite económico fijo
                 </span>
               )}
@@ -427,7 +427,7 @@ export default function ProjectsView({
                   <span className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
                   TOTAL RECAUDADO
                 </span>
-                <span className="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-200/80 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700">
+                <span className="px-3 py-1 rounded-full text-[0.6875rem] font-black bg-emerald-200/80 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700">
                   {activeProjectVotes.length} {activeProjectVotes.length === 1 ? 'voto' : 'votos'}
                 </span>
               </div>
@@ -436,7 +436,7 @@ export default function ProjectsView({
                   {formatCurrency(totalRaised)}
                 </p>
               </div>
-              <div className="flex items-center justify-between text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+              <div className="flex items-center justify-between text-[0.6875rem] font-bold text-emerald-800 dark:text-emerald-300">
                 <span>{goal > 0 ? 'Progreso alcanzado' : 'Estado de recaudación'}</span>
                 <span className="text-sm font-black text-emerald-700 dark:text-emerald-300">
                   {goal > 0 ? `${progressPercent}%` : '🔓 Activo Continuo'}
@@ -446,14 +446,14 @@ export default function ProjectsView({
 
             {/* Faltante para la Meta */}
             <div className="md:col-span-3 p-5 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/50 flex flex-col justify-center shadow-sm">
-              <span className="text-[11px] font-black text-rose-900 dark:text-rose-200 uppercase tracking-wider block">
+              <span className="text-[0.6875rem] font-black text-rose-900 dark:text-rose-200 uppercase tracking-wider block">
                 ⏳ Faltante Meta
               </span>
               <p className="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400 mt-2">
                 {goal > 0 ? formatCurrency(remaining) : 'No Aplica'}
               </p>
               {goal <= 0 && (
-                <span className="text-[10px] font-bold text-rose-700/80 dark:text-rose-400/80 mt-0.5">
+                <span className="text-[0.625rem] font-bold text-rose-700/80 dark:text-rose-400/80 mt-0.5">
                   Fondo abierto sin techo
                 </span>
               )}
@@ -548,7 +548,7 @@ export default function ProjectsView({
               <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800">
                 <table className="w-full text-left text-xs whitespace-nowrap">
                   <thead>
-                    <tr className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-black uppercase text-[11px]">
+                    <tr className="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-black uppercase text-[0.6875rem]">
                       <th className="py-3 px-4">Fecha</th>
                       <th className="py-3 px-4">Miembro / Creyente</th>
                       <th className="py-3 px-4 text-right">Monto del Voto</th>
@@ -681,7 +681,7 @@ export default function ProjectsView({
 
                 {hasEndDate ? (
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
+                    <label className="block text-[0.6875rem] font-bold text-slate-600 dark:text-slate-400 uppercase mb-1">
                       Fecha Estimada Fin *
                     </label>
                     <input
@@ -693,7 +693,7 @@ export default function ProjectsView({
                     />
                   </div>
                 ) : (
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 italic">
+                  <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 italic">
                     ℹ️ El proyecto quedará como <strong>Abierto / Continuo</strong> sin fecha límite fija.
                   </p>
                 )}

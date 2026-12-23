@@ -126,7 +126,7 @@ export default function CashCountModal({ isOpen, onClose, onApplyTotal }) {
         {/* Totalizador Destacado Superior */}
         <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white shadow-xl shadow-emerald-600/20 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-200 block">
+            <span className="text-[0.625rem] font-black uppercase tracking-wider text-emerald-200 block">
               Total Conteo en Vivo
             </span>
             <span className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -180,7 +180,7 @@ export default function CashCountModal({ isOpen, onClose, onApplyTotal }) {
                         <span className="text-xs font-black text-slate-800 dark:text-white block">
                           ${denom.toLocaleString()}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-semibold">
+                        <span className="text-[0.625rem] text-slate-400 font-semibold">
                           Billetes de ${denom >= 1000 ? `${denom / 1000}k` : denom}
                         </span>
                       </div>
@@ -213,10 +213,10 @@ export default function CashCountModal({ isOpen, onClose, onApplyTotal }) {
 
                         {/* Total calculado debajo de la cantidad */}
                         <div className="text-right">
-                          <span className={`text-[11px] font-black transition-all ${
+                          <span className={`text-[0.6875rem] font-black transition-all ${
                             qty > 0 
                               ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800 inline-block' 
-                              : 'text-slate-400 dark:text-slate-600 text-[10px]'
+                              : 'text-slate-400 dark:text-slate-600 text-[0.625rem]'
                           }`}>
                             = {formatCurrency(subtotal)}
                           </span>
@@ -248,7 +248,7 @@ export default function CashCountModal({ isOpen, onClose, onApplyTotal }) {
                         <span className="text-xs font-black text-slate-800 dark:text-white block">
                           ${denom.toLocaleString()}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-semibold">
+                        <span className="text-[0.625rem] text-slate-400 font-semibold">
                           Monedas de ${denom}
                         </span>
                       </div>
@@ -281,10 +281,10 @@ export default function CashCountModal({ isOpen, onClose, onApplyTotal }) {
 
                         {/* Total calculado debajo de la cantidad */}
                         <div className="text-right">
-                          <span className={`text-[11px] font-black transition-all ${
+                          <span className={`text-[0.6875rem] font-black transition-all ${
                             qty > 0 
                               ? 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/70 px-2 py-0.5 rounded-md border border-amber-200 dark:border-amber-800 inline-block' 
-                              : 'text-slate-400 dark:text-slate-600 text-[10px]'
+                              : 'text-slate-400 dark:text-slate-600 text-[0.625rem]'
                           }`}>
                             = {formatCurrency(subtotal)}
                           </span>

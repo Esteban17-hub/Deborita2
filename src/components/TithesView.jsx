@@ -637,7 +637,7 @@ export default function TithesView({
       <div className="flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 sm:pb-3 flex-wrap">
         <button
           onClick={() => setActiveTab('calculator')}
-          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[0.6875rem] sm:text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'calculator'
               ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -649,7 +649,7 @@ export default function TithesView({
 
         <button
           onClick={() => setActiveTab('history')}
-          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[0.6875rem] sm:text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'history'
               ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -661,7 +661,7 @@ export default function TithesView({
 
         <button
           onClick={() => setActiveTab('chart')}
-          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[0.6875rem] sm:text-xs font-bold transition-all cursor-pointer ${
             activeTab === 'chart'
               ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -687,7 +687,7 @@ export default function TithesView({
                   <h4 className="text-xs sm:text-sm font-black text-amber-950 dark:text-amber-200">
                     Modo Edición Activo: Liquidación {month}/{year}
                   </h4>
-                  <p className="text-[10.5px] sm:text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                  <p className="text-[0.65625rem] sm:text-[0.6875rem] font-medium text-amber-800 dark:text-amber-300">
                     Modifica cualquier parámetro y se recalcularán automáticamente los saldos.
                   </p>
                 </div>
@@ -712,12 +712,12 @@ export default function TithesView({
                 <h2 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
                   Liquidación de Diezmos
                 </h2>
-                <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                <p className="text-[0.65625rem] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
                   Cálculo y distribución del diezmo según normativa
                 </p>
               </div>
             </div>
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl shrink-0">
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[0.6875rem] font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl shrink-0">
               <Calculator className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               Módulo Contable
             </span>
@@ -746,7 +746,7 @@ export default function TithesView({
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                   {/* Mes */}
                   <div>
-                    <label className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <Calendar className="w-3 h-3 text-slate-500" />
                       <span>Mes</span>
                     </label>
@@ -772,7 +772,7 @@ export default function TithesView({
 
                   {/* Año */}
                   <div>
-                    <label className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <Calendar className="w-3 h-3 text-slate-500" />
                       <span>Año</span>
                     </label>
@@ -788,7 +788,7 @@ export default function TithesView({
 
                   {/* Pastor Titular */}
                   <div className="col-span-2 lg:col-span-1">
-                    <label className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <UserCheck className="w-3 h-3 text-slate-500" />
                       <span>Pastor Titular</span>
                     </label>
@@ -806,7 +806,7 @@ export default function TithesView({
                 {/* Fila 2: SMLV Vigente y % Aporte Tesorería Nacional */}
                 <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   <div>
-                    <label className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <Coins className="w-3 h-3 text-slate-500" />
                       <span>SMLV Vigente</span>
                     </label>
@@ -826,7 +826,7 @@ export default function TithesView({
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <Percent className="w-3 h-3 text-slate-500" />
                       <span className="truncate">Tesorería Nacional</span>
                     </label>
@@ -860,7 +860,7 @@ export default function TithesView({
                       Diezmo Bruto Recaudado
                     </h4>
                   </div>
-                  <span className="text-[10px] font-bold bg-white/20 text-white px-2.5 py-0.5 rounded-full shrink-0 border border-white/25">
+                  <span className="text-[0.625rem] font-bold bg-white/20 text-white px-2.5 py-0.5 rounded-full shrink-0 border border-white/25">
                     100% Base
                   </span>
                 </div>
@@ -891,7 +891,7 @@ export default function TithesView({
                       <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                         Envío Tesorería Nacional
                       </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-[0.625rem] text-slate-500 dark:text-slate-400 truncate">
                         {nationalPercentage}% del diezmo bruto
                       </p>
                     </div>
@@ -936,14 +936,14 @@ export default function TithesView({
                               setIsPointManuallyEdited(false);
                               setCorrectedPointInput('');
                             }}
-                            className="text-[9.5px] font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-800 cursor-pointer"
+                            className="text-[0.59375rem] font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-800 cursor-pointer"
                             title="Restablecer al punto calculado automático"
                           >
                             ↺ Auto ({calculatedPoint.toFixed(3)})
                           </button>
                         )}
                       </div>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-[0.625rem] text-slate-500 dark:text-slate-400 truncate">
                         Neto ÷ SMLV
                       </p>
                     </div>
@@ -962,7 +962,7 @@ export default function TithesView({
                       className="w-14 sm:w-16 bg-transparent font-black text-amber-900 dark:text-amber-200 text-xs sm:text-sm font-mono text-right outline-none"
                       placeholder={calculatedPoint.toFixed(3)}
                     />
-                    <span className="font-mono font-bold text-[10px] sm:text-xs text-amber-800 dark:text-amber-300 ml-1">
+                    <span className="font-mono font-bold text-[0.625rem] sm:text-xs text-amber-800 dark:text-amber-300 ml-1">
                       %
                     </span>
                   </div>
@@ -978,7 +978,7 @@ export default function TithesView({
                       <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                         Aporte del Pastor al Fondo Local
                       </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-[0.625rem] text-slate-500 dark:text-slate-400 truncate">
                         Neto × {activeCorrectedPoint.toFixed(3)}%
                       </p>
                     </div>
@@ -1000,7 +1000,7 @@ export default function TithesView({
                     <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
                       Donación Pastor
                     </h4>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                    <p className="text-[0.625rem] text-slate-500 dark:text-slate-400 truncate">
                       Neto - Aporte Fondo Local
                     </p>
                   </div>
@@ -1025,7 +1025,7 @@ export default function TithesView({
                   <h4 className="text-xs font-black text-white leading-tight">
                     Resumen Oficial de la Liquidación
                   </h4>
-                  <p className="text-[10px] text-indigo-200 font-medium">
+                  <p className="text-[0.625rem] text-indigo-200 font-medium">
                     {getFullMonthName(month)} / {year} · {pastorName || 'Pastor Titular'}
                   </p>
                 </div>
@@ -1033,19 +1033,19 @@ export default function TithesView({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 flex-1 sm:text-right">
                 <div>
-                  <span className="text-[9.5px] font-bold text-purple-200 block">Bruto</span>
+                  <span className="text-[0.59375rem] font-bold text-purple-200 block">Bruto</span>
                   <span className="text-xs sm:text-sm font-black text-purple-200">{formatCurrency(grossTithe)}</span>
                 </div>
                 <div>
-                  <span className="text-[9.5px] font-bold text-purple-200 block">Envío {nationalPercentage}%</span>
+                  <span className="text-[0.59375rem] font-bold text-purple-200 block">Envío {nationalPercentage}%</span>
                   <span className="text-xs sm:text-sm font-black text-purple-300">{formatCurrency(nationalTreasury)}</span>
                 </div>
                 <div>
-                  <span className="text-[9.5px] font-bold text-indigo-200 block">Aporte Fondo Local</span>
+                  <span className="text-[0.59375rem] font-bold text-indigo-200 block">Aporte Fondo Local</span>
                   <span className="text-xs sm:text-sm font-black text-amber-300">{formatCurrency(localFundAport)}</span>
                 </div>
                 <div>
-                  <span className="text-[9.5px] font-bold text-indigo-200 block">Donación Pastor</span>
+                  <span className="text-[0.59375rem] font-bold text-indigo-200 block">Donación Pastor</span>
                   <span className="text-xs sm:text-sm font-black text-emerald-300">{formatCurrency(pastorAllocation)}</span>
                 </div>
               </div>
@@ -1145,14 +1145,14 @@ export default function TithesView({
                   </div>
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-white/80 dark:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-700 px-2 py-0.5 rounded-full">
+                      <span className="text-[0.625rem] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-white/80 dark:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-700 px-2 py-0.5 rounded-full">
                         Último Mes Liquidado
                       </span>
                       <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
                         {getFullMonthName(latestTithe.month)} de {latestTithe.year}
                       </span>
                     </div>
-                    <p className="text-[10.5px] sm:text-[11px] text-slate-600 dark:text-slate-400 font-medium mt-0.5">
+                    <p className="text-[0.65625rem] sm:text-[0.6875rem] text-slate-600 dark:text-slate-400 font-medium mt-0.5">
                       Pastor Titular: <strong className="text-slate-800 dark:text-slate-200">{latestTithe.pastorName || latestTithe.balanceGroup || pastorName || 'Pastor'}</strong>
                     </p>
                   </div>
@@ -1162,7 +1162,7 @@ export default function TithesView({
                   <button
                     type="button"
                     onClick={() => shareTitheWhatsApp(latestTithe, latestTithe.pastorName || pastorName, congregationName)}
-                    className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[0.6875rem] font-bold flex items-center gap-1 cursor-pointer"
                     title="Compartir último mes por WhatsApp"
                   >
                     <Share2 className="w-3.5 h-3.5" />
@@ -1192,7 +1192,7 @@ export default function TithesView({
                         ]
                       });
                     }}
-                    className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                    className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[0.6875rem] font-bold flex items-center gap-1 cursor-pointer"
                     title="Imprimir comprobante del último mes"
                   >
                     <Printer className="w-3.5 h-3.5" />
@@ -1202,7 +1202,7 @@ export default function TithesView({
                     <button
                       type="button"
                       onClick={() => handleStartEdit(latestTithe)}
-                      className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                      className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[0.6875rem] font-bold flex items-center gap-1 cursor-pointer"
                       title="Editar último mes"
                     >
                       <Pencil className="w-3.5 h-3.5" />
@@ -1214,13 +1214,13 @@ export default function TithesView({
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2">
                 <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-indigo-200/80 dark:border-indigo-800/60">
-                  <span className="text-[9.5px] font-bold uppercase text-indigo-700 dark:text-indigo-300 block">Diezmo Bruto</span>
+                  <span className="text-[0.59375rem] font-bold uppercase text-indigo-700 dark:text-indigo-300 block">Diezmo Bruto</span>
                   <span className="text-xs sm:text-sm font-black text-indigo-950 dark:text-white">
                     {formatCurrency(latestTithe.grossTithe ?? latestTithe.grossIncome ?? 0)}
                   </span>
                 </div>
                 <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-purple-200/80 dark:border-purple-800/60">
-                  <span className="text-[9.5px] font-bold uppercase text-purple-700 dark:text-purple-300 block">
+                  <span className="text-[0.59375rem] font-bold uppercase text-purple-700 dark:text-purple-300 block">
                     Tesorería Nac. ({latestTithe.nationalPercentage || 21}%)
                   </span>
                   <span className="text-xs sm:text-sm font-black text-purple-700 dark:text-purple-300">
@@ -1228,13 +1228,13 @@ export default function TithesView({
                   </span>
                 </div>
                 <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-blue-200/80 dark:border-blue-800/60">
-                  <span className="text-[9.5px] font-bold uppercase text-blue-700 dark:text-blue-300 block">Neto</span>
+                  <span className="text-[0.59375rem] font-bold uppercase text-blue-700 dark:text-blue-300 block">Neto</span>
                   <span className="text-xs sm:text-sm font-black text-blue-900 dark:text-blue-200">
                     {formatCurrency(latestTithe.netIncome || 0)}
                   </span>
                 </div>
                 <div className="p-2 rounded-xl bg-white/90 dark:bg-slate-900/80 border border-amber-200/80 dark:border-amber-800/60">
-                  <span className="text-[9.5px] font-bold uppercase text-amber-800 dark:text-amber-300 block">
+                  <span className="text-[0.59375rem] font-bold uppercase text-amber-800 dark:text-amber-300 block">
                     Aporte Fondo Local ({latestTithe.correctedPoint ?? latestTithe.pastorAllocationPercentage ?? 0} pts)
                   </span>
                   <span className="text-xs sm:text-sm font-black text-amber-700 dark:text-amber-300">
@@ -1242,7 +1242,7 @@ export default function TithesView({
                   </span>
                 </div>
                 <div className="col-span-2 sm:col-span-1 p-2 rounded-xl bg-emerald-600 text-white shadow-xs flex sm:block items-center justify-between">
-                  <span className="text-[9.5px] font-extrabold uppercase text-emerald-100 block">Donación Pastor</span>
+                  <span className="text-[0.59375rem] font-extrabold uppercase text-emerald-100 block">Donación Pastor</span>
                   <span className="text-sm sm:text-base font-black text-white">
                     {formatCurrency(latestTithe.pastorAllocation || 0)}
                   </span>
@@ -1257,15 +1257,15 @@ export default function TithesView({
             {/* 1. Diezmo Bruto Total */}
             <div className="px-2.5 py-2 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/70 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-indigo-800 dark:text-indigo-200 uppercase tracking-tight flex items-center gap-1 truncate">
+                <span className="text-[0.5625rem] sm:text-[0.59375rem] font-extrabold text-indigo-800 dark:text-indigo-200 uppercase tracking-tight flex items-center gap-1 truncate">
                   <Coins className="w-3 h-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   Total Bruto
                 </span>
-                <span className="text-[11px] sm:text-xs font-black text-indigo-950 dark:text-white shrink-0">
+                <span className="text-[0.6875rem] sm:text-xs font-black text-indigo-950 dark:text-white shrink-0">
                   {formatCurrency(totalFilteredGross)}
                 </span>
               </div>
-              <div className="pt-1 mt-1 border-t border-indigo-200/60 dark:border-indigo-800/50 flex justify-between items-center text-[9px] font-bold text-indigo-700 dark:text-indigo-300">
+              <div className="pt-1 mt-1 border-t border-indigo-200/60 dark:border-indigo-800/50 flex justify-between items-center text-[0.5625rem] font-bold text-indigo-700 dark:text-indigo-300">
                 <span>Prom/mes:</span>
                 <span>{formatCurrency(avgFilteredGross)}</span>
               </div>
@@ -1274,15 +1274,15 @@ export default function TithesView({
             {/* 2. Tesorería Nacional */}
             <div className="px-2.5 py-2 rounded-xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/70 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-purple-800 dark:text-purple-200 uppercase tracking-tight flex items-center gap-1 truncate">
+                <span className="text-[0.5625rem] sm:text-[0.59375rem] font-extrabold text-purple-800 dark:text-purple-200 uppercase tracking-tight flex items-center gap-1 truncate">
                   <Building2 className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
                   Tesor. Nac.
                 </span>
-                <span className="text-[11px] sm:text-xs font-black text-purple-700 dark:text-purple-300 shrink-0">
+                <span className="text-[0.6875rem] sm:text-xs font-black text-purple-700 dark:text-purple-300 shrink-0">
                   {formatCurrency(totalFilteredNational)}
                 </span>
               </div>
-              <div className="pt-1 mt-1 border-t border-purple-200/60 dark:border-purple-800/50 flex justify-between items-center text-[9px] font-bold text-purple-700 dark:text-purple-300">
+              <div className="pt-1 mt-1 border-t border-purple-200/60 dark:border-purple-800/50 flex justify-between items-center text-[0.5625rem] font-bold text-purple-700 dark:text-purple-300">
                 <span>Prom/mes:</span>
                 <span>{formatCurrency(avgFilteredNational)}</span>
               </div>
@@ -1291,14 +1291,14 @@ export default function TithesView({
             {/* 3. Aporte Fondo Local */}
             <div className="px-2.5 py-2 rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-tight truncate">
+                <span className="text-[0.5625rem] sm:text-[0.59375rem] font-extrabold text-slate-700 dark:text-slate-200 uppercase tracking-tight truncate">
                   🏛️ Aporte Fondo Local
                 </span>
-                <span className="text-[11px] sm:text-xs font-black text-slate-900 dark:text-white shrink-0">
+                <span className="text-[0.6875rem] sm:text-xs font-black text-slate-900 dark:text-white shrink-0">
                   {formatCurrency(totalFilteredLocalFund)}
                 </span>
               </div>
-              <div className="pt-1 mt-1 border-t border-slate-200/70 dark:border-slate-700 flex justify-between items-center text-[9px] font-bold text-slate-600 dark:text-slate-300">
+              <div className="pt-1 mt-1 border-t border-slate-200/70 dark:border-slate-700 flex justify-between items-center text-[0.5625rem] font-bold text-slate-600 dark:text-slate-300">
                 <span>Prom/mes:</span>
                 <span>{formatCurrency(avgFilteredLocalFund)}</span>
               </div>
@@ -1307,15 +1307,15 @@ export default function TithesView({
             {/* 4. Donación Pastor */}
             <div className="px-2.5 py-2 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[9px] sm:text-[9.5px] font-extrabold text-emerald-800 dark:text-emerald-200 uppercase tracking-tight flex items-center gap-1 truncate">
+                <span className="text-[0.5625rem] sm:text-[0.59375rem] font-extrabold text-emerald-800 dark:text-emerald-200 uppercase tracking-tight flex items-center gap-1 truncate">
                   <UserCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   Donación Pastor
                 </span>
-                <span className="text-[11px] sm:text-xs font-black text-emerald-700 dark:text-emerald-300 shrink-0">
+                <span className="text-[0.6875rem] sm:text-xs font-black text-emerald-700 dark:text-emerald-300 shrink-0">
                   {formatCurrency(totalFilteredPastor)}
                 </span>
               </div>
-              <div className="pt-1 mt-1 border-t border-emerald-200/60 dark:border-emerald-800/50 flex justify-between items-center text-[9px] font-bold text-emerald-700 dark:text-emerald-300">
+              <div className="pt-1 mt-1 border-t border-emerald-200/60 dark:border-emerald-800/50 flex justify-between items-center text-[0.5625rem] font-bold text-emerald-700 dark:text-emerald-300">
                 <span>Prom/mes:</span>
                 <span>{formatCurrency(avgFilteredPastor)}</span>
               </div>
@@ -1331,7 +1331,7 @@ export default function TithesView({
                   <History className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400" />
                   Historial ({getHistoryPeriodLabel()})
                 </h2>
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+                <p className="text-[0.6875rem] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
                   Consulta, audita y edita las liquidaciones mensuales con cálculo automático de totales y promedios en vivo
                 </p>
               </div>
@@ -1341,7 +1341,7 @@ export default function TithesView({
             <div className="space-y-2.5 sm:space-y-3 p-2.5 sm:p-4 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/60 shadow-xs">
               
               <div className="flex items-center justify-between pb-1 border-b border-indigo-100 dark:border-indigo-900/40">
-                <span className="text-[10px] sm:text-[11px] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-[0.625rem] sm:text-[0.6875rem] font-black text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
                   <Filter className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-600 dark:text-indigo-400" />
                   Filtros Disponibles
                 </span>
@@ -1355,7 +1355,7 @@ export default function TithesView({
                       setHistoryRangeFrom('');
                       setHistoryRangeTo('');
                     }}
-                    className="flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900 text-rose-800 dark:text-rose-300 font-black text-[10px] sm:text-[11px] transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg bg-rose-100 hover:bg-rose-200 dark:bg-rose-950/60 dark:hover:bg-rose-900 text-rose-800 dark:text-rose-300 font-black text-[0.625rem] sm:text-[0.6875rem] transition-colors cursor-pointer"
                   >
                     <X className="w-3 h-3" />
                     <span>Limpiar</span>
@@ -1366,7 +1366,7 @@ export default function TithesView({
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
                 {/* 1. Buscar */}
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="block text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase mb-0.5 sm:mb-1">Buscar</label>
+                  <label className="block text-[0.625rem] font-black text-slate-700 dark:text-slate-300 uppercase mb-0.5 sm:mb-1">Buscar</label>
                   <div className="relative">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
@@ -1381,7 +1381,7 @@ export default function TithesView({
 
                 {/* 2. Filtro por Año */}
                 <div>
-                  <label className="block text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase mb-0.5 sm:mb-1">Año</label>
+                  <label className="block text-[0.625rem] font-black text-slate-700 dark:text-slate-300 uppercase mb-0.5 sm:mb-1">Año</label>
                   <div className="relative">
                     <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <select
@@ -1405,7 +1405,7 @@ export default function TithesView({
 
                 {/* 3. Filtro por Mes */}
                 <div>
-                  <label className="block text-[10px] font-black text-slate-700 dark:text-slate-300 uppercase mb-0.5 sm:mb-1">Mes</label>
+                  <label className="block text-[0.625rem] font-black text-slate-700 dark:text-slate-300 uppercase mb-0.5 sm:mb-1">Mes</label>
                   <div className="relative">
                     <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <select
@@ -1438,7 +1438,7 @@ export default function TithesView({
 
                 {/* 4. Filtro por Rango: Desde (Mes/Año) */}
                 <div>
-                  <label className="block text-[10px] font-black text-indigo-900 dark:text-indigo-300 uppercase mb-0.5 sm:mb-1">
+                  <label className="block text-[0.625rem] font-black text-indigo-900 dark:text-indigo-300 uppercase mb-0.5 sm:mb-1">
                     Desde (Mes/Año)
                   </label>
                   <input
@@ -1457,7 +1457,7 @@ export default function TithesView({
 
                 {/* 5. Filtro por Rango: Hasta (Mes/Año) */}
                 <div>
-                  <label className="block text-[10px] font-black text-indigo-900 dark:text-indigo-300 uppercase mb-0.5 sm:mb-1">
+                  <label className="block text-[0.625rem] font-black text-indigo-900 dark:text-indigo-300 uppercase mb-0.5 sm:mb-1">
                     Hasta (Mes/Año)
                   </label>
                   <input
@@ -1502,7 +1502,7 @@ export default function TithesView({
                       }
                     });
                   }}
-                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[11px] sm:text-xs shadow-sm transition-all active:scale-95 cursor-pointer"
+                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-[0.6875rem] sm:text-xs shadow-sm transition-all active:scale-95 cursor-pointer"
                   title="Exportar Reporte a PDF con Totales y Promedios (Sin firmas)"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -1521,7 +1521,7 @@ export default function TithesView({
                       fileName: `Liquidacion_Diezmos_${getHistoryPeriodLabel().replace(/[^a-zA-Z0-9_-]/g, '_')}`
                     });
                   }}
-                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] sm:text-xs shadow-sm transition-all active:scale-95 cursor-pointer"
+                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[0.6875rem] sm:text-xs shadow-sm transition-all active:scale-95 cursor-pointer"
                   title="Exportar a Libro de Excel (.xlsx)"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -1553,7 +1553,7 @@ export default function TithesView({
                       }
                     });
                   }}
-                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] sm:text-xs border border-emerald-300 dark:border-emerald-800 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold text-[0.6875rem] sm:text-xs border border-emerald-300 dark:border-emerald-800 transition-all cursor-pointer"
                   title="Compartir resumen por WhatsApp"
                 >
                   <Share2 className="w-3.5 h-3.5" />
@@ -1585,7 +1585,7 @@ export default function TithesView({
                       }
                     });
                   }}
-                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[11px] sm:text-xs border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-[0.6875rem] sm:text-xs border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
                   title="Copiar texto resumen al portapapeles"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -1601,9 +1601,9 @@ export default function TithesView({
               </div>
             ) : (
               <div className="overflow-x-auto rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                <table className="w-full text-left text-[11px] sm:text-xs whitespace-nowrap">
+                <table className="w-full text-left text-[0.6875rem] sm:text-xs whitespace-nowrap">
                   <thead>
-                    <tr className="bg-indigo-50/70 dark:bg-indigo-950/60 border-b-2 border-indigo-200/80 dark:border-indigo-800/80 text-indigo-950 dark:text-indigo-200 font-black uppercase text-[10px] sm:text-[11px] tracking-wider">
+                    <tr className="bg-indigo-50/70 dark:bg-indigo-950/60 border-b-2 border-indigo-200/80 dark:border-indigo-800/80 text-indigo-950 dark:text-indigo-200 font-black uppercase text-[0.625rem] sm:text-[0.6875rem] tracking-wider">
                       <th className="py-2 px-2 sm:py-3 sm:px-3.5">Mes/Año</th>
                       <th className="py-2 px-2 sm:py-3 sm:px-3.5">Pastor</th>
                       <th className="py-2 px-2 sm:py-3 sm:px-3.5 text-right">Diezmo Bruto</th>
@@ -1626,7 +1626,7 @@ export default function TithesView({
                         <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-bold text-purple-700 dark:text-purple-400">{formatCurrency(t.nationalTreasury ?? t.nationalShare ?? 0)}</td>
                         <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-right font-black text-indigo-950 dark:text-white">{formatCurrency(t.netIncome || 0)}</td>
                         <td className="py-2 px-2 sm:py-2.5 sm:px-3.5 text-center">
-                          <span className="inline-block px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-mono font-black text-[10px]">
+                          <span className="inline-block px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-800 font-mono font-black text-[0.625rem]">
                             {t.correctedPoint ?? t.pastorAllocationPercentage ?? 0} pts
                           </span>
                         </td>
@@ -1702,7 +1702,7 @@ export default function TithesView({
                   {/* Fila de Totales y Fila de Promedios (Compactos y Pequeños) */}
                   <tfoot>
                     {/* FILA 1: TOTALES */}
-                    <tr className="bg-indigo-100/80 dark:bg-indigo-950/80 border-t-2 border-indigo-300 dark:border-indigo-700 text-slate-900 dark:text-white font-black text-[10px] sm:text-[11px]">
+                    <tr className="bg-indigo-100/80 dark:bg-indigo-950/80 border-t-2 border-indigo-300 dark:border-indigo-700 text-slate-900 dark:text-white font-black text-[0.625rem] sm:text-[0.6875rem]">
                       <td className="py-1.5 px-2 sm:py-2 sm:px-3.5 uppercase tracking-tight font-black text-indigo-950 dark:text-indigo-200">
                         TOTAL ({count})
                       </td>
@@ -1717,7 +1717,7 @@ export default function TithesView({
                     </tr>
 
                     {/* FILA 2: PROMEDIOS CALCULADOS */}
-                    <tr className="bg-indigo-50/70 dark:bg-indigo-900/50 border-t border-indigo-200 dark:border-indigo-800 text-indigo-950 dark:text-indigo-100 font-bold text-[10px] sm:text-[10.5px]">
+                    <tr className="bg-indigo-50/70 dark:bg-indigo-900/50 border-t border-indigo-200 dark:border-indigo-800 text-indigo-950 dark:text-indigo-100 font-bold text-[0.625rem] sm:text-[0.65625rem]">
                       <td className="py-1.5 px-2 sm:px-3.5 uppercase tracking-tight font-extrabold text-indigo-900 dark:text-indigo-300 flex items-center gap-1">
                         <BarChart3 className="w-3 h-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
                         <span>PROMEDIO</span>
@@ -1751,7 +1751,7 @@ export default function TithesView({
                 <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400" />
                 Evolución y Comparativa ({getChartPeriodLabel()})
               </h3>
-              <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+              <p className="text-[0.6875rem] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
                 Compara el año actual contra el año anterior según el avance del tiempo y analiza la evolución por rango de meses
               </p>
             </div>
@@ -1759,7 +1759,7 @@ export default function TithesView({
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 w-full sm:w-auto">
               {/* Selector por Año */}
               <div className="flex items-center gap-1">
-                <span className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-300">Año:</span>
+                <span className="text-[0.6875rem] sm:text-xs font-bold text-slate-600 dark:text-slate-300">Año:</span>
                 <select
                   value={chartYear}
                   onChange={(e) => {
@@ -1778,20 +1778,20 @@ export default function TithesView({
 
               {/* Filtro Rango de Meses en Gráfico */}
               <div className="flex items-center gap-1 bg-indigo-50/70 dark:bg-indigo-950/40 px-2 py-1 sm:px-3 rounded-xl border border-indigo-200 dark:border-indigo-800 flex-wrap">
-                <span className="text-[10.5px] sm:text-xs font-black text-indigo-900 dark:text-indigo-300">Rango:</span>
+                <span className="text-[0.65625rem] sm:text-xs font-black text-indigo-900 dark:text-indigo-300">Rango:</span>
                 <input
                   type="month"
                   value={chartRangeFrom}
                   onChange={(e) => setChartRangeFrom(e.target.value)}
-                  className="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-[11px] sm:text-xs"
+                  className="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-[0.6875rem] sm:text-xs"
                   title="Mes inicial"
                 />
-                <span className="text-[10px] sm:text-xs font-bold text-slate-400">a</span>
+                <span className="text-[0.625rem] sm:text-xs font-bold text-slate-400">a</span>
                 <input
                   type="month"
                   value={chartRangeTo}
                   onChange={(e) => setChartRangeTo(e.target.value)}
-                  className="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-[11px] sm:text-xs"
+                  className="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-[0.6875rem] sm:text-xs"
                   title="Mes final"
                 />
                 {(chartRangeFrom || chartRangeTo) && (
@@ -1813,7 +1813,7 @@ export default function TithesView({
               <button
                 type="button"
                 onClick={() => downloadChartImage(chartRef, `Grafico_Diezmo_Evolucion_${getChartPeriodLabel().replace(/[^a-zA-Z0-9_-]/g, '_')}.png`)}
-                className="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs font-bold border border-slate-300 dark:border-slate-700 shadow-xs transition-all cursor-pointer"
+                className="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[0.6875rem] sm:text-xs font-bold border border-slate-300 dark:border-slate-700 shadow-xs transition-all cursor-pointer"
                 title="Descargar gráfico como imagen PNG"
               >
                 <ImageIcon className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -1842,7 +1842,7 @@ export default function TithesView({
                     ]
                   });
                 }}
-                className="flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold shadow-sm transition-all cursor-pointer"
+                className="flex items-center gap-1 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[0.6875rem] sm:text-xs font-bold shadow-sm transition-all cursor-pointer"
                 title="Imprimir reporte del gráfico o guardar como PDF"
               >
                 <Printer className="w-3.5 h-3.5" />
@@ -1858,7 +1858,7 @@ export default function TithesView({
                 <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center gap-1.5">
                   📊 Comparativa Anual: {yoyComparison.prevYear} vs {yoyComparison.baseYear}
                 </h2>
-                <p className="text-[10.5px] sm:text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-[0.65625rem] sm:text-xs text-slate-500 dark:text-slate-400">
                   Progresión mes a mes según el tiempo ({yoyComparison.metricLabel} • Corte a {getMonthName(String(yoyComparison.cutMonth).padStart(2, '0'))})
                 </p>
               </div>
@@ -1878,7 +1878,7 @@ export default function TithesView({
                         setCompareMetric(m.id);
                         setCompareAnimKey(k => k + 1);
                       }}
-                      className={`px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`px-2 py-1 rounded-lg text-[0.625rem] sm:text-[0.6875rem] font-bold transition-all cursor-pointer ${
                         compareMetric === m.id
                           ? 'bg-indigo-600 text-white shadow-xs'
                           : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
@@ -1892,7 +1892,7 @@ export default function TithesView({
                 <button
                   type="button"
                   onClick={() => setCompareAnimKey(k => k + 1)}
-                  className="flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] sm:text-[11px] font-bold cursor-pointer"
+                  className="flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[0.625rem] sm:text-[0.6875rem] font-bold cursor-pointer"
                   title="Reproducir avance mes a mes en el tiempo"
                 >
                   <Play className="w-3 h-3" />
@@ -1902,7 +1902,7 @@ export default function TithesView({
                 <button
                   type="button"
                   onClick={() => downloadChartImage(compareChartRef, `Comparativa_${yoyComparison.prevYear}_vs_${yoyComparison.baseYear}.png`)}
-                  className="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[10px] sm:text-[11px] font-bold cursor-pointer"
+                  className="flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-[0.625rem] sm:text-[0.6875rem] font-bold cursor-pointer"
                   title="Descargar comparativa PNG"
                 >
                   <ImageIcon className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
@@ -1926,7 +1926,7 @@ export default function TithesView({
                       ]
                     });
                   }}
-                  className="flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] sm:text-[11px] font-bold cursor-pointer"
+                  className="flex items-center gap-1 px-2 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[0.625rem] sm:text-[0.6875rem] font-bold cursor-pointer"
                   title="Imprimir / PDF comparativa anual"
                 >
                   <Printer className="w-3 h-3" />
@@ -1938,19 +1938,19 @@ export default function TithesView({
             {/* Indicadores Comparativos Compactos */}
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
               <div className="p-2 sm:p-2.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70">
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300 block truncate">
+                <span className="text-[0.5625rem] sm:text-[0.625rem] font-bold uppercase text-indigo-700 dark:text-indigo-300 block truncate">
                   {yoyComparison.baseYear} (A la fecha)
                 </span>
-                <span className="text-[11px] sm:text-sm font-black text-indigo-950 dark:text-white">
+                <span className="text-[0.6875rem] sm:text-sm font-black text-indigo-950 dark:text-white">
                   {formatCurrency(yoyComparison.currYtdTotal)}
                 </span>
               </div>
 
               <div className="p-2 sm:p-2.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70">
-                <span className="text-[9px] sm:text-[10px] font-bold uppercase text-amber-800 dark:text-amber-300 block truncate">
+                <span className="text-[0.5625rem] sm:text-[0.625rem] font-bold uppercase text-amber-800 dark:text-amber-300 block truncate">
                   {yoyComparison.prevYear} (Mismo corte)
                 </span>
-                <span className="text-[11px] sm:text-sm font-black text-amber-950 dark:text-amber-200">
+                <span className="text-[0.6875rem] sm:text-sm font-black text-amber-950 dark:text-amber-200">
                   {formatCurrency(yoyComparison.prevSamePeriodTotal)}
                 </span>
               </div>
@@ -1960,13 +1960,13 @@ export default function TithesView({
                   ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/70'
                   : 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/70'
               }`}>
-                <span className={`text-[9px] sm:text-[10px] font-bold uppercase flex items-center gap-0.5 truncate ${
+                <span className={`text-[0.5625rem] sm:text-[0.625rem] font-bold uppercase flex items-center gap-0.5 truncate ${
                   yoyComparison.diffAmount >= 0 ? 'text-emerald-800 dark:text-emerald-300' : 'text-rose-800 dark:text-rose-300'
                 }`}>
                   {yoyComparison.diffAmount >= 0 ? <ArrowUpRight className="w-3 h-3 shrink-0" /> : <ArrowDownRight className="w-3 h-3 shrink-0" />}
                   Variación
                 </span>
-                <span className={`text-[11px] sm:text-sm font-black ${
+                <span className={`text-[0.6875rem] sm:text-sm font-black ${
                   yoyComparison.diffAmount >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'
                 }`}>
                   {yoyComparison.prevSamePeriodTotal > 0
@@ -1985,7 +1985,7 @@ export default function TithesView({
           <div className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-1 mb-2.5 sm:mb-4">
               <h2 className="text-xs sm:text-base font-bold text-slate-900 dark:text-white">Curva de Evolución Temporal ({getChartPeriodLabel()})</h2>
-              <span className="text-[10.5px] sm:text-xs font-bold text-slate-500 dark:text-slate-400">
+              <span className="text-[0.65625rem] sm:text-xs font-bold text-slate-500 dark:text-slate-400">
                 {isChartRangeActive ? 'Rango de Meses' : 'Año Completo (12 Meses)'}
               </span>
             </div>
@@ -2001,7 +2001,7 @@ export default function TithesView({
                 <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400" />
                 Resumen y Promedios ({getChartPeriodLabel()})
               </h2>
-              <span className="text-[10.5px] sm:text-xs font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+              <span className="text-[0.65625rem] sm:text-xs font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                 {chartCount} {chartCount === 1 ? 'mes' : 'meses'}
               </span>
             </div>
@@ -2009,14 +2009,14 @@ export default function TithesView({
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
               {/* 1. Diezmo Bruto */}
               <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-indigo-50/90 dark:bg-indigo-950/40 border border-indigo-300 dark:border-indigo-800 shadow-xs flex flex-col justify-between">
-                <span className="text-[9.5px] sm:text-[11px] font-black text-indigo-950 dark:text-indigo-200 uppercase tracking-tight flex items-center gap-1">
+                <span className="text-[0.59375rem] sm:text-[0.6875rem] font-black text-indigo-950 dark:text-indigo-200 uppercase tracking-tight flex items-center gap-1">
                   <Coins className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   Diezmo Bruto
                 </span>
                 <p className="text-sm sm:text-xl lg:text-2xl font-black text-indigo-950 dark:text-white mt-1">
                   {formatCurrency(chartTotGross)}
                 </p>
-                <div className="pt-1.5 mt-1.5 border-t border-indigo-200 dark:border-indigo-800/80 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-indigo-800 dark:text-indigo-300">
+                <div className="pt-1.5 mt-1.5 border-t border-indigo-200 dark:border-indigo-800/80 flex justify-between items-center text-[0.59375rem] sm:text-[0.6875rem] font-bold text-indigo-800 dark:text-indigo-300">
                   <span>Prom:</span>
                   <span>{formatCurrency(avgGrossIncome)}</span>
                 </div>
@@ -2024,14 +2024,14 @@ export default function TithesView({
 
               {/* 2. Donación Pastor */}
               <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 shadow-xs flex flex-col justify-between">
-                <span className="text-[9.5px] sm:text-[11px] font-black text-emerald-950 dark:text-emerald-200 uppercase tracking-tight flex items-center gap-1">
+                <span className="text-[0.59375rem] sm:text-[0.6875rem] font-black text-emerald-950 dark:text-emerald-200 uppercase tracking-tight flex items-center gap-1">
                   <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   Donación Pastor
                 </span>
                 <p className="text-sm sm:text-xl lg:text-2xl font-black text-emerald-700 dark:text-emerald-300 mt-1">
                   {formatCurrency(chartTotPastor)}
                 </p>
-                <div className="pt-1.5 mt-1.5 border-t border-emerald-200 dark:border-emerald-800/80 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+                <div className="pt-1.5 mt-1.5 border-t border-emerald-200 dark:border-emerald-800/80 flex justify-between items-center text-[0.59375rem] sm:text-[0.6875rem] font-bold text-emerald-800 dark:text-emerald-300">
                   <span>Prom:</span>
                   <span>{formatCurrency(avgPastorAllocation)}</span>
                 </div>
@@ -2039,14 +2039,14 @@ export default function TithesView({
 
               {/* 3. Tesorería Nacional */}
               <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-purple-50/90 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 shadow-xs flex flex-col justify-between">
-                <span className="text-[9.5px] sm:text-[11px] font-black text-purple-950 dark:text-purple-200 uppercase tracking-tight flex items-center gap-1">
+                <span className="text-[0.59375rem] sm:text-[0.6875rem] font-black text-purple-950 dark:text-purple-200 uppercase tracking-tight flex items-center gap-1">
                   <Building2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
                   Tesor. Nac. (21%)
                 </span>
                 <p className="text-sm sm:text-xl lg:text-2xl font-black text-purple-700 dark:text-purple-300 mt-1">
                   {formatCurrency(chartTotNational)}
                 </p>
-                <div className="pt-1.5 mt-1.5 border-t border-purple-200 dark:border-purple-800/80 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-purple-800 dark:text-purple-300">
+                <div className="pt-1.5 mt-1.5 border-t border-purple-200 dark:border-purple-800/80 flex justify-between items-center text-[0.59375rem] sm:text-[0.6875rem] font-bold text-purple-800 dark:text-purple-300">
                   <span>Prom:</span>
                   <span>{formatCurrency(avgNationalAllocation)}</span>
                 </div>
@@ -2054,13 +2054,13 @@ export default function TithesView({
 
               {/* 4. Aporte Fondo Local */}
               <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 shadow-xs flex flex-col justify-between">
-                <span className="text-[9.5px] sm:text-[11px] font-black text-slate-900 dark:text-slate-200 uppercase tracking-tight">
+                <span className="text-[0.59375rem] sm:text-[0.6875rem] font-black text-slate-900 dark:text-slate-200 uppercase tracking-tight">
                   🏛️ Aporte Fondo Local
                 </span>
                 <p className="text-sm sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-white mt-1">
                   {formatCurrency(chartTotLocal)}
                 </p>
-                <div className="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-[9.5px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                <div className="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center text-[0.59375rem] sm:text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300">
                   <span>Prom:</span>
                   <span>{formatCurrency(avgLocalAllocation)}</span>
                 </div>
@@ -2071,7 +2071,7 @@ export default function TithesView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 pt-1">
               <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800/80 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] sm:text-[11px] font-black text-amber-900 dark:text-amber-300 uppercase tracking-wider">🏆 Mayor Recaudo</span>
+                  <span className="text-[0.625rem] sm:text-[0.6875rem] font-black text-amber-900 dark:text-amber-300 uppercase tracking-wider">🏆 Mayor Recaudo</span>
                   <p className="text-xs sm:text-base font-black text-slate-900 dark:text-white mt-0.5">
                     {maxGrossMonth ? `${getMonthName(maxGrossMonth.month)} de ${maxGrossMonth.year}` : 'Sin datos'}
                   </p>
@@ -2083,7 +2083,7 @@ export default function TithesView({
 
               <div className="p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-100/70 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] sm:text-[11px] font-black text-slate-700 dark:text-slate-400 uppercase tracking-wider">📉 Menor Recaudo</span>
+                  <span className="text-[0.625rem] sm:text-[0.6875rem] font-black text-slate-700 dark:text-slate-400 uppercase tracking-wider">📉 Menor Recaudo</span>
                   <p className="text-xs sm:text-base font-black text-slate-900 dark:text-white mt-0.5">
                     {minGrossMonth ? `${getMonthName(minGrossMonth.month)} de ${minGrossMonth.year}` : 'Sin datos'}
                   </p>
