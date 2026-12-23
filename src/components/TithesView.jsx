@@ -828,7 +828,7 @@ export default function TithesView({
                   <div>
                     <label className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <Percent className="w-3 h-3 text-slate-500" />
-                      <span className="truncate">% Tesorería Nacional</span>
+                      <span className="truncate">Tesorería Nacional</span>
                     </label>
                     <div className="relative flex items-center">
                       <input
@@ -851,16 +851,16 @@ export default function TithesView({
             {/* 2. Bloque Principal de Cálculo: Bruto + Desglose Contable + Donación Pastor */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 items-stretch">
               
-              {/* Tarjeta Destacada: Diezmo Bruto Recaudado (Izquierda Arriba en Desktop, Primero en Móvil) */}
-              <div className="order-1 lg:col-span-5 p-3 sm:p-4 rounded-2xl bg-blue-700 dark:bg-blue-900 border border-blue-600/60 text-white shadow-md flex flex-col justify-between gap-2.5">
+              {/* Tarjeta Destacada: Diezmo Bruto Recaudado (Morado institucional del módulo de Diezmos) */}
+              <div className="order-1 lg:col-span-5 p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-purple-700 dark:from-indigo-800 dark:via-purple-800 dark:to-purple-900 border border-purple-500/60 text-white shadow-md shadow-purple-600/20 flex flex-col justify-between gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Coins className="w-4 h-4 text-blue-100 shrink-0" />
+                    <Coins className="w-4 h-4 text-purple-100 shrink-0" />
                     <h4 className="text-xs sm:text-sm font-black tracking-tight truncate">
                       Diezmo Bruto Recaudado
                     </h4>
                   </div>
-                  <span className="text-[10px] font-bold bg-blue-600/90 text-white px-2.5 py-0.5 rounded-full shrink-0 border border-blue-400/30">
+                  <span className="text-[10px] font-bold bg-white/20 text-white px-2.5 py-0.5 rounded-full shrink-0 border border-white/25">
                     100% Base
                   </span>
                 </div>
@@ -874,7 +874,7 @@ export default function TithesView({
                     setGrossTithe(num);
                   }}
                   placeholder="$ 0"
-                  className="w-full px-3.5 py-2 sm:py-2.5 rounded-xl bg-white text-slate-950 font-black text-lg sm:text-2xl tracking-tight focus:ring-2 focus:ring-blue-300 outline-none shadow-inner"
+                  className="w-full px-3.5 py-2 sm:py-2.5 rounded-xl bg-white text-slate-950 font-black text-lg sm:text-2xl tracking-tight focus:ring-2 focus:ring-purple-300 outline-none shadow-inner"
                 />
               </div>
 
@@ -1051,9 +1051,9 @@ export default function TithesView({
               </div>
             </div>
 
-            {/* 4. Botones de Acción */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <div className="flex items-center gap-2">
+            {/* 4. Botones de Acción (En móvil: Registrar Liquidación arriba en morado destacado) */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-1">
+              <div className="order-2 sm:order-1 grid grid-cols-3 sm:flex sm:items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => {
@@ -1070,10 +1070,10 @@ export default function TithesView({
                       pastorAllocation
                     }, pastorName, congregationName);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
                   title="Compartir Comprobante por WhatsApp"
                 >
-                  <Share2 className="w-3.5 h-3.5" />
+                  <Share2 className="w-3.5 h-3.5 shrink-0" />
                   <span>WhatsApp</span>
                 </button>
 
@@ -1101,31 +1101,30 @@ export default function TithesView({
                       ]
                     });
                   }}
-                  className="flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
                   title="Imprimir Comprobante Oficial"
                 >
-                  <Printer className="w-3.5 h-3.5" />
+                  <Printer className="w-3.5 h-3.5 shrink-0" />
                   <span>Imprimir</span>
                 </button>
-              </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                   <span>{editingTitheId ? 'Cancelar' : 'Limpiar'}</span>
                 </button>
-                <button
-                  type="submit"
-                  className="flex-1 sm:flex-none justify-center px-5 py-2.5 sm:px-7 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-black text-xs sm:text-sm shadow-md shadow-blue-700/25 transition-all active:scale-95 cursor-pointer flex items-center gap-2"
-                >
-                  <Calculator className="w-4 h-4" />
-                  <span>{editingTitheId ? 'Guardar Cambios' : 'Registrar Liquidación'}</span>
-                </button>
               </div>
+
+              <button
+                type="submit"
+                className="order-1 sm:order-2 w-full sm:w-auto justify-center px-5 py-3 sm:py-2.5 sm:px-7 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-purple-700 hover:from-indigo-700 hover:via-purple-700 hover:to-purple-800 text-white font-black text-sm shadow-lg shadow-purple-600/30 transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+              >
+                <Calculator className="w-4 h-4 shrink-0" />
+                <span>{editingTitheId ? 'Guardar Cambios' : 'Registrar Liquidación'}</span>
+              </button>
             </div>
 
           </form>
