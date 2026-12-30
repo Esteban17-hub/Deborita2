@@ -874,14 +874,14 @@ export default function App() {
       label: 'Comités', 
       mobileLabel: 'Comités',
       icon: Users,
-      accent: 'emerald',
-      activeGradient: 'from-emerald-600 to-teal-600 text-white shadow-emerald-500/30 ring-2 ring-emerald-400/50',
-      iconColor: 'text-emerald-600 dark:text-emerald-400',
-      iconBg: 'bg-emerald-100 dark:bg-emerald-950/70',
-      hoverBorder: 'hover:border-emerald-300 dark:hover:border-emerald-800',
-      mobileActiveBg: 'bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm shadow-emerald-600/30',
-      mobileActiveText: 'font-bold text-emerald-700 dark:text-emerald-400',
-      mobileTopBar: 'bg-emerald-700 dark:bg-emerald-400'
+      accent: 'indigo',
+      activeGradient: 'from-indigo-600 to-violet-600 text-white shadow-indigo-500/30 ring-2 ring-indigo-400/50',
+      iconColor: 'text-indigo-600 dark:text-indigo-400',
+      iconBg: 'bg-indigo-100 dark:bg-indigo-950/70',
+      hoverBorder: 'hover:border-indigo-300 dark:hover:border-indigo-800',
+      mobileActiveBg: 'bg-indigo-600 dark:bg-indigo-500 text-white shadow-sm shadow-indigo-600/30',
+      mobileActiveText: 'font-bold text-indigo-700 dark:text-indigo-400',
+      mobileTopBar: 'bg-indigo-700 dark:bg-indigo-400'
     },
     ...(!isCommitteeUser && userRole !== 'VISITA' ? [{ 
       id: 'tithes', 
