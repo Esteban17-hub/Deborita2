@@ -707,9 +707,15 @@ export default function CommitteesView({
                 return true;
               });
 
-              const filteredIngresos = filteredMovements.filter(m => !m.annulled && m.type === 'INGRESO').reduce((sum, m) => sum + (m.amount || 0), 0);
-              const filteredEgresos = filteredMovements.filter(m => !m.annulled && m.type === 'EGRESO').reduce((sum, m) => sum + (m.amount || 0), 0);
+              const activeFilteredMovs = filteredMovements.filter(m => !m.annulled);
+              const activeIngMovs = activeFilteredMovs.filter(m => m.type === 'INGRESO');
+              const activeEgrMovs = activeFilteredMovs.filter(m => m.type === 'EGRESO');
+              const filteredIngresos = activeIngMovs.reduce((sum, m) => sum + (m.amount || 0), 0);
+              const filteredEgresos = activeEgrMovs.reduce((sum, m) => sum + (m.amount || 0), 0);
               const filteredNeto = filteredIngresos - filteredEgresos;
+              const filteredAvgNeto = activeFilteredMovs.length > 0 ? Math.round(filteredNeto / activeFilteredMovs.length) : 0;
+              const filteredAvgIng = activeIngMovs.length > 0 ? Math.round(filteredIngresos / activeIngMovs.length) : 0;
+              const filteredAvgEgr = activeEgrMovs.length > 0 ? Math.round(filteredEgresos / activeEgrMovs.length) : 0;
               const hasActiveMovFilters = movSearchQuery.trim() !== '' || movSelectedMonth !== 'ALL' || movSelectedType !== 'ALL' || movSelectedStatus !== 'ALL';
 
               const monthsList = [
@@ -999,19 +1005,34 @@ export default function CommitteesView({
                           </div>
                         ))}
 
-                        {/* Pie de Totales Móvil Compacto */}
-                        <div className="bg-slate-100/90 dark:bg-slate-800/90 px-2.5 py-2 flex items-center justify-between gap-2 text-[0.625rem]">
-                          <div>
-                            <span className="font-black uppercase text-slate-700 dark:text-slate-200 block">
-                              TOTAL ({sortedMovements.length})
-                            </span>
-                            <span className="text-[0.5625rem] font-semibold text-slate-500 dark:text-slate-400">
-                              Ing +{formatCurrency(filteredIngresos)} / Egr -{formatCurrency(filteredEgresos)}
+                        {/* Pie de Totales y Promedio Móvil Compacto */}
+                        <div className="bg-slate-100/90 dark:bg-slate-800/90 divide-y divide-slate-200 dark:divide-slate-700">
+                          <div className="px-2.5 py-2 flex items-center justify-between gap-2 text-[0.625rem]">
+                            <div>
+                              <span className="font-black uppercase text-slate-700 dark:text-slate-200 block">
+                                TOTAL ({sortedMovements.length})
+                              </span>
+                              <span className="text-[0.5625rem] font-semibold text-slate-500 dark:text-slate-400">
+                                Ing +{formatCurrency(filteredIngresos)} / Egr -{formatCurrency(filteredEgresos)}
+                              </span>
+                            </div>
+                            <span className={`font-black text-xs tabular-nums ${filteredNeto >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
+                              {formatCurrency(filteredNeto)}
                             </span>
                           </div>
-                          <span className={`font-black text-xs ${filteredNeto >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
-                            {formatCurrency(filteredNeto)}
-                          </span>
+                          <div className="px-2.5 py-1.5 bg-indigo-50/75 dark:bg-indigo-950/40 flex items-center justify-between gap-2 text-[0.625rem]">
+                            <div>
+                              <span className="font-extrabold uppercase text-indigo-900 dark:text-indigo-200 block">
+                                📊 Promedio ({activeFilteredMovs.length} activos)
+                              </span>
+                              <span className="text-[0.5625rem] font-semibold text-indigo-700 dark:text-indigo-300">
+                                Ing +{formatCurrency(filteredAvgIng)} / Egr -{formatCurrency(filteredAvgEgr)}
+                              </span>
+                            </div>
+                            <span className="font-black text-xs text-indigo-800 dark:text-indigo-200 tabular-nums">
+                              {formatCurrency(filteredAvgNeto)}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
@@ -1106,7 +1127,7 @@ export default function CommitteesView({
                               <td className="py-2.5 px-3 font-bold text-slate-700 dark:text-slate-300">
                                 {movSelectedMonth !== 'ALL' ? `Suma Total (${monthsList.find(m => m.code === movSelectedMonth)?.name})` : 'Suma Total Período'}
                               </td>
-                              <td className={`py-2.5 px-3 text-right font-black text-sm ${filteredNeto >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
+                              <td className={`py-2.5 px-3 text-right font-black text-sm tabular-nums ${filteredNeto >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
                                 {formatCurrency(filteredNeto)}
                                 <div className="text-[0.625rem] font-bold text-slate-500 dark:text-slate-400">
                                   (Ing: +{formatCurrency(filteredIngresos)} / Egr: -{formatCurrency(filteredEgresos)})
@@ -1114,6 +1135,23 @@ export default function CommitteesView({
                               </td>
                               <td className="py-2.5 px-3 text-center text-slate-400">-</td>
                               {!isReadOnly && <td className="py-2.5 px-3 text-right text-slate-400">-</td>}
+                            </tr>
+                            <tr className="bg-indigo-50/80 dark:bg-indigo-950/40 border-t border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200 font-bold text-xs">
+                              <td className="py-2 px-3 uppercase tracking-wider font-black">
+                                📊 PROMEDIO ({activeFilteredMovs.length} ACTIVOS)
+                              </td>
+                              <td className="py-2 px-3 font-bold text-slate-400 text-center">-</td>
+                              <td className="py-2 px-3 font-bold text-indigo-800 dark:text-indigo-300">
+                                Promedio por movimiento filtrado
+                              </td>
+                              <td className="py-2 px-3 text-right font-black text-sm text-indigo-900 dark:text-indigo-200 tabular-nums">
+                                {formatCurrency(filteredAvgNeto)}
+                                <div className="text-[0.625rem] font-bold text-indigo-700 dark:text-indigo-300">
+                                  (Prom Ing: +{formatCurrency(filteredAvgIng)} / Prom Egr: -{formatCurrency(filteredAvgEgr)})
+                                </div>
+                              </td>
+                              <td className="py-2 px-3 text-center text-slate-400">-</td>
+                              {!isReadOnly && <td className="py-2 px-3 text-right text-slate-400">-</td>}
                             </tr>
                           </tfoot>
                         </table>

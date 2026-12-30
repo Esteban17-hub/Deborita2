@@ -70,12 +70,15 @@ export default function ReportsView({
         };
       });
 
-    // Sumatoria total (solo activos)
+    // Sumatoria total y promedio (solo activos)
     const activeMovs = filteredData.filter(m => !m.annulled);
     totals = {
       amount: activeMovs.reduce((acc, m) => {
         return m.type === 'INGRESO' ? acc + m.amount : acc - m.amount;
       }, 0)
+    };
+    averages = {
+      amount: activeMovs.length > 0 ? Math.round(totals.amount / activeMovs.length) : 0
     };
 
   } else if (reportType === 'TITHES' && !isReadOnly) {
@@ -172,6 +175,9 @@ export default function ReportsView({
 
     totals = {
       amount: filteredData.reduce((acc, o) => acc + (o.amount || 0), 0)
+    };
+    averages = {
+      amount: filteredData.length > 0 ? Math.round(totals.amount / filteredData.length) : 0
     };
   }
 
@@ -659,21 +665,21 @@ export default function ReportsView({
                 </tr>
               )}
 
-              {/* FILA 2: PROMEDIOS MENSUALES (Solo para Diezmos) */}
-              {reportType === 'TITHES' && filteredData.length > 0 && (
+              {/* FILA 2: PROMEDIO DE DATOS FILTRADOS */}
+              {filteredData.length > 0 && (
                 <tr className="bg-indigo-100/70 dark:bg-indigo-900/50 border-t border-indigo-200 dark:border-indigo-800 text-indigo-950 dark:text-indigo-100 font-extrabold text-xs">
                   {columns.map((col, colIdx) => {
                     if (colIdx === 0) {
                       return (
                         <td key={colIdx} className="py-3.5 px-4 text-xs font-black tracking-wider uppercase flex items-center gap-1.5 text-indigo-900 dark:text-indigo-300">
                           <BarChart3 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                          <span>PROMEDIO MENSUAL</span>
+                          <span>{reportType === 'TITHES' ? 'PROMEDIO MENSUAL' : `PROMEDIO (${filteredData.length})`}</span>
                         </td>
                       );
                     }
                     if (col.isCurrency && averages[col.key] !== undefined) {
                       return (
-                        <td key={colIdx} className="py-3.5 px-4 text-right text-xs font-black text-indigo-900 dark:text-indigo-200">
+                        <td key={colIdx} className="py-3.5 px-4 text-right text-xs font-black text-indigo-900 dark:text-indigo-200 tabular-nums">
                           {formatCurrency(averages[col.key])}
                         </td>
                       );

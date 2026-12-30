@@ -731,6 +731,7 @@ export default function OfferingsView({
             // Orden cronológico estricto del 1 al 31 para filtros y reportes
             const sortedFilteredOfferings = [...filteredOfferings].sort((a, b) => compareDatesAsc(a.date, b.date));
             const filteredTotal = sortedFilteredOfferings.reduce((sum, o) => sum + (o.amount || 0), 0);
+            const filteredAverage = sortedFilteredOfferings.length > 0 ? Math.round(filteredTotal / sortedFilteredOfferings.length) : 0;
             const hasActiveFilters = tableMonthFilter !== 'ALL' || selectedCommittee !== 'ALL' || selectedDay !== 'ALL' || searchQuery.trim() !== '';
 
             const monthsList = [
@@ -773,6 +774,9 @@ export default function OfferingsView({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-3.5 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/80 text-amber-950 dark:text-amber-200 font-black text-xs border border-amber-300/80 dark:border-amber-800 shadow-xs">
                       💰 Suma Total: {formatCurrency(filteredTotal)}
+                    </span>
+                    <span className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-amber-900 dark:text-amber-200 font-black text-xs border border-amber-300/80 dark:border-amber-700 shadow-xs">
+                      📊 Promedio: {formatCurrency(filteredAverage)}
                     </span>
                   </div>
                 </div>
@@ -971,16 +975,24 @@ export default function OfferingsView({
                     <div className="block sm:hidden rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-white dark:bg-slate-900 overflow-hidden divide-y divide-amber-100/80 dark:divide-slate-800">
                       {sortedFilteredOfferings.map(o => renderCompactOfferingRow(o))}
 
-                      {/* Pie de Suma Total en Vista Móvil */}
-                      <div className="px-3 py-2 bg-amber-100/90 dark:bg-amber-950/80 flex items-center justify-between gap-2">
-                        <div>
-                          <span className="text-[0.625rem] font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 block">
+                      {/* Pie de Suma Total y Promedio en Vista Móvil */}
+                      <div className="bg-amber-100/90 dark:bg-amber-950/80 divide-y divide-amber-200/80 dark:divide-amber-800/60">
+                        <div className="px-3 py-2 flex items-center justify-between gap-2">
+                          <span className="text-[0.625rem] font-black uppercase tracking-wider text-amber-900 dark:text-amber-300">
                             {tableMonthFilter !== 'ALL' ? `TOTAL (${monthsList.find(m => m.code === tableMonthFilter)?.name})` : `TOTAL (${sortedFilteredOfferings.length})`}
                           </span>
+                          <span className="text-sm font-black text-amber-950 dark:text-amber-100 tabular-nums">
+                            {formatCurrency(filteredTotal)}
+                          </span>
                         </div>
-                        <span className="text-sm font-black text-amber-950 dark:text-amber-100">
-                          {formatCurrency(filteredTotal)}
-                        </span>
+                        <div className="px-3 py-1.5 bg-amber-50/90 dark:bg-amber-950/50 flex items-center justify-between gap-2">
+                          <span className="text-[0.625rem] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                            📊 Promedio ({sortedFilteredOfferings.length})
+                          </span>
+                          <span className="text-xs font-black text-amber-800 dark:text-amber-200 tabular-nums">
+                            {formatCurrency(filteredAverage)}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -1095,12 +1107,27 @@ export default function OfferingsView({
                             <td className="py-3.5 px-4 font-bold text-amber-900 dark:text-amber-300">
                               {tableMonthFilter !== 'ALL' ? `Suma Total Ofrendas (${monthsList.find(m => m.code === tableMonthFilter)?.name})` : 'Suma Total Recaudada'}
                             </td>
-                            <td className="py-3.5 px-4 text-right font-black text-amber-950 dark:text-amber-100 text-base">
+                            <td className="py-3.5 px-4 text-right font-black text-amber-950 dark:text-amber-100 text-base tabular-nums">
                               {formatCurrency(filteredTotal)}
                             </td>
                             <td className="py-3.5 px-4 font-bold text-slate-400 text-center">-</td>
                             <td className="py-3.5 px-4 font-bold text-slate-400 text-center">-</td>
                             <td className="py-3.5 px-4 text-right font-bold text-slate-400 text-center">-</td>
+                          </tr>
+                          <tr className="bg-amber-50/95 dark:bg-amber-950/45 border-t border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-bold text-xs">
+                            <td className="py-3 px-4 uppercase tracking-wider font-black">
+                              📊 PROMEDIO ({filteredOfferings.length})
+                            </td>
+                            <td className="py-3 px-4 font-bold text-slate-400 text-center">-</td>
+                            <td className="py-3 px-4 font-bold text-amber-800 dark:text-amber-300">
+                              Promedio de datos filtrados
+                            </td>
+                            <td className="py-3 px-4 text-right font-black text-amber-800 dark:text-amber-200 text-sm tabular-nums">
+                              {formatCurrency(filteredAverage)}
+                            </td>
+                            <td className="py-3 px-4 font-bold text-slate-400 text-center">-</td>
+                            <td className="py-3 px-4 font-bold text-slate-400 text-center">-</td>
+                            <td className="py-3 px-4 text-right font-bold text-slate-400 text-center">-</td>
                           </tr>
                         </tfoot>
                       </table>
