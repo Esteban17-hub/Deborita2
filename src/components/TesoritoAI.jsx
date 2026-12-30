@@ -157,7 +157,7 @@ export default function TesoritoAI({ onAIAction }) {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white p-3.5 sm:p-4 rounded-full shadow-2xl shadow-indigo-500/40 hover:scale-105 transition-all flex items-center justify-center group"
+        className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 bg-gradient-to-br from-slate-800 via-blue-800 to-blue-700 hover:from-slate-900 hover:to-blue-600 text-white p-3.5 sm:p-4 rounded-full shadow-xl shadow-blue-900/30 border border-white/15 hover:scale-105 transition-all flex items-center justify-center group cursor-pointer"
         aria-label="Abrir asistente Tesorito AI"
       >
         <Bot className="w-6 h-6 group-hover:animate-bounce" />
@@ -170,14 +170,14 @@ export default function TesoritoAI({ onAIAction }) {
       <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
         
         {/* HEADER */}
-        <div className="flex items-center justify-between p-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white">
+        <div className="flex items-center justify-between p-4 bg-gradient-to-r from-slate-800 via-blue-800 to-blue-700 text-white">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
               <Bot className="w-6 h-6" />
             </div>
             <div>
               <h3 className="font-bold text-lg">Tesorito AI</h3>
-              <p className="text-violet-100 text-xs">Asistente Contable Inteligente</p>
+              <p className="text-blue-100 text-xs">Asistente Contable Inteligente</p>
             </div>
           </div>
           <div className="flex items-center gap-2">

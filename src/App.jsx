@@ -965,7 +965,7 @@ export default function App() {
   const isMobileOverflowActive = mobileOverflowNavItems.some((item) => item.id === activeTab);
 
   return (
-    <div className={`min-h-screen bg-slate-50 dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 transition-colors duration-300 ${isLoginOpen ? 'overflow-hidden' : ''}`}>
+    <div className={`min-h-screen bg-gradient-to-b from-slate-100/80 via-slate-50 to-slate-100/70 dark:from-slate-950 dark:via-slate-950 dark:to-slate-950 font-sans text-slate-900 dark:text-slate-100 transition-colors duration-300 ${isLoginOpen ? 'overflow-hidden' : ''}`}>
       <Toaster 
         position="top-right"
         toastOptions={{
