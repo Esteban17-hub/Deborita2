@@ -864,7 +864,10 @@ export default function App() {
       activeGradient: 'from-blue-600 to-indigo-600 text-white shadow-blue-500/30 ring-2 ring-blue-400/50',
       iconColor: 'text-blue-600 dark:text-blue-400',
       iconBg: 'bg-blue-100 dark:bg-blue-950/70',
-      hoverBorder: 'hover:border-blue-300 dark:hover:border-blue-800'
+      hoverBorder: 'hover:border-blue-300 dark:hover:border-blue-800',
+      mobileActiveBg: 'bg-blue-700 dark:bg-blue-500 text-white shadow-sm shadow-blue-600/30',
+      mobileActiveText: 'font-bold text-blue-800 dark:text-blue-400',
+      mobileTopBar: 'bg-blue-800 dark:bg-blue-400'
     },
     { 
       id: 'committees', 
@@ -875,18 +878,24 @@ export default function App() {
       activeGradient: 'from-emerald-600 to-teal-600 text-white shadow-emerald-500/30 ring-2 ring-emerald-400/50',
       iconColor: 'text-emerald-600 dark:text-emerald-400',
       iconBg: 'bg-emerald-100 dark:bg-emerald-950/70',
-      hoverBorder: 'hover:border-emerald-300 dark:hover:border-emerald-800'
+      hoverBorder: 'hover:border-emerald-300 dark:hover:border-emerald-800',
+      mobileActiveBg: 'bg-emerald-600 dark:bg-emerald-500 text-white shadow-sm shadow-emerald-600/30',
+      mobileActiveText: 'font-bold text-emerald-700 dark:text-emerald-400',
+      mobileTopBar: 'bg-emerald-700 dark:bg-emerald-400'
     },
     ...(!isCommitteeUser && userRole !== 'VISITA' ? [{ 
       id: 'tithes', 
       label: 'Diezmos', 
       mobileLabel: 'Diezmos',
       icon: Calculator,
-      accent: 'indigo',
-      activeGradient: 'from-indigo-600 to-purple-600 text-white shadow-indigo-500/30 ring-2 ring-indigo-400/50',
-      iconColor: 'text-indigo-600 dark:text-indigo-400',
-      iconBg: 'bg-indigo-100 dark:bg-indigo-950/70',
-      hoverBorder: 'hover:border-indigo-300 dark:hover:border-indigo-800'
+      accent: 'blue',
+      activeGradient: 'from-blue-600 to-blue-700 text-white shadow-blue-500/30 ring-2 ring-blue-400/50',
+      iconColor: 'text-blue-600 dark:text-blue-400',
+      iconBg: 'bg-blue-100 dark:bg-blue-950/70',
+      hoverBorder: 'hover:border-blue-300 dark:hover:border-blue-800',
+      mobileActiveBg: 'bg-blue-600 dark:bg-blue-500 text-white shadow-sm shadow-blue-600/30',
+      mobileActiveText: 'font-bold text-blue-700 dark:text-blue-400',
+      mobileTopBar: 'bg-blue-700 dark:bg-blue-400'
     }] : []),
     { 
       id: 'offerings', 
@@ -897,7 +906,10 @@ export default function App() {
       activeGradient: 'from-amber-500 to-orange-500 text-white shadow-amber-500/30 ring-2 ring-amber-400/50',
       iconColor: 'text-amber-600 dark:text-amber-400',
       iconBg: 'bg-amber-100 dark:bg-amber-950/70',
-      hoverBorder: 'hover:border-amber-300 dark:hover:border-amber-800'
+      hoverBorder: 'hover:border-amber-300 dark:hover:border-amber-800',
+      mobileActiveBg: 'bg-amber-500 dark:bg-amber-500 text-white shadow-sm shadow-amber-500/30',
+      mobileActiveText: 'font-bold text-amber-700 dark:text-amber-400',
+      mobileTopBar: 'bg-amber-600 dark:bg-amber-400'
     },
     ...(!isCommitteeUser ? [
       { 
@@ -1296,13 +1308,13 @@ export default function App() {
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full bg-blue-800 dark:bg-blue-400"
+                    className={`absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full ${item.mobileTopBar || 'bg-blue-800 dark:bg-blue-400'}`}
                   />
                 )}
                 <span
                   className={`w-9 h-7 rounded-xl flex items-center justify-center transition-all ${
                     isActive
-                      ? 'bg-blue-700 dark:bg-blue-500 text-white shadow-sm shadow-blue-600/30'
+                      ? (item.mobileActiveBg || 'bg-blue-700 dark:bg-blue-500 text-white shadow-sm shadow-blue-600/30')
                       : 'bg-transparent text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -1315,7 +1327,7 @@ export default function App() {
                 <span
                   className={`text-[0.65625rem] leading-tight mt-0.5 truncate max-w-full ${
                     isActive
-                      ? 'font-bold text-blue-800 dark:text-blue-400'
+                      ? (item.mobileActiveText || 'font-bold text-blue-800 dark:text-blue-400')
                       : 'font-medium text-slate-600 dark:text-slate-400'
                   }`}
                 >
