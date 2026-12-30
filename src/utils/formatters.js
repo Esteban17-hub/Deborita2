@@ -146,3 +146,46 @@ export function parseDateToNumber(dateStr) {
 export function compareDatesAsc(dateA, dateB) {
   return parseDateToNumber(dateA) - parseDateToNumber(dateB);
 }
+
+/**
+ * Construye la lista ordenada (descendente) de años contables disponibles.
+ * Siempre muestra el año actual y, en diciembre (mes 11 base 0), crea automáticamente
+ * el año siguiente (ej. en diciembre 2027 habilita 2028) con comités y ofrendas en $0.
+ */
+export function getAvailableAccountingYears({
+  referenceDate = new Date(),
+  recordsList = [],
+  extraYears = []
+} = {}) {
+  const validDate = referenceDate instanceof Date && !isNaN(referenceDate.getTime())
+    ? referenceDate
+    : new Date();
+  const currentYearNum = validDate.getFullYear();
+  const isDecember = validDate.getMonth() === 11;
+
+  const years = new Set([String(currentYearNum)]);
+  if (isDecember) {
+    years.add(String(currentYearNum + 1));
+  }
+
+  recordsList.forEach(records => {
+    if (!Array.isArray(records)) return;
+    records.forEach(item => {
+      if (!item) return;
+      if (item.date) {
+        const y = String(item.date).slice(0, 4);
+        if (/^\d{4}$/.test(y)) years.add(y);
+      }
+      if (item.year) {
+        const y = String(item.year);
+        if (/^\d{4}$/.test(y)) years.add(y);
+      }
+    });
+  });
+
+  extraYears.forEach(y => {
+    if (y && /^\d{4}$/.test(String(y))) years.add(String(y));
+  });
+
+  return Array.from(years).sort().reverse();
+}

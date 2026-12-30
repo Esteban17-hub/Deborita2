@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { HandHeart, BarChart2, PlusCircle, Pencil, Trash2, Search, Filter, X, Calendar, Layers, ChevronLeft, ChevronRight, Sparkles, TrendingUp, Share2, Printer, FileSpreadsheet, Copy, Image as ImageIcon } from 'lucide-react';
-import { formatCurrency, formatDate, deduceDayOfWeek, compareDatesAsc, getTodayDateString, getCurrentMonthString } from '../utils/formatters';
+import { formatCurrency, formatDate, deduceDayOfWeek, compareDatesAsc, getTodayDateString, getCurrentMonthString, getAvailableAccountingYears } from '../utils/formatters';
 import { exportToExcel, exportOfferingsToExcel, shareOfferingWhatsApp, printOfficialReceipt, printFilteredOfferingsReport, shareOfferingsReportWhatsApp, copyOfferingsSummaryText, downloadChartImage, printChartReport } from '../utils/exportHelpers';
 import MoneyInput from './MoneyInput';
 import {
@@ -167,16 +167,12 @@ export default function OfferingsView({
   };
 
   // --- SECCIÓN CONSOLIDADO ANUAL / HISTÓRICO ---
-  // Años disponibles en los datos
+  // Años disponibles en los datos (siempre incluye año actual y, en diciembre, el siguiente automáticamente)
   const availableYears = useMemo(() => {
-    const years = new Set([
-      '2026',
-      '2027',
-      new Date().getFullYear().toString(),
-      ...availableAccountingYears,
-      ...safeOfferings.map(o => o.date?.slice(0, 4)).filter(Boolean)
-    ]);
-    return Array.from(years).sort().reverse();
+    return getAvailableAccountingYears({
+      recordsList: [safeOfferings],
+      extraYears: availableAccountingYears
+    });
   }, [safeOfferings, availableAccountingYears]);
 
   // Ofrendas para el consolidado (filtradas por año o todas)

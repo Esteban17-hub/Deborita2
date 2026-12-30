@@ -17,7 +17,7 @@ import useMediaQuery from './hooks/useMediaQuery';
 
 import { apiDb, fetchLoginOptions, verifyServerSession, clearAuthSession, getAuthToken } from './services/apiClient';
 import { logAuditAction } from './utils/auditLogger';
-import { getTodayDateString } from './utils/formatters';
+import { getTodayDateString, getAvailableAccountingYears } from './utils/formatters';
 
 import {
   Home,
@@ -46,9 +46,23 @@ export default function App() {
   const [isResetOpen, setIsResetOpen] = useState(false);
   const [isCashCountOpen, setIsCashCountOpen] = useState(false);
 
-  // Estado de Navegación y Año Contable (Comités y Ofrendas inician en $0 cada nuevo año; Diezmos continúa normal)
+  // Estado de Navegación y Año Contable (Siempre inicia en el año actual; en diciembre habilita automáticamente el año siguiente)
   const currentCalendarYear = String(new Date().getFullYear());
   const [accountingYear, setAccountingYear] = useState(currentCalendarYear);
+
+  useEffect(() => {
+    const checkYearRollover = () => {
+      const actualYear = String(new Date().getFullYear());
+      const prevYear = String(Number(actualYear) - 1);
+      setAccountingYear(curr => (curr === prevYear ? actualYear : curr));
+    };
+    window.addEventListener('focus', checkYearRollover);
+    const yearTimer = setInterval(checkYearRollover, 60000);
+    return () => {
+      window.removeEventListener('focus', checkYearRollover);
+      clearInterval(yearTimer);
+    };
+  }, []);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
 
@@ -262,17 +276,14 @@ export default function App() {
     }
   }
 
-  // Años contables disponibles (siempre incluye 2026, 2027, el año calendario actual y los años con registros)
-  const availableAccountingYears = Array.from(
-    new Set([
-      '2026',
-      '2027',
-      currentCalendarYear,
-      accountingYear,
-      ...movements.filter(m => m.congregationId === congregationId && m.date).map(m => m.date.slice(0, 4)),
-      ...offerings.filter(o => o.congregationId === congregationId && o.date).map(o => o.date.slice(0, 4))
-    ])
-  ).filter(Boolean).sort().reverse();
+  // Años contables disponibles: siempre incluye el año actual y, en diciembre, crea automáticamente el año siguiente con comités y ofrendas en $0
+  const availableAccountingYears = getAvailableAccountingYears({
+    recordsList: [
+      movements.filter(m => m.congregationId === congregationId),
+      offerings.filter(o => o.congregationId === congregationId)
+    ],
+    extraYears: [accountingYear]
+  });
 
   const activeCommittees = committees
     .filter(c => c.congregationId === congregationId && (!isCommitteeRole || c.id === resolvedCommitteeId))

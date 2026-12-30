@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { FileText, Download, FileSpreadsheet, Filter, X, Coins, Building2, UserCheck, BarChart3, Calendar } from 'lucide-react';
-import { formatCurrency, formatDate, deduceDayOfWeek } from '../utils/formatters';
+import { formatCurrency, formatDate, deduceDayOfWeek, getAvailableAccountingYears } from '../utils/formatters';
 import { exportToExcel, exportToPDF } from '../utils/pdfExcelExporter';
 import { exportOfferingsToExcel, printFilteredTithesReport, exportTithesToExcel, printFilteredCommitteeReport, printFilteredOfferingsReport } from '../utils/exportHelpers';
 
@@ -25,13 +25,12 @@ export default function ReportsView({
 
   const isReadOnly = userRole === 'VISITA';
 
-  // Años disponibles consolidados
+  // Años disponibles consolidados (incluye año actual y en diciembre crea el siguiente automáticamente)
   const availableYears = useMemo(() => {
-    const yrs = new Set(['2026', '2027', currentYearStr]);
-    movements.forEach(m => { if (m.date) yrs.add(m.date.slice(0, 4)); });
-    tithes.forEach(t => { if (t.year) yrs.add(String(t.year)); });
-    offerings.forEach(o => { if (o.date) yrs.add(o.date.slice(0, 4)); });
-    return Array.from(yrs).filter(Boolean).sort().reverse();
+    return getAvailableAccountingYears({
+      recordsList: [movements, tithes, offerings],
+      extraYears: [currentYearStr]
+    });
   }, [movements, tithes, offerings, currentYearStr]);
 
   // Filtrado dinámico de datos
