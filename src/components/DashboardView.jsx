@@ -10,6 +10,9 @@ export default function DashboardView({
   allCommittees = [],
   movements = [],
   offerings = [],
+  accountingYear = String(new Date().getFullYear()),
+  onAccountingYearChange,
+  availableAccountingYears = [],
   userRole,
   congregationName,
   onSelectTab,
@@ -180,7 +183,7 @@ export default function DashboardView({
           </p>
           <div className="mt-2 pt-2 sm:mt-3 sm:pt-3 border-t border-blue-200/60 dark:border-blue-900/40 flex items-center justify-between">
             <span className="text-[0.625rem] sm:text-[0.6875rem] font-bold text-blue-700 dark:text-blue-400 hidden sm:flex items-center gap-1">
-              Consolidado actual
+              Saldo Año {accountingYear}
             </span>
             <span className="text-[0.65625rem] sm:text-xs font-black text-blue-700 dark:text-blue-400 group-hover:translate-x-1 transition-transform">
               Ver detalles →
@@ -280,15 +283,29 @@ export default function DashboardView({
             </div>
             <div>
               <h3 className="text-xs sm:text-base font-black text-slate-900 dark:text-white">Resumen por Comités</h3>
-              <p className="text-[0.6875rem] text-slate-500 hidden sm:block">Distribución de saldos activos por departamento</p>
+              <p className="text-[0.6875rem] text-slate-500 hidden sm:block">Distribución de saldos activos del año {accountingYear}</p>
             </div>
           </div>
-          <button
-            onClick={() => onSelectTab('committees')}
-            className="text-[0.6875rem] sm:text-xs font-black text-blue-600 dark:text-blue-400 hover:underline transition-colors flex items-center gap-1"
-          >
-            Ver todos →
-          </button>
+          <div className="flex items-center gap-2">
+            {onAccountingYearChange && availableAccountingYears.length > 0 && (
+              <select
+                value={accountingYear}
+                onChange={(e) => onAccountingYearChange(e.target.value)}
+                aria-label="Año Contable"
+                className="px-2 py-1 sm:px-2.5 sm:py-1 rounded-lg sm:rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-black text-[0.6875rem] sm:text-xs outline-none cursor-pointer"
+              >
+                {availableAccountingYears.map(y => (
+                  <option key={y} value={y}>Año {y}</option>
+                ))}
+              </select>
+            )}
+            <button
+              onClick={() => onSelectTab('committees')}
+              className="text-[0.6875rem] sm:text-xs font-black text-blue-600 dark:text-blue-400 hover:underline transition-colors flex items-center gap-1"
+            >
+              Ver todos →
+            </button>
+          </div>
         </div>
 
         <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-1.5 sm:pb-2 scrollbar-none">

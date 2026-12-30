@@ -46,7 +46,9 @@ export default function App() {
   const [isResetOpen, setIsResetOpen] = useState(false);
   const [isCashCountOpen, setIsCashCountOpen] = useState(false);
 
-  // Estado de Navegación
+  // Estado de Navegación y Año Contable (Comités y Ofrendas inician en $0 cada nuevo año; Diezmos continúa normal)
+  const currentCalendarYear = String(new Date().getFullYear());
+  const [accountingYear, setAccountingYear] = useState(currentCalendarYear);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
 
@@ -260,13 +262,27 @@ export default function App() {
     }
   }
 
+  // Años contables disponibles (siempre incluye 2026, 2027, el año calendario actual y los años con registros)
+  const availableAccountingYears = Array.from(
+    new Set([
+      '2026',
+      '2027',
+      currentCalendarYear,
+      accountingYear,
+      ...movements.filter(m => m.congregationId === congregationId && m.date).map(m => m.date.slice(0, 4)),
+      ...offerings.filter(o => o.congregationId === congregationId && o.date).map(o => o.date.slice(0, 4))
+    ])
+  ).filter(Boolean).sort().reverse();
+
   const activeCommittees = committees
     .filter(c => c.congregationId === congregationId && (!isCommitteeRole || c.id === resolvedCommitteeId))
     .map(c => {
-      const commMovs = movements.filter(m => m.committeeId === c.id && m.congregationId === congregationId && !m.annulled);
+      // Cuentas anuales independientes: cada comité inicia en $0 cada nuevo año (ej. 2027)
+      const commMovs = movements.filter(
+        m => m.committeeId === c.id && m.congregationId === congregationId && !m.annulled && (m.date || '').startsWith(accountingYear)
+      );
       const movsIncome = commMovs.filter(m => m.type === 'INGRESO').reduce((acc, m) => acc + (m.amount || 0), 0);
       const movsExpense = commMovs.filter(m => m.type === 'EGRESO').reduce((acc, m) => acc + (m.amount || 0), 0);
-      const commOfferings = offerings.filter(o => o.destinationCommitteeId === c.id && o.congregationId === congregationId);
 
       const computedBalance = movsIncome - movsExpense; // Ofrendas se manejan como cuentas separadas
       return {
@@ -279,11 +295,15 @@ export default function App() {
     m.congregationId === congregationId && 
     (!isCommitteeRole || m.committeeId === resolvedCommitteeId || activeCommittees.some(c => c.id === m.committeeId))
   );
+  const yearScopedMovements = activeMovements.filter(m => (m.date || '').startsWith(accountingYear));
+
+  // Diezmos continúa continuo e independiente entre años
   const activeTithes = tithes.filter(t => t.congregationId === congregationId);
   const activeOfferings = offerings.filter(o => 
     o.congregationId === congregationId && 
     (!isCommitteeRole || o.destinationCommitteeId === resolvedCommitteeId || activeCommittees.some(c => c.id === o.destinationCommitteeId))
   );
+  const yearScopedOfferings = activeOfferings.filter(o => (o.date || '').startsWith(accountingYear));
   const activeProjects = projects.filter(p => p.congregationId === congregationId);
   const activeProjectIds = new Set(activeProjects.map(p => p.id));
   const activeVotes = votes.filter(v => activeProjectIds.has(v.projectId));
@@ -1054,8 +1074,11 @@ export default function App() {
           <DashboardView
             committees={activeCommittees.filter(c => !c.isOfferingOnly)}
             allCommittees={activeCommittees}
-            movements={activeMovements}
-            offerings={activeOfferings}
+            movements={yearScopedMovements}
+            offerings={yearScopedOfferings}
+            accountingYear={accountingYear}
+            onAccountingYearChange={setAccountingYear}
+            availableAccountingYears={availableAccountingYears}
             userRole={userRole}
             congregationName={congregationName}
             isMobile={isMobile}
@@ -1068,7 +1091,10 @@ export default function App() {
         {activeTab === 'committees' && (
           <CommitteesView
             committees={activeCommittees.filter(c => !c.isOfferingOnly)}
-            movements={activeMovements}
+            movements={yearScopedMovements}
+            accountingYear={accountingYear}
+            onAccountingYearChange={setAccountingYear}
+            availableAccountingYears={availableAccountingYears}
             userRole={userRole}
             congregationName={congregationName}
             isMobile={isMobile}
@@ -1098,6 +1124,9 @@ export default function App() {
           <OfferingsView
             offerings={activeOfferings}
             committees={activeCommittees} // Aquí sí van todos, incluyendo Junta Local
+            accountingYear={accountingYear}
+            onAccountingYearChange={setAccountingYear}
+            availableAccountingYears={availableAccountingYears}
             userRole={userRole}
             congregationName={congregationName}
             isMobile={isMobile}

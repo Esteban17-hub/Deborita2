@@ -18,7 +18,8 @@ export default function ReportsView({
   const [dateTo, setDateTo] = useState('');
   const [selectedCommittee, setSelectedCommittee] = useState('ALL');
   const [selectedDay, setSelectedDay] = useState('ALL');
-  const [selectedYear, setSelectedYear] = useState('ALL');
+  const currentYearStr = String(new Date().getFullYear());
+  const [selectedYear, setSelectedYear] = useState(currentYearStr);
   const [selectedMonth, setSelectedMonth] = useState('ALL');
   const [selectedStatus, setSelectedStatus] = useState('ACTIVE'); // 'ACTIVE', 'ALL', 'ANNULLED'
 
@@ -26,13 +27,12 @@ export default function ReportsView({
 
   // Años disponibles consolidados
   const availableYears = useMemo(() => {
-    const yrs = new Set();
-    yrs.add(String(new Date().getFullYear()));
+    const yrs = new Set(['2026', '2027', currentYearStr]);
     movements.forEach(m => { if (m.date) yrs.add(m.date.slice(0, 4)); });
     tithes.forEach(t => { if (t.year) yrs.add(String(t.year)); });
     offerings.forEach(o => { if (o.date) yrs.add(o.date.slice(0, 4)); });
     return Array.from(yrs).filter(Boolean).sort().reverse();
-  }, [movements, tithes, offerings]);
+  }, [movements, tithes, offerings, currentYearStr]);
 
   // Filtrado dinámico de datos
   let filteredData = [];
@@ -348,7 +348,11 @@ export default function ReportsView({
             <label className="block text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Tipo de Reporte</label>
             <select
               value={reportType}
-              onChange={(e) => setReportType(e.target.value)}
+              onChange={(e) => {
+                const nextType = e.target.value;
+                setReportType(nextType);
+                setSelectedYear(nextType === 'TITHES' ? 'ALL' : currentYearStr);
+              }}
               className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="COMMITTEES">📁 Movimientos de Comités</option>

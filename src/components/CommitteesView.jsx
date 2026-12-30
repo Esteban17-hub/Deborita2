@@ -282,6 +282,9 @@ export function getCommitteeDefaultThemeKey() {
 export default function CommitteesView({
   committees = [],
   movements = [],
+  accountingYear = String(new Date().getFullYear()),
+  onAccountingYearChange,
+  availableAccountingYears = [],
   userRole = 'ADMIN',
   congregationName = 'Gestión Local',
   isMobile = false,
@@ -496,15 +499,30 @@ export default function CommitteesView({
           >
             <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
             <div className="relative z-10">
-              <span className="text-[0.625rem] sm:text-[0.6875rem] font-extrabold uppercase tracking-widest text-blue-200 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1 sm:mb-2 backdrop-blur-sm">
-                Fondos Internos
-              </span>
+              <div className="flex items-center gap-2 flex-wrap mb-1 sm:mb-2">
+                <span className="text-[0.625rem] sm:text-[0.6875rem] font-extrabold uppercase tracking-widest text-blue-200 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block backdrop-blur-sm">
+                  Fondos Internos · Año {accountingYear}
+                </span>
+              </div>
               <h2 className="text-xl sm:text-3xl font-black text-white mb-0.5 sm:mb-1 tracking-tight">Comités</h2>
-              <p className="text-[0.6875rem] sm:text-sm text-blue-100 font-medium opacity-90">Gestión de tesorerías y balances en vivo</p>
+              <p className="text-[0.6875rem] sm:text-sm text-blue-100 font-medium opacity-90">Cuentas anuales independientes (inician en $0 cada año)</p>
             </div>
 
-            {!isReadOnly && canManageCommittees && (
-              <div className="flex items-center gap-2 relative z-10 flex-wrap">
+            <div className="flex items-center gap-2 relative z-10 flex-wrap">
+              {onAccountingYearChange && availableAccountingYears.length > 0 && (
+                <select
+                  value={accountingYear}
+                  onChange={(e) => onAccountingYearChange(e.target.value)}
+                  aria-label="Año Contable de Comités"
+                  className="px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-white/20 hover:bg-white/30 text-white font-black text-xs border border-white/30 backdrop-blur-sm shadow-sm outline-none cursor-pointer"
+                >
+                  {availableAccountingYears.map(y => (
+                    <option key={y} value={y} className="text-slate-900 font-bold">Año {y}</option>
+                  ))}
+                </select>
+              )}
+
+              {!isReadOnly && canManageCommittees && (
                 <button
                   onClick={handleOpenCreateCommittee}
                   className="flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-white text-blue-900 hover:bg-blue-50 font-black text-xs shadow-md transition-all active:scale-95"
@@ -512,8 +530,8 @@ export default function CommitteesView({
                   <Plus className="w-4 h-4 text-blue-600" />
                   <span>Crear Comité</span>
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           {/* Grid de Tarjetas de Comités (Compacto 2 columnas en móvil) */}
@@ -633,7 +651,7 @@ export default function CommitteesView({
 
               <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 flex-wrap w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/70 dark:border-slate-700/60">
                 <div className="text-left sm:text-right">
-                  <span className="text-[0.5625rem] sm:text-[0.625rem] font-black text-slate-500 dark:text-slate-400 block uppercase tracking-wider sm:mb-1">Saldo Disponible</span>
+                  <span className="text-[0.5625rem] sm:text-[0.625rem] font-black text-slate-500 dark:text-slate-400 block uppercase tracking-wider sm:mb-1">Saldo Disponible ({accountingYear})</span>
                   <p className={`text-xl sm:text-3xl lg:text-4xl font-black tracking-tight ${activeBalance < 0 ? 'text-rose-600 dark:text-rose-400 animate-pulse' : 'text-slate-900 dark:text-white'}`}>
                     {formatCurrency(activeBalance)}
                   </p>

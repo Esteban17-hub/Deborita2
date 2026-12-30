@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { HandHeart, BarChart2, PlusCircle, Pencil, Trash2, Search, Filter, X, Calendar, Layers, ChevronLeft, ChevronRight, Sparkles, TrendingUp, Share2, Printer, FileSpreadsheet, Copy, Image as ImageIcon } from 'lucide-react';
 import { formatCurrency, formatDate, deduceDayOfWeek, compareDatesAsc, getTodayDateString, getCurrentMonthString } from '../utils/formatters';
 import { exportToExcel, exportOfferingsToExcel, shareOfferingWhatsApp, printOfficialReceipt, printFilteredOfferingsReport, shareOfferingsReportWhatsApp, copyOfferingsSummaryText, downloadChartImage, printChartReport } from '../utils/exportHelpers';
@@ -33,6 +33,9 @@ const WEEK_DAYS = ['Domingo', 'Martes', 'Jueves', 'Sábado', 'Lunes', 'Miércole
 export default function OfferingsView({
   offerings = [],
   committees = [],
+  accountingYear = String(new Date().getFullYear()),
+  onAccountingYearChange,
+  availableAccountingYears = [],
   userRole = 'ADMIN',
   congregationName = 'Gestión Local',
   isMobile = false,
@@ -45,18 +48,32 @@ export default function OfferingsView({
 }) {
   const safeOfferings = Array.isArray(offerings) ? offerings : [];
   const safeCommittees = Array.isArray(committees) ? committees : [];
+  const yearOfferings = useMemo(
+    () => safeOfferings.filter(o => o && (!accountingYear || (o.date || '').startsWith(accountingYear))),
+    [safeOfferings, accountingYear]
+  );
 
   // Mes actual por defecto (YYYY-MM)
   const currentRealMonth = getCurrentMonthString();
 
-  // Estado del Navegador de Mes (siempre inicia en el mes actual)
-  const [viewingMonth, setViewingMonth] = useState(currentRealMonth);
+  // Estado del Navegador de Mes (siempre inicia en el mes actual del año contable activo)
+  const [viewingMonth, setViewingMonth] = useState(() =>
+    accountingYear === currentRealMonth.slice(0, 4) ? currentRealMonth : `${accountingYear}-01`
+  );
   const monthlyChartRef = useRef(null);
 
   // Filtro de Año para el Consolidado Anual del final
-  const currentYearStr = viewingMonth.slice(0, 4);
-  const [selectedAnnualYear, setSelectedAnnualYear] = useState(currentYearStr);
+  const [selectedAnnualYear, setSelectedAnnualYear] = useState(accountingYear);
   const annualChartRef = useRef(null);
+
+  useEffect(() => {
+    const realYear = currentRealMonth.slice(0, 4);
+    setViewingMonth(prev => {
+      if (prev.startsWith(accountingYear)) return prev;
+      return accountingYear === realYear ? currentRealMonth : `${accountingYear}-01`;
+    });
+    setSelectedAnnualYear(accountingYear);
+  }, [accountingYear, currentRealMonth]);
 
   // Modal Registro / Edición de Ofrenda
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -152,10 +169,15 @@ export default function OfferingsView({
   // --- SECCIÓN CONSOLIDADO ANUAL / HISTÓRICO ---
   // Años disponibles en los datos
   const availableYears = useMemo(() => {
-    const years = new Set(safeOfferings.map(o => o.date?.slice(0, 4)).filter(Boolean));
-    years.add(new Date().getFullYear().toString());
+    const years = new Set([
+      '2026',
+      '2027',
+      new Date().getFullYear().toString(),
+      ...availableAccountingYears,
+      ...safeOfferings.map(o => o.date?.slice(0, 4)).filter(Boolean)
+    ]);
     return Array.from(years).sort().reverse();
-  }, [safeOfferings]);
+  }, [safeOfferings, availableAccountingYears]);
 
   // Ofrendas para el consolidado (filtradas por año o todas)
   const annualOfferings = useMemo(() => {
@@ -385,37 +407,52 @@ export default function OfferingsView({
         <div className="absolute -bottom-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
         <div className="relative z-10">
           <span className="text-[0.625rem] sm:text-[0.6875rem] font-extrabold uppercase tracking-widest text-amber-100 bg-white/15 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full inline-block mb-1 sm:mb-2 backdrop-blur-sm">
-            Recaudación en Cultos
+            Recaudación en Cultos · Año {accountingYear}
           </span>
           <h2 className="text-xl sm:text-3xl font-black text-white mb-0.5 sm:mb-1 tracking-tight">Ofrendas Locales</h2>
-          <p className="text-[0.6875rem] sm:text-sm text-amber-100 font-medium opacity-90">Registro y estadísticas de recolecciones en cultos</p>
+          <p className="text-[0.6875rem] sm:text-sm text-amber-100 font-medium opacity-90">Cuentas anuales independientes (inician en $0 cada año)</p>
         </div>
 
-        {!isReadOnly && (
-          <div className="flex items-center gap-2 sm:gap-3 relative z-10 flex-wrap w-full sm:w-auto">
-            <button
-              onClick={() => {
-                setEditingCommitteeId(null);
-                setCommNameInput('');
-                setCommTreasurerInput('');
-                setIsManageCommitteesOpen(true);
-              }}
-              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs border border-white/30 backdrop-blur-sm shadow-sm transition-all active:scale-95 cursor-pointer"
-              title="Añadir, editar o eliminar comités"
+        <div className="flex items-center gap-2 sm:gap-3 relative z-10 flex-wrap w-full sm:w-auto">
+          {onAccountingYearChange && availableYears.length > 0 && (
+            <select
+              value={accountingYear}
+              onChange={(e) => onAccountingYearChange(e.target.value)}
+              aria-label="Año Contable de Ofrendas"
+              className="px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl bg-white/20 hover:bg-white/30 text-white font-black text-xs border border-white/30 backdrop-blur-sm shadow-sm outline-none cursor-pointer"
             >
-              <Layers className="w-4 h-4 text-white" />
-              <span>Comités</span>
-            </button>
+              {availableYears.map(y => (
+                <option key={y} value={y} className="text-slate-900 font-bold">Año {y}</option>
+              ))}
+            </select>
+          )}
 
-            <button
-              onClick={handleOpenCreate}
-              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl bg-white text-amber-800 hover:bg-amber-50 font-black text-xs shadow-md transition-all active:scale-95 cursor-pointer"
-            >
-              <PlusCircle className="w-4 h-4 text-amber-600" />
-              <span>Registrar Ofrenda</span>
-            </button>
-          </div>
-        )}
+          {!isReadOnly && (
+            <>
+              <button
+                onClick={() => {
+                  setEditingCommitteeId(null);
+                  setCommNameInput('');
+                  setCommTreasurerInput('');
+                  setIsManageCommitteesOpen(true);
+                }}
+                className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 sm:gap-2 px-3 py-2 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs border border-white/30 backdrop-blur-sm shadow-sm transition-all active:scale-95 cursor-pointer"
+                title="Añadir, editar o eliminar comités"
+              >
+                <Layers className="w-4 h-4 text-white" />
+                <span>Comités</span>
+              </button>
+
+              <button
+                onClick={handleOpenCreate}
+                className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl bg-white text-amber-800 hover:bg-amber-50 font-black text-xs shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4 text-amber-600" />
+                <span>Registrar Ofrenda</span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* 2. Selector de Sub-Pestañas del Módulo */}
@@ -441,7 +478,7 @@ export default function OfferingsView({
           }`}
         >
           <Filter className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span>Historial ({safeOfferings.length})</span>
+          <span>Historial ({yearOfferings.length})</span>
         </button>
 
         <button
@@ -656,6 +693,11 @@ export default function OfferingsView({
             const filteredOfferings = sortedOfferings.filter(o => {
               if (!o) return false;
 
+              // Filtro estricto por año contable activo (ej. 2027 inicia en $0 sin mezclar 2026)
+              if (accountingYear && !(o.date || '').startsWith(accountingYear)) {
+                return false;
+              }
+
               // Filtro por Comité
               if (selectedCommittee !== 'ALL' && o.destinationCommitteeId !== selectedCommittee) {
                 return false;
@@ -723,7 +765,7 @@ export default function OfferingsView({
                   <div>
                     <h3 className="text-sm font-black text-amber-950 dark:text-amber-200 uppercase tracking-wider flex items-center gap-2">
                       <Filter className="w-4 h-4 text-amber-600" />
-                      Registro Histórico de Ofrendas ({sortedFilteredOfferings.length} de {safeOfferings.length})
+                      Registro Histórico de Ofrendas {accountingYear} ({sortedFilteredOfferings.length} de {yearOfferings.length})
                     </h3>
                     {tableMonthFilter !== 'ALL' && (
                       <p className="text-xs font-bold text-amber-700 dark:text-amber-400 mt-0.5">
