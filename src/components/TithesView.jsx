@@ -1037,22 +1037,22 @@ export default function TithesView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 flex-1 sm:text-right">
-                <div className="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/10">
-                  <span className="text-[0.59375rem] font-bold text-blue-200 block">Bruto</span>
-                  <span className="text-xs sm:text-sm font-black text-white">{formatCurrency(grossTithe)}</span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 flex-1 sm:text-right">
+                <div className="px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-white/80 dark:border-slate-700 shadow-xs">
+                  <span className="text-[0.59375rem] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400 block">Bruto</span>
+                  <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">{formatCurrency(grossTithe)}</span>
                 </div>
-                <div className="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/10">
-                  <span className="text-[0.59375rem] font-bold text-blue-200 block">Envío {nationalPercentage}%</span>
-                  <span className="text-xs sm:text-sm font-black text-sky-200">{formatCurrency(nationalTreasury)}</span>
+                <div className="px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-white/80 dark:border-slate-700 shadow-xs">
+                  <span className="text-[0.59375rem] font-extrabold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 block">Envío {nationalPercentage}%</span>
+                  <span className="text-xs sm:text-sm font-black text-indigo-900 dark:text-indigo-200">{formatCurrency(nationalTreasury)}</span>
                 </div>
-                <div className="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/10">
-                  <span className="text-[0.59375rem] font-bold text-blue-200 block">Aporte Fondo Local</span>
-                  <span className="text-xs sm:text-sm font-black text-amber-300">{formatCurrency(localFundAport)}</span>
+                <div className="px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-white/80 dark:border-slate-700 shadow-xs">
+                  <span className="text-[0.59375rem] font-extrabold uppercase tracking-wide text-amber-700 dark:text-amber-300 block">Aporte Fondo Local</span>
+                  <span className="text-xs sm:text-sm font-black text-amber-800 dark:text-amber-200">{formatCurrency(localFundAport)}</span>
                 </div>
-                <div className="px-2.5 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/40">
-                  <span className="text-[0.59375rem] font-extrabold text-emerald-100 block">Donación Pastor</span>
-                  <span className="text-xs sm:text-sm font-black text-emerald-300">{formatCurrency(pastorAllocation)}</span>
+                <div className="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-700 shadow-xs">
+                  <span className="text-[0.59375rem] font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 block">Donación Pastor</span>
+                  <span className="text-xs sm:text-sm font-black text-emerald-800 dark:text-emerald-200">{formatCurrency(pastorAllocation)}</span>
                 </div>
               </div>
             </div>
@@ -1222,37 +1222,37 @@ export default function TithesView({
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                <div className="p-2.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
-                  <span className="text-[0.59375rem] font-bold uppercase text-blue-200 block">Diezmo Bruto</span>
-                  <span className="text-xs sm:text-sm font-black text-white">
+                <div className="p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-white/80 dark:border-slate-700 shadow-xs">
+                  <span className="text-[0.59375rem] font-extrabold uppercase text-slate-500 dark:text-slate-400 block">Diezmo Bruto</span>
+                  <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
                     {formatCurrency(latestTithe.grossTithe ?? latestTithe.grossIncome ?? 0)}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
-                  <span className="text-[0.59375rem] font-bold uppercase text-blue-200 block">
+                <div className="p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-white/80 dark:border-slate-700 shadow-xs">
+                  <span className="text-[0.59375rem] font-extrabold uppercase text-indigo-700 dark:text-indigo-300 block">
                     Tesorería Nac. ({latestTithe.nationalPercentage || 21}%)
                   </span>
-                  <span className="text-xs sm:text-sm font-black text-sky-200">
+                  <span className="text-xs sm:text-sm font-black text-indigo-900 dark:text-indigo-200">
                     {formatCurrency(latestTithe.nationalTreasury ?? latestTithe.nationalShare ?? 0)}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
-                  <span className="text-[0.59375rem] font-bold uppercase text-blue-200 block">Neto</span>
-                  <span className="text-xs sm:text-sm font-black text-white">
+                <div className="p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-white/80 dark:border-slate-700 shadow-xs">
+                  <span className="text-[0.59375rem] font-extrabold uppercase text-blue-700 dark:text-blue-300 block">Neto</span>
+                  <span className="text-xs sm:text-sm font-black text-blue-900 dark:text-blue-200">
                     {formatCurrency(latestTithe.netIncome || 0)}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-xs">
-                  <span className="text-[0.59375rem] font-bold uppercase text-blue-200 block">
+                <div className="p-2.5 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-white/80 dark:border-slate-700 shadow-xs">
+                  <span className="text-[0.59375rem] font-extrabold uppercase text-amber-700 dark:text-amber-300 block">
                     Aporte Fondo Local ({latestTithe.correctedPoint ?? latestTithe.pastorAllocationPercentage ?? 0} pts)
                   </span>
-                  <span className="text-xs sm:text-sm font-black text-amber-300">
+                  <span className="text-xs sm:text-sm font-black text-amber-800 dark:text-amber-200">
                     {formatCurrency(latestTithe.localFundAport || 0)}
                   </span>
                 </div>
-                <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-emerald-500 text-white shadow-md shadow-emerald-950/30 flex sm:block items-center justify-between border border-emerald-400/50">
-                  <span className="text-[0.59375rem] font-extrabold uppercase text-emerald-50 block">Donación Pastor</span>
-                  <span className="text-sm sm:text-base font-black text-white">
+                <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-700 shadow-xs flex sm:block items-center justify-between">
+                  <span className="text-[0.59375rem] font-extrabold uppercase text-emerald-700 dark:text-emerald-300 block">Donación Pastor</span>
+                  <span className="text-sm sm:text-base font-black text-emerald-800 dark:text-emerald-200">
                     {formatCurrency(latestTithe.pastorAllocation || 0)}
                   </span>
                 </div>
