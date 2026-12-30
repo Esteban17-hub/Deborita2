@@ -728,35 +728,42 @@ export default function TithesView({
 
           <form onSubmit={handleSave} className="space-y-2.5 sm:space-y-3">
             
-            {/* 1. Parámetros de Liquidación */}
-            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.06)] overflow-hidden">
+            {/* 1. Parámetros de Liquidación (Tarjetas proporcionales unificadas) */}
+            <div className="rounded-2xl bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-slate-800 shadow-[0_2px_12px_-3px_rgba(37,99,235,0.08)] overflow-hidden">
               <button
                 type="button"
                 onClick={() => setIsParamsExpanded((prev) => !prev)}
-                className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-50/85 dark:bg-slate-800/70 border-b border-slate-200/75 dark:border-slate-800 text-left cursor-pointer"
+                className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 bg-gradient-to-r from-blue-50/85 via-slate-50/70 to-white dark:from-slate-800/80 dark:to-slate-900 border-b border-blue-100/80 dark:border-slate-800 text-left cursor-pointer"
               >
                 <div className="flex items-center gap-2">
-                  <Settings className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                  <div className="w-7 h-7 rounded-lg bg-blue-100/90 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 flex items-center justify-center shrink-0">
+                    <Settings className="w-3.5 h-3.5" />
+                  </div>
+                  <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white tracking-tight">
                     Parámetros de Liquidación
                   </h3>
                 </div>
-                <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform sm:hidden ${isParamsExpanded ? 'rotate-180' : ''}`} />
+                <div className="flex items-center gap-2">
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white dark:bg-slate-800 border border-blue-200/80 dark:border-slate-700 text-[0.65625rem] font-bold text-blue-700 dark:text-blue-300 shadow-2xs">
+                    {getFullMonthName(month)} {year} · {nationalPercentage}% Nac.
+                  </span>
+                  <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform sm:hidden ${isParamsExpanded ? 'rotate-180' : ''}`} />
+                </div>
               </button>
 
               <div className={`${isParamsExpanded ? 'block' : 'hidden sm:block'} p-2.5 sm:p-3.5`}>
-                {/* Fila única compacta en desktop (5 parámetros alineados) / 2 cols en móvil */}
-                <div className="grid grid-cols-2 lg:grid-cols-12 gap-2 sm:gap-2.5">
-                  {/* Mes */}
-                  <div className="lg:col-span-2">
-                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      <Calendar className="w-3 h-3 text-slate-400" />
+                <div className="grid grid-cols-2 lg:flex lg:items-stretch gap-2 sm:gap-2.5">
+                  
+                  {/* 1. Mes */}
+                  <div className="lg:w-36 xl:w-40 shrink-0 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 hover:bg-blue-50/35 focus-within:bg-white dark:focus-within:bg-slate-800 border border-slate-200/90 dark:border-slate-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 px-2.5 py-1.5 transition-all">
+                    <label className="flex items-center gap-1 text-[0.59375rem] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">
+                      <Calendar className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
                       <span>Mes</span>
                     </label>
                     <select
                       value={month}
                       onChange={(e) => setMonth(e.target.value)}
-                      className="w-full px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/75 focus:bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 outline-none cursor-pointer transition-colors"
+                      className="w-full bg-transparent text-slate-900 dark:text-white font-black text-xs sm:text-[0.8125rem] outline-none cursor-pointer"
                     >
                       <option value="01">Enero</option>
                       <option value="02">Febrero</option>
@@ -773,10 +780,10 @@ export default function TithesView({
                     </select>
                   </div>
 
-                  {/* Año */}
-                  <div className="lg:col-span-2">
-                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      <Calendar className="w-3 h-3 text-slate-400" />
+                  {/* 2. Año */}
+                  <div className="lg:w-24 shrink-0 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 hover:bg-blue-50/35 focus-within:bg-white dark:focus-within:bg-slate-800 border border-slate-200/90 dark:border-slate-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 px-2.5 py-1.5 transition-all">
+                    <label className="flex items-center gap-1 text-[0.59375rem] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">
+                      <Calendar className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
                       <span>Año</span>
                     </label>
                     <input
@@ -785,14 +792,14 @@ export default function TithesView({
                       value={year}
                       onChange={(e) => setYear(e.target.value)}
                       required
-                      className="w-full px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/75 focus:bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-xs focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 outline-none transition-colors"
+                      className="w-full bg-transparent text-slate-900 dark:text-white font-black text-xs sm:text-[0.8125rem] outline-none tabular-nums"
                     />
                   </div>
 
-                  {/* Pastor Titular */}
-                  <div className="col-span-2 lg:col-span-4">
-                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      <UserCheck className="w-3 h-3 text-slate-400" />
+                  {/* 3. Pastor Titular */}
+                  <div className="col-span-2 lg:flex-1 lg:min-w-0 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 hover:bg-blue-50/35 focus-within:bg-white dark:focus-within:bg-slate-800 border border-slate-200/90 dark:border-slate-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 px-2.5 py-1.5 transition-all">
+                    <label className="flex items-center gap-1 text-[0.59375rem] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">
+                      <UserCheck className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
                       <span>Pastor Titular</span>
                     </label>
                     <input
@@ -801,38 +808,38 @@ export default function TithesView({
                       onChange={(e) => setPastorName(e.target.value)}
                       required
                       placeholder="Nombre del pastor"
-                      className="w-full px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/75 focus:bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold text-xs focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 outline-none transition-colors"
+                      className="w-full bg-transparent text-slate-900 dark:text-white font-bold text-xs sm:text-[0.8125rem] outline-none"
                     />
                   </div>
 
-                  {/* SMLV Vigente */}
-                  <div className="lg:col-span-2">
-                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      <Coins className="w-3 h-3 text-slate-400" />
-                      <span>SMLV Vigente</span>
+                  {/* 4. SMLV Vigente */}
+                  <div className="lg:w-44 shrink-0 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 hover:bg-blue-50/35 focus-within:bg-white dark:focus-within:bg-slate-800 border border-slate-200/90 dark:border-slate-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 px-2.5 py-1.5 transition-all">
+                    <label className="flex items-center justify-between gap-1 text-[0.59375rem] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">
+                      <span className="flex items-center gap-1 truncate">
+                        <Coins className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
+                        <span>SMLV Vigente</span>
+                      </span>
+                      <Pencil className="w-2.5 h-2.5 text-slate-400 shrink-0" />
                     </label>
-                    <div className="relative flex items-center">
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={formatCurrency(smlv)}
-                        onChange={(e) => {
-                          const num = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0;
-                          setSmlv(num);
-                        }}
-                        className="w-full pl-2.5 pr-7 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/75 focus:bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-black text-xs focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 outline-none transition-colors"
-                      />
-                      <Pencil className="w-3 h-3 text-slate-400 absolute right-2.5 pointer-events-none" />
-                    </div>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={formatCurrency(smlv)}
+                      onChange={(e) => {
+                        const num = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0;
+                        setSmlv(num);
+                      }}
+                      className="w-full bg-transparent text-slate-900 dark:text-white font-black text-xs sm:text-[0.8125rem] outline-none tabular-nums"
+                    />
                   </div>
 
-                  {/* % Tesorería Nacional */}
-                  <div className="lg:col-span-2">
-                    <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
-                      <Percent className="w-3 h-3 text-slate-400" />
+                  {/* 5. % Tesorería Nacional */}
+                  <div className="lg:w-36 shrink-0 rounded-xl bg-slate-50/90 dark:bg-slate-800/70 hover:bg-blue-50/35 focus-within:bg-white dark:focus-within:bg-slate-800 border border-slate-200/90 dark:border-slate-700 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 px-2.5 py-1.5 transition-all">
+                    <label className="flex items-center gap-1 text-[0.59375rem] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5">
+                      <Percent className="w-3 h-3 text-blue-600 dark:text-blue-400 shrink-0" />
                       <span className="truncate">Tesorería Nac.</span>
                     </label>
-                    <div className="relative flex items-center">
+                    <div className="flex items-center justify-between gap-1.5">
                       <input
                         type="number"
                         inputMode="decimal"
@@ -841,11 +848,14 @@ export default function TithesView({
                         max="100"
                         value={nationalPercentage}
                         onChange={(e) => setNationalPercentage(Number(e.target.value) || 0)}
-                        className="w-full pl-2.5 pr-8 py-1.5 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/75 focus:bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-black text-xs focus:ring-2 focus:ring-blue-500/25 focus:border-blue-500 outline-none transition-colors"
+                        className="w-14 bg-transparent text-slate-900 dark:text-white font-black text-xs sm:text-[0.8125rem] outline-none tabular-nums"
                       />
-                      <span className="absolute right-2.5 text-xs font-black text-slate-500 pointer-events-none">%</span>
+                      <span className="px-2 py-0.5 rounded-md bg-blue-100/80 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 font-black text-[0.6875rem] border border-blue-200/70 dark:border-blue-800 shrink-0">
+                        %
+                      </span>
                     </div>
                   </div>
+
                 </div>
               </div>
             </div>
