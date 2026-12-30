@@ -744,11 +744,11 @@ export default function TithesView({
                 <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform sm:hidden ${isParamsExpanded ? 'rotate-180' : ''}`} />
               </button>
 
-              <div className={`${isParamsExpanded ? 'block' : 'hidden sm:block'} p-2.5 sm:p-3.5 space-y-2 sm:space-y-2.5`}>
-                {/* Fila 1: Mes, Año, Pastor Titular */}
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+              <div className={`${isParamsExpanded ? 'block' : 'hidden sm:block'} p-2.5 sm:p-3.5`}>
+                {/* Fila única compacta en desktop (5 parámetros alineados) / 2 cols en móvil */}
+                <div className="grid grid-cols-2 lg:grid-cols-12 gap-2 sm:gap-2.5">
                   {/* Mes */}
-                  <div>
+                  <div className="lg:col-span-2">
                     <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <Calendar className="w-3 h-3 text-slate-500" />
                       <span>Mes</span>
@@ -774,7 +774,7 @@ export default function TithesView({
                   </div>
 
                   {/* Año */}
-                  <div>
+                  <div className="lg:col-span-2">
                     <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <Calendar className="w-3 h-3 text-slate-500" />
                       <span>Año</span>
@@ -790,7 +790,7 @@ export default function TithesView({
                   </div>
 
                   {/* Pastor Titular */}
-                  <div className="col-span-2 lg:col-span-1">
+                  <div className="col-span-2 lg:col-span-4">
                     <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <UserCheck className="w-3 h-3 text-slate-500" />
                       <span>Pastor Titular</span>
@@ -804,11 +804,9 @@ export default function TithesView({
                       className="w-full px-2.5 py-1.5 sm:py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold text-xs focus:ring-2 focus:ring-blue-600 outline-none"
                     />
                   </div>
-                </div>
 
-                {/* Fila 2: SMLV Vigente y % Aporte Tesorería Nacional */}
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
-                  <div>
+                  {/* SMLV Vigente */}
+                  <div className="lg:col-span-2">
                     <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <Coins className="w-3 h-3 text-slate-500" />
                       <span>SMLV Vigente</span>
@@ -828,10 +826,11 @@ export default function TithesView({
                     </div>
                   </div>
 
-                  <div>
+                  {/* % Tesorería Nacional */}
+                  <div className="lg:col-span-2">
                     <label className="flex items-center gap-1 text-[0.625rem] sm:text-[0.6875rem] font-bold text-slate-600 dark:text-slate-300 mb-1">
                       <Percent className="w-3 h-3 text-slate-500" />
-                      <span className="truncate">Tesorería Nacional</span>
+                      <span className="truncate">Tesorería Nac.</span>
                     </label>
                     <div className="relative flex items-center">
                       <input
@@ -854,15 +853,15 @@ export default function TithesView({
             {/* 2. Bloque Principal de Cálculo: Bruto + Desglose Contable + Donación Pastor */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 items-stretch">
               
-              {/* Tarjeta Destacada: Diezmo Bruto Recaudado (Azul rey coherente con el banner superior) */}
+              {/* Tarjeta Destacada: Diezmo Bruto Recaudado (Azul rey coherente con el banner superior y texto blanco nítido) */}
               <div
                 className="order-1 lg:col-span-5 p-3.5 sm:p-4 rounded-2xl text-white shadow-md shadow-blue-700/20 flex flex-col justify-between gap-2.5"
                 style={{ backgroundImage: 'linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #2563eb 100%)' }}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <Coins className="w-4 h-4 text-blue-200 shrink-0" />
-                    <h4 className="text-xs sm:text-sm font-black tracking-tight truncate">
+                    <Coins className="w-4 h-4 text-white/90 shrink-0" />
+                    <h4 className="text-xs sm:text-sm font-black text-white tracking-tight truncate">
                       Diezmo Bruto Recaudado
                     </h4>
                   </div>
@@ -880,7 +879,7 @@ export default function TithesView({
                     setGrossTithe(num);
                   }}
                   placeholder="$ 0"
-                  className="w-full px-3.5 py-2 sm:py-2.5 rounded-xl bg-white text-blue-950 font-black text-lg sm:text-2xl tracking-tight focus:ring-2 focus:ring-blue-300 outline-none shadow-inner"
+                  className="w-full px-3.5 py-2 sm:py-3 rounded-xl bg-white text-blue-950 font-black text-lg sm:text-2xl tracking-tight focus:ring-2 focus:ring-blue-300 outline-none shadow-inner"
                 />
               </div>
 
@@ -997,9 +996,9 @@ export default function TithesView({
               </div>
 
               {/* Tarjeta Destacada: Donación Pastor */}
-              <div className="order-3 lg:col-span-5 p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-blue-200/90 border-l-4 border-l-blue-600 dark:border-blue-800/70 shadow-sm flex items-center justify-between gap-3">
+              <div className="order-3 lg:col-span-5 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-blue-50/85 via-white to-white dark:from-blue-950/40 dark:to-slate-900 border border-blue-200/90 dark:border-blue-800/70 shadow-xs flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-blue-100/80 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800 flex items-center justify-center shrink-0">
                     <UserCheck className="w-4.5 h-4.5" />
                   </div>
                   <div className="min-w-0">
@@ -1011,33 +1010,33 @@ export default function TithesView({
                     </p>
                   </div>
                 </div>
-                <span className="px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-lg sm:text-2xl font-black text-blue-800 dark:text-blue-200 tracking-tight text-right shrink-0">
+                <span className="px-3.5 py-2 rounded-xl bg-white dark:bg-blue-950/70 border border-blue-200/90 dark:border-blue-800 text-lg sm:text-2xl font-black text-blue-800 dark:text-blue-200 tracking-tight text-right shrink-0 shadow-2xs">
                   {formatCurrency(pastorAllocation)}
                 </span>
               </div>
 
             </div>
 
-            {/* 3. Barra Oscura Destacada: Resumen Oficial de la Liquidación (Azul marino profundo con alto contraste) */}
+            {/* 3. Barra Oscura Destacada: Resumen Oficial de la Liquidación (Cuadros blancos equilibrados de izquierda a derecha) */}
             <div 
               className="p-3.5 sm:p-4 rounded-2xl text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               style={{ backgroundImage: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%)', border: '1px solid rgba(147, 197, 253, 0.28)', boxShadow: '0 12px 28px -10px rgba(30, 58, 138, 0.45)' }}
             >
               <div className="flex items-center gap-2.5 shrink-0">
                 <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                  <BarChart3 className="w-4 h-4 text-sky-200" />
+                  <BarChart3 className="w-4 h-4 text-white" />
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-black text-white leading-tight">
                     Resumen Oficial de la Liquidación
                   </h4>
-                  <p className="text-[0.625rem] text-blue-200 font-medium">
+                  <p className="text-[0.625rem] text-sky-100 font-medium">
                     {getFullMonthName(month)} / {year} · {pastorName || 'Pastor Titular'}
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 flex-1 sm:text-right">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 flex-1 text-left">
                 <div className="px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-900/90 border border-white/80 dark:border-slate-700 shadow-xs">
                   <span className="text-[0.59375rem] font-extrabold uppercase tracking-wide text-slate-500 dark:text-slate-400 block">Bruto</span>
                   <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">{formatCurrency(grossTithe)}</span>
@@ -1117,7 +1116,7 @@ export default function TithesView({
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="flex items-center justify-center gap-1.5 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs border border-slate-300 dark:border-slate-700 transition-all cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" />
                   <span>{editingTitheId ? 'Cancelar' : 'Limpiar'}</span>
